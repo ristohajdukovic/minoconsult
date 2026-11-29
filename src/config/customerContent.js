@@ -27,7 +27,6 @@ export const customerContent = Object.freeze({
     }),
   }),
   adviserBiography: emptyLocalizedValue(),
-  targetClientCopy: emptyLocalizedValue(),
   professionalRegistration: Object.freeze({
     url: null,
     label: emptyLocalizedValue(),
@@ -73,22 +72,6 @@ export function getApprovedImage(kind, language) {
 export function getApprovedAdviserBiography(language) {
   return hasCompleteLocalizedValue(customerContent.adviserBiography)
     ? customerContent.adviserBiography[language]
-    : null;
-}
-
-function isCompleteTargetClientCopy(value) {
-  return value
-    && hasText(value.title)
-    && hasText(value.body)
-    && Array.isArray(value.cards)
-    && value.cards.length > 0
-    && value.cards.every((card) => hasText(card?.title) && hasText(card?.body));
-}
-
-export function getApprovedTargetClientCopy(language) {
-  const copy = customerContent.targetClientCopy;
-  return isCompleteTargetClientCopy(copy.de) && isCompleteTargetClientCopy(copy.hr)
-    ? copy[language]
     : null;
 }
 

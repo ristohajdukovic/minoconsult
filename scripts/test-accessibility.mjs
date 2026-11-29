@@ -237,26 +237,19 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await goto(page, '/');
-  const hiddenRevealCount = await page.locator('.reveal').evaluateAll((elements) => elements.filter((element) => getComputedStyle(element).opacity === '0').length);
-  check(hiddenRevealCount === 0, 'Reduced-motion mode keeps all reveal content visible');
+  check(await page.locator('.reveal, .preloader').count() === 0, 'No scroll-reveal or preloader motion exists to depend on');
   const reducedMotionStyles = await page.evaluate(() => {
-    const reveal = document.querySelector('.reveal');
     const button = document.querySelector('.button-primary');
     return {
       scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
-      revealTransform: getComputedStyle(reveal).transform,
-      revealDelay: getComputedStyle(reveal).transitionDelay,
-      revealDuration: getComputedStyle(reveal).transitionDuration,
       buttonTransition: getComputedStyle(button).transitionDuration,
     };
   });
   check(reducedMotionStyles.scrollBehavior === 'auto', 'Reduced-motion mode disables smooth scrolling');
-  check(reducedMotionStyles.revealTransform === 'none' && reducedMotionStyles.revealDelay === '0s' && reducedMotionStyles.revealDuration === '0s', 'Reduced-motion mode removes reveal translation, delay and opacity transition');
   check(reducedMotionStyles.buttonTransition === '0s', 'Reduced-motion mode disables nonessential control motion');
   await page.locator('.site-header .hamburger-button').click();
   check(await page.locator('#primary-mobile-menu').evaluate((element) => getComputedStyle(element).animationName) === 'none', 'Reduced-motion mode disables mobile-menu decorative animation');
   await page.keyboard.press('Escape');
-  check(await page.locator('#value .reveal, #services .reveal').count() === 0, 'Value and service content does not depend on reveal-on-scroll');
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 844 });

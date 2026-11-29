@@ -188,7 +188,7 @@ try {
   await goto(page, '/');
   await verifyBookingTrigger(page.locator('[data-booking-trigger="header"]'), 'Primary header trigger');
   await verifyBookingTrigger(page.locator('[data-booking-trigger="home-hero"]'), 'Homepage hero trigger');
-  await verifyBookingTrigger(page.locator('[data-booking-trigger="footer"]'), 'Footer trigger');
+  await verifyBookingTrigger(page.locator('[data-booking-trigger="contact-cta"]'), 'Contact CTA trigger');
   await page.evaluate(() => window.scrollTo(0, document.querySelector('#services').offsetTop + 700));
   await page.waitForFunction(() => document.querySelector('.delayed-sticky-header')?.getAttribute('aria-hidden') === 'false');
   await verifyBookingTrigger(page.locator('[data-booking-trigger="sticky-header"]'), 'Delayed sticky-header trigger');

@@ -1,15 +1,23 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { allPages, homeContentByLanguage } from '../src/config/routes.js';
-import { ADVISER_PORTRAIT_PATH, CONTACT_EMAIL, HERO_IMAGE_PATH, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE } from '../src/config/site.js';
+import {
+  ADVISER_PORTRAIT_PATH,
+  CONSULTATION_LANGUAGE_LABELS,
+  CONTACT_EMAIL,
+  formatMeetingHours,
+  HERO_IMAGE_PATH,
+  MOBILE_PHONE,
+  OFFICE_ADDRESS,
+  OFFICE_PHONE,
+} from '../src/config/site.js';
 import {
   customerContent,
   getApprovedAdviserBiography,
   getApprovedImage,
   getApprovedProfessionalRegistration,
-  getApprovedTargetClientCopy,
 } from '../src/config/customerContent.js';
-import { getCredentialFacts, getPublicTrustFacts, verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
+import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
 
 const checks = [];
 const failures = [];
@@ -47,15 +55,20 @@ for (const pattern of prohibitedGenericPhrases) {
 }
 
 for (const language of ['de', 'hr']) {
-  const trustFacts = getPublicTrustFacts(language);
-  check(trustFacts.length > 0 && trustFacts.every((fact) => fact.label && fact.value), `${language} trust strip has no empty item`);
   const home = homeContentByLanguage[language];
-  check(Boolean(home.hero.eyebrow && typeof home.hero.title === 'string' && home.hero.body && home.hero.note), `${language} hero uses the direct factual hierarchy`);
+  check(home.hero.eyebrow == null && typeof home.hero.title === 'string' && Boolean(home.hero.body && home.hero.note), `${language} hero has a plain H1 and no eyebrow label`);
   check(!HERO_IMAGE_PATH || Boolean(getApprovedImage('heroImage', language)?.alt), `${language} approved hero photography requires localized alt text`);
-  check(Boolean(home.about.eyebrow && home.about.principalName && home.about.principalRole && home.about.summary), `${language} About section uses the concise adviser hierarchy`);
-  check(home.about.facts.length === 3 && home.about.facts.some((fact) => fact.includes(OFFICE_ADDRESS.split(', 1170')[0])), `${language} About section retains the verified office details`);
+  check(home.about.eyebrow == null && Boolean(home.about.principalName && home.about.principalRole && home.about.summary), `${language} About section uses the adviser hierarchy without an eyebrow label`);
+  check(home.about.facts.length === 2 && home.about.facts.some((fact) => fact.includes(OFFICE_ADDRESS.split(', 1170')[0])), `${language} About section retains the verified office details`);
   check(home.about.facts.some((fact) => fact.includes('Deutsch · Hrvatski')), `${language} About section states the verified languages`);
-  check(home.about.facts.some((fact) => fact.includes('FN 157894y') && fact.includes('Handelsgericht Wien')), `${language} About section retains the verified register details`);
+  check(!home.about.facts.some((fact) => /FN 157894y|Handelsgericht/.test(fact)), `${language} register data stays out of About (footer bottom bar and Impressum only)`);
+  check(home.clientFit == null && home.localServices == null, `${language} home has no client-fit cards or secondary services row`);
+  check(typeof home.servicesIntro.title === 'string' && typeof home.faq.title === 'string' && typeof home.contact.title === 'string'
+    && home.services.every((service) => typeof service.title === 'string'), `${language} headings are plain strings without emphasis parts`);
+  check(Boolean(home.contact.hoursLabel && home.contact.languagesLabel), `${language} hero contact card has hours and languages labels`);
+  check(home.booking.responseBadge == null, `${language} booking dialog has no badge copy`);
+  check(/09:00–18:00/.test(formatMeetingHours(language)), `${language} meeting hours format from MEETING_HOURS`);
+  check(Boolean(CONSULTATION_LANGUAGE_LABELS[language]), `${language} consultation languages have a localized display label`);
   check(!ADVISER_PORTRAIT_PATH || Boolean(getApprovedImage('adviserPortrait', language)?.alt), `${language} approved adviser photography requires localized alt text`);
   check(home.contact.cards.some((item) => item.value === CONTACT_EMAIL), `${language} home reads email from shared configuration`);
   check(home.contact.cards.some((item) => item.value === OFFICE_PHONE), `${language} home reads office phone from shared configuration`);
@@ -69,8 +82,6 @@ for (const language of ['de', 'hr']) {
   check(/Anfrage prüfen|Pregledajte upit/.test(home.booking.submit), `${language} appointment action remains an email review step`);
   check(!/(automatisch gesendet|automatski poslan)/i.test(stringsIn(home.booking).join(' ')), `${language} booking copy never claims automatic transmission`);
   check(!/(Termin jetzt buchen|Jetzt buchen)/i.test(stringsIn(home.cta).join(' ')), `${language} CTA does not imply a confirmed booking`);
-  const credentialFacts = getCredentialFacts(language);
-  check(credentialFacts.length === 4 && credentialFacts.every((fact) => fact.label && fact.value), `${language} credential band has four populated facts`);
   check(home.value == null, `${language} home no longer contains the duplicated intro/value section`);
   check(home.services.length === 5 && new Set(home.services.map((service) => service.path)).size === 5, `${language} homepage has five distinct primary service destinations`);
   check(home.services.every((service) => service.body.split(/[.!?]+/).filter(Boolean).length <= 2), `${language} homepage service descriptions use no more than two sentences`);
@@ -103,13 +114,8 @@ check(customerContent.professionalRegistration.url === null || /^https:\/\//i.te
 check(customerContent.newMandates.status === null || typeof customerContent.newMandates.status === 'boolean', 'New-mandates status is null or an explicit boolean');
 check(customerContent.formBookingDecision === null || typeof customerContent.formBookingDecision === 'string', 'Form and booking decision is null or an explicit approved value');
 check(Boolean(getApprovedAdviserBiography('de')) === Boolean(getApprovedAdviserBiography('hr')), 'Approved adviser biography is published only with DE/HR parity');
-check(Boolean(getApprovedTargetClientCopy('de')) === Boolean(getApprovedTargetClientCopy('hr')), 'Approved target-client copy is published only with DE/HR parity');
 check(Boolean(getApprovedProfessionalRegistration('de')) === Boolean(getApprovedProfessionalRegistration('hr')), 'Professional registration link is published only with DE/HR labels');
-
-check(getPublicTrustFacts('de').some((fact) => fact.value === 'Kanzlei in 1170 Wien'), 'German trust strip uses the verified office location');
-check(getPublicTrustFacts('de').some((fact) => fact.value === 'Mag. Tomislav Siketic · Steuerberater'), 'German trust strip uses the published principal and title');
-check(getPublicTrustFacts('hr').some((fact) => fact.value === 'Mag. Tomislav Siketic · Porezni savjetnik'), 'Croatian trust strip uses the localized published title');
-check(verifiedBusinessFacts.consultationLanguages !== null || !getPublicTrustFacts('de').some((fact) => fact.label === 'Beratung'), 'Unverified consultation languages stay out of the trust strip');
+check(JSON.stringify(verifiedBusinessFacts.consultationLanguages) === JSON.stringify(['de', 'hr']), 'Consultation languages are stored as the confirmed language codes');
 
 check(verifiedBusinessFacts.googleRating === null && verifiedBusinessFacts.googleReviewCount === null, 'No fake review rating or count is configured');
 check(verifiedBusinessFacts.acceptsNewClients === null, 'Unknown client-acceptance status remains unknown');

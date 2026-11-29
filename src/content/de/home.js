@@ -24,49 +24,38 @@ const home = {
     callAria: 'MINO Consulting anrufen',
   },
   hero: {
-    eyebrow: 'Steuerberatung in Wien · seit 1997',
     title: 'Steuerberatung und Buchhaltung in Wien',
     body: 'MINO Consulting KG unterstützt Unternehmen bei laufender Buchhaltung, Lohnverrechnung, Jahresabschluss und konkreten Steuerfragen. Im Erstgespräch klären wir den Bedarf und die benötigten Unterlagen.',
     note: 'Die Terminanfrage öffnet lediglich Ihr eigenes E-Mail-Programm und reserviert noch keinen Termin. Verbindlich wird der Termin erst nach gesonderter Bestätigung durch MINO Consulting KG.',
   },
   servicesIntro: {
-    title: { lead: 'Leistungen für ', emphasis: 'laufende Pflichten und konkrete Fragen' },
+    title: 'Leistungen für laufende Pflichten und konkrete Fragen',
     body: 'Die Übersichten zeigen, wobei MINO unterstützen kann. Der tatsächliche Umfang wird anhand Ihrer Unterlagen und Ihrer betrieblichen Situation vereinbart.',
   },
   services: [
     {
-      id: 'bookkeeping-payroll', title: [{ text: 'Buchhaltung' }],
+      id: 'bookkeeping-payroll', title: 'Buchhaltung',
       subtitle: 'Laufende Geschäftsfälle', body: 'Verbuchung laufender Geschäftsfälle, Belegorganisation und Abstimmung offener Fragen.',
       path: '/buchhaltung-wien',
     },
     {
-      id: 'tax-advice', title: [{ text: 'Steuerberatung und Vertretung' }], subtitle: 'Finanzamt & Erklärungen',
+      id: 'tax-advice', title: 'Steuerberatung und Vertretung', subtitle: 'Finanzamt & Erklärungen',
       body: 'Einordnung von Steuerfragen, Vorbereitung von Erklärungen und Kommunikation mit dem österreichischen Finanzamt im vereinbarten Umfang.', path: '/steuerberatung-wien',
     },
     {
-      id: 'payroll', title: [{ text: 'Lohnverrechnung' }], subtitle: 'Mitarbeiterdaten und Abrechnung',
+      id: 'payroll', title: 'Lohnverrechnung', subtitle: 'Mitarbeiterdaten und Abrechnung',
       body: 'Vorbereitung laufender Lohn- und Gehaltsabrechnungen auf Grundlage der rechtzeitig bereitgestellten Stamm- und Änderungsdaten.', path: '/lohnverrechnung-wien',
     },
     {
-      id: 'annual-accounts', title: [{ text: 'Jahresabschluss und Reporting' }], subtitle: 'Abschluss & Auswertung',
+      id: 'annual-accounts', title: 'Jahresabschluss und Reporting', subtitle: 'Abschluss & Auswertung',
       body: 'Abstimmung der Abschlussunterlagen, Klärung offener Buchhaltungspunkte und Besprechung der Ergebnisse und nächsten Pflichten.', path: '/jahresabschluss-wien',
     },
     {
-      id: 'company-formation', title: [{ text: 'Gründung und Unternehmens\u00adberatung' }], subtitle: 'Start in Österreich',
+      id: 'company-formation', title: 'Gründung und Unternehmens\u00adberatung', subtitle: 'Start in Österreich',
       body: 'Steuerliche Einordnung und Aufbau von Buchhaltungsabläufen vor oder nach dem Start. Rechtliche und notarielle Leistungen sind nicht Teil dieser Beschreibung.', path: '/unternehmensgruendung-wien',
     },
   ],
-  clientFit: {
-    title: { lead: 'Wann ein Erstgespräch ', emphasis: 'sinnvoll sein kann' }, body: 'Diese Situationen entsprechen den auf der Website beschriebenen Leistungen. Ob MINO den konkreten Auftrag übernehmen kann, wird erst nach Prüfung der Anfrage geklärt.',
-    cards: [
-      { title: 'Laufende Unterlagen ordnen', body: 'Belege, Bankbewegungen oder offene Buchhaltungspunkte sollen in einen vereinbarten Arbeitsablauf gebracht werden.' },
-      { title: 'Mitarbeiter abrechnen', body: 'Für die laufende Lohnverrechnung müssen Stamm- und Monatsdaten vollständig und fristgerecht zusammengeführt werden.' },
-      { title: 'Gründung oder Wechsel vorbereiten', body: 'Steuerliche Fragen und das künftige Buchhaltungssetup sollen vor dem Start oder einer möglichen Übergabe geklärt werden.' },
-    ],
-  },
-  localServices: { title: 'Leistungen im Detail', body: 'Jede Seite erklärt Zweck, benötigte Unterlagen, Ablauf und Abgrenzungen der jeweiligen Leistung.', label: 'Steuerberatung für Gründer' },
   about: {
-    eyebrow: 'IHR ANSPRECHPARTNER',
     principalName: 'Mag. Tomislav Siketic',
     principalRole: 'Steuerberater',
     summary: 'MINO Consulting KG unterstützt bei Buchhaltung, Lohnverrechnung, Jahresabschluss und konkreten Steuer- oder Gründungsfragen.',
@@ -74,12 +63,11 @@ const home = {
     facts: [
       'Geblergasse 95/8, 1170 Wien',
       'Deutsch · Hrvatski',
-      'MINO Consulting KG · FN 157894y · Handelsgericht Wien',
     ],
     legalLinkLabel: 'Berufs- und Unternehmensangaben im Impressum',
   },
   faq: {
-    title: { lead: 'Häufig gestellte ', emphasis: 'Fragen' },
+    title: 'Häufig gestellte Fragen',
     body: 'Antworten zu Unterlagen, Terminanfrage und Leistungsumfang.',
     items: [
       { question: 'Welche Unterlagen braucht MINO Consulting KG für die laufende Buchhaltung?', answer: 'In der Regel genügen Ausgangs- und Eingangsrechnungen, Bankunterlagen, Belege, Kassa-Daten und relevante Verträge. Im Erstgespräch klären wir den konkreten Bedarf und einen effizienten Austausch.' },
@@ -91,16 +79,17 @@ const home = {
     ],
   },
   contact: {
-    title: { lead: 'Besprechen wir, welche ', emphasis: 'Unterstützung Sie benötigen' },
+    title: 'Besprechen wir, welche Unterstützung Sie benötigen',
     body: 'Nennen Sie Thema, Gesprächsformat und Terminwunsch. Die Website bereitet eine E-Mail vor; Sie können auch direkt anrufen.',
-    reassurance: 'Ihre Anfrage wird persönlich geprüft. Ein Termin gilt erst nach einer separaten Bestätigung.', button: 'Terminanfrage vorbereiten',
+    reassurance: 'Ihre Anfrage wird persönlich geprüft. Ein Termin gilt erst nach einer separaten Bestätigung.',
+    hoursLabel: 'Sprechzeiten', languagesLabel: 'Sprachen',
     cards: [
       { icon: 'mail', label: 'E-Mail', value: CONTACT_EMAIL },
       { icon: 'phone', label: 'Büro', value: OFFICE_PHONE },
       { icon: 'smartphone', label: 'Mobil', value: MOBILE_PHONE },
       { icon: 'map', label: 'Adresse', value: OFFICE_ADDRESS },
     ],
-    mapTitle: 'Standort in Wien', mapAddress: OFFICE_ADDRESS, backTop: 'Nach oben', mapLink: 'Adresse in Google Maps öffnen',
+    mapTitle: 'Standort in Wien', mapAddress: OFFICE_ADDRESS, mapLink: 'Adresse in Google Maps öffnen',
     legalLinks: { imprint: 'Impressum', privacy: 'Datenschutz' },
   },
   mapConsent: {
@@ -126,7 +115,7 @@ const home = {
     copySuccess: 'Zusammenfassung kopiert.', copyFailure: 'Die Zusammenfassung konnte nicht automatisch kopiert werden. Markieren und kopieren Sie die Angaben oben oder verwenden Sie die E-Mail-Adresse.',
     emailFallback: 'Falls sich Ihr E-Mail-Programm nicht öffnet, bleibt die Zusammenfassung hier sichtbar. Sie können sie kopieren oder direkt an die folgende Adresse senden:',
     disclaimer: 'Der gewünschte Termin ist erst nach einer Bestätigung durch MINO Consulting KG verbindlich.',
-    securityText: 'Datenschutzhinweise zur Terminanfrage', responseBadge: 'Separate Terminbestätigung erforderlich',
+    securityText: 'Datenschutzhinweise zur Terminanfrage',
     required: 'Dieses Feld ist erforderlich.', invalidEmail: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
     errorSummary: 'Bitte überprüfen Sie die markierten Felder.', successTitle: 'Ihre Terminanfrage wurde vorbereitet.',
     successBody: 'Prüfen Sie Ihre Angaben und öffnen Sie anschließend die vorbereitete E-Mail. Der Termin wird erst nach einer Rückmeldung von MINO Consulting KG bestätigt.',

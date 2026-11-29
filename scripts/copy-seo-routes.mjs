@@ -17,6 +17,7 @@ import {
   SOCIAL_IMAGE_PATH,
   SITE_NAME,
 } from '../src/config/site.js';
+import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
 
 const distDir = resolve('dist');
 const indexFile = resolve(distDir, 'index.html');
@@ -80,7 +81,7 @@ function structuredDataForPage(page) {
         addressCountry: OFFICE_COUNTRY,
       },
       areaServed: { '@type': 'City', name: OFFICE_CITY },
-      availableLanguage: ['de', 'hr'],
+      availableLanguage: [...verifiedBusinessFacts.consultationLanguages],
     },
     {
       '@context': 'https://schema.org',

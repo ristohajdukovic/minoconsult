@@ -56,58 +56,68 @@ try {
 
   for (const language of [
     {
-      path: '/', heroEyebrow: 'Steuerberatung in Wien · seit 1997',
+      path: '/',
       heroTitle: 'Steuerberatung und Buchhaltung in Wien',
       heroBody: 'MINO Consulting KG unterstützt Unternehmen bei laufender Buchhaltung, Lohnverrechnung, Jahresabschluss und konkreten Steuerfragen. Im Erstgespräch klären wir den Bedarf und die benötigten Unterlagen.',
-      aboutEyebrow: 'IHR ANSPRECHPARTNER', role: 'Steuerberater',
+      role: 'Steuerberater',
       aboutSummary: 'MINO Consulting KG unterstützt bei Buchhaltung, Lohnverrechnung, Jahresabschluss und konkreten Steuer- oder Gründungsfragen.',
       legalPath: '/minoconsult/impressum',
-      secondaryPath: '/minoconsult/steuerberatung-gruender-wien',
+      hours: 'Montag, Mittwoch und Freitag, 09:00–18:00 Uhr',
+      languages: 'Deutsch · Kroatisch (BKS)',
     },
     {
-      path: '/hr/', heroEyebrow: 'Porezno savjetovanje u Beču · od 1997.',
+      path: '/hr/',
       heroTitle: 'Porezno savjetovanje i knjigovodstvo u Beču',
       heroBody: 'MINO Consulting KG pruža podršku poduzećima pri tekućem knjigovodstvu, obračunu plaća, godišnjem obračunu i konkretnim poreznim pitanjima. Na prvom razgovoru utvrđujemo potrebe i potrebnu dokumentaciju.',
-      aboutEyebrow: 'VAŠ POREZNI SAVJETNIK', role: 'Porezni savjetnik',
+      role: 'Porezni savjetnik',
       aboutSummary: 'MINO Consulting KG pruža podršku pri knjigovodstvu, obračunu plaća, godišnjem obračunu te konkretnim poreznim pitanjima ili pitanjima pri osnivanju.',
       legalPath: '/minoconsult/hr/impressum',
-      secondaryPath: '/minoconsult/hr/porezno-savjetovanje-poduzetnici-bec',
+      hours: 'ponedjeljak, srijeda i petak, 09:00–18:00',
+      languages: 'njemački · hrvatski (BHS)',
     },
   ]) {
     await openPage(mobilePage, language.path);
     const hero = mobilePage.locator('#top');
-    check(await hero.locator('.hero-eyebrow').getByText(language.heroEyebrow, { exact: true }).count() === 1, `${language.path} hero uses the localized factual eyebrow`);
+    check(await hero.locator('.hero-eyebrow, .section-eyebrow').count() === 0, `${language.path} hero has no eyebrow label`);
     check(await hero.getByRole('heading', { name: language.heroTitle }).count() === 1, `${language.path} hero uses the localized factual H1`);
     check(await hero.getByText(language.heroBody, { exact: true }).count() === 1, `${language.path} hero uses the approved supporting copy`);
     check(await hero.getByRole('button', { name: language.path === '/' ? 'Erstgespräch anfragen' : 'Zatražite prvi razgovor' }).count() === 1, `${language.path} hero retains its primary inquiry CTA`);
-    check((await hero.locator('a[href^="tel:"]').getAttribute('href')) === 'tel:+43190680200', `${language.path} hero call CTA retains the office phone link`);
-    check(await hero.locator('.hero-visual-slot.image-slot-placeholder').count() === 1, `${language.path} hero renders the neutral tonal placeholder while photography is pending`);
-    check(await hero.locator('.hero-visual-slot img').count() === 0, `${language.path} hero placeholder does not stand in the logo for missing photography`);
-    check(await hero.locator('img[src*="mino-office-consultation-placeholder"]').count() === 0, `${language.path} hero no longer renders the consultation placeholder`);
-    check(await hero.locator('.hero-copy').evaluate((copy) => Boolean(copy.compareDocumentPosition(document.querySelector('.hero-visual')) & Node.DOCUMENT_POSITION_FOLLOWING)), `${language.path} mobile DOM order keeps copy and CTAs before fallback art`);
+    check((await hero.locator('.hero-actions a[href^="tel:"]').getAttribute('href')) === 'tel:+43190680200', `${language.path} hero call CTA retains the office phone link`);
+    check(await hero.locator('.image-slot, .image-slot-placeholder').count() === 0, `${language.path} hero renders no image frame while photography is pending`);
+    check(await hero.locator('img[src*="mino-office-consultation-placeholder"]').count() === 0, `${language.path} hero renders no consultation placeholder`);
+    const card = hero.locator('.hero-contact-card');
+    check(await card.count() === 1, `${language.path} hero renders the contact card`);
+    check((await card.locator('a[href^="tel:"]').getAttribute('href')) === 'tel:+43190680200', `${language.path} contact card links the office phone`);
+    check((await card.locator('a[href^="mailto:"]').getAttribute('href')) === 'mailto:office@mino-consulting.at', `${language.path} contact card links the email`);
+    check(await card.getByText('Geblergasse 95/8, 1170 Wien', { exact: true }).count() === 1, `${language.path} contact card shows the address`);
+    check(await card.getByText(language.hours, { exact: true }).count() === 1, `${language.path} contact card shows the localized meeting hours`);
+    check(await card.getByText(language.languages, { exact: true }).count() === 1, `${language.path} contact card shows the localized languages`);
+    check(await hero.locator('.hero-copy').evaluate((copy) => Boolean(copy.compareDocumentPosition(document.querySelector('.hero-contact-card')) & Node.DOCUMENT_POSITION_FOLLOWING)), `${language.path} mobile order keeps copy and CTAs before the contact card`);
+    const stacked = await mobilePage.evaluate(() => document.querySelector('.hero-contact-card').getBoundingClientRect().top >= document.querySelector('.hero-copy').getBoundingClientRect().bottom - 1);
+    check(stacked, `${language.path} contact card stacks below the hero text at 390px`);
 
     const services = mobilePage.locator('#services');
     check(await services.locator('.service-row').count() === 5, `${language.path} renders five primary service rows`);
     check(await services.locator('.service-number-rail, .service-editorial-mobile-number').count() === 0, `${language.path} renders no giant service numbers`);
-    check(await services.locator('.service-secondary-nav a').count() === 1, `${language.path} keeps only the missing service destination in the secondary row`);
-    check(new URL(await services.locator('.service-secondary-nav a').getAttribute('href'), 'http://localhost').pathname === language.secondaryPath, `${language.path} secondary row retains the founder-specific service route`);
+    check(await services.locator('.service-secondary-nav').count() === 0, `${language.path} has no extra secondary services row`);
+    check(await services.locator('.service-row small').evaluateAll((labels) => labels.every((label) => {
+      const style = getComputedStyle(label);
+      return style.textTransform === 'none' && (style.letterSpacing === 'normal' || Number.parseFloat(style.letterSpacing) === 0);
+    })), `${language.path} service labels are sentence case without letter-spacing`);
 
-    const facts = mobilePage.locator('.credential-band');
-    check(await facts.evaluate((element) => getComputedStyle(element).display !== 'none' && element.getBoundingClientRect().height > 0), `${language.path} unified credential band is visible at 390px`);
-    check(await facts.locator('.credential-marquee-row:not([aria-hidden]) .credential-marquee-item').count() === 6, `${language.path} unified credential band exposes all six fields once at 390px`);
-    check(await facts.locator('.credential-marquee-row[aria-hidden]').count() === 1, `${language.path} unified credential band renders exactly one aria-hidden duplicate row for the marquee loop`);
+    check(await mobilePage.locator('.credential-band, .credential-marquee').count() === 0, `${language.path} renders no credential marquee`);
+    check(await mobilePage.locator('.specialization-grid, .specialization-card').count() === 0, `${language.path} renders no client-fit card grid`);
 
     const about = mobilePage.locator('#about');
-    check(await about.locator('.about-eyebrow').getByText(language.aboutEyebrow, { exact: true }).count() === 1, `${language.path} About uses the localized adviser eyebrow`);
+    check(await about.locator('.about-eyebrow').count() === 0, `${language.path} About has no eyebrow label`);
     check(await about.locator('h2').filter({ hasText: /^Mag\. Tomislav Siketic$/ }).count() === 1, `${language.path} About heading names Mag. Tomislav Siketic`);
     check(await about.locator('.principal-role').filter({ hasText: new RegExp(`^${language.role}$`) }).count() === 1, `${language.path} About role is correctly localized`);
     check(await about.getByText(language.aboutSummary, { exact: true }).count() === 1, `${language.path} About uses the concise verified service summary`);
-    check(await about.locator('.about-facts li').count() === 3, `${language.path} About presents three concise verified fact lines`);
+    check(await about.locator('.about-facts li').count() === 2, `${language.path} About presents two concise verified fact lines`);
     check(await about.locator('.about-facts').filter({ hasText: 'Deutsch · Hrvatski' }).count() === 1, `${language.path} About retains the verified languages`);
-    check(await about.locator('.about-facts').filter({ hasText: 'FN 157894y' }).count() === 1, `${language.path} About retains the verified register number`);
+    check(await about.locator('.about-facts').filter({ hasText: 'FN 157894y' }).count() === 0, `${language.path} About leaves register data to the footer and Impressum`);
     check((await about.locator('.about-legal-link').getAttribute('href')) === language.legalPath, `${language.path} About retains the localized Impressum link`);
-    check(await about.locator('.adviser-visual.image-slot-placeholder').count() === 1, `${language.path} missing portrait renders the neutral tonal placeholder`);
-    check(await about.locator('.adviser-visual img').count() === 0, `${language.path} adviser placeholder does not stand in the logo for the missing portrait`);
+    check(await about.locator('.image-slot, .image-slot-placeholder').count() === 0, `${language.path} missing portrait renders no image frame`);
     check(await about.locator('img[src*="/images/team/"]').count() === 0, `${language.path} About makes no team-image request while portrait configuration is empty`);
     check(await about.locator('.founder-placeholder, .tag-pill').count() === 0, `${language.path} About removes placeholder and badge decoration wrappers`);
   }
@@ -116,11 +126,12 @@ try {
   const desktopContext = await browser.newContext({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
   const desktopPage = await desktopContext.newPage();
   await openPage(desktopPage, '/');
-  check(await desktopPage.locator('.credential-band').evaluate((element) => getComputedStyle(element).display !== 'none' && element.getBoundingClientRect().height > 0), 'Unified credential band remains visible at 1024px');
-  const visibleCredentialItems = desktopPage.locator('.credential-marquee-row:not([aria-hidden]) .credential-marquee-item');
-  check(await visibleCredentialItems.count() === 6, 'Unified credential band exposes all six verified facts once (excluding the aria-hidden marquee duplicate)');
-  check(await visibleCredentialItems.filter({ hasText: 'Kanzlei in 1170 Wien' }).count() === 1, 'Credential band shows the verified Vienna office location');
-  check(await visibleCredentialItems.filter({ hasText: 'Mag. Tomislav Siketic · Steuerberater' }).count() === 1, 'Credential band shows the published principal and professional title');
+  const heroSplit = await desktopPage.evaluate(() => {
+    const copy = document.querySelector('.hero-copy').getBoundingClientRect();
+    const card = document.querySelector('.hero-contact-card').getBoundingClientRect();
+    return card.left >= copy.right - 1 && card.top < copy.bottom;
+  });
+  check(heroSplit, 'Desktop hero places text left and the contact card right');
   const accentStyles = await desktopPage.evaluate(() => ({
     accentToken: getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim().toLowerCase(),
     hoverAccentToken: getComputedStyle(document.documentElement).getPropertyValue('--color-hover-accent').trim().toLowerCase(),
@@ -130,83 +141,69 @@ try {
     language: getComputedStyle(document.querySelector('.language-switcher .is-active')).backgroundColor,
     languageText: getComputedStyle(document.querySelector('.language-switcher .is-active')).color,
     navRule: getComputedStyle(document.querySelector('.nav-link'), '::after').backgroundColor,
-    footerCta: getComputedStyle(document.querySelector('.footer-cta-button')).backgroundColor,
-    footerCtaText: getComputedStyle(document.querySelector('.footer-cta-button')).color,
+    contactCta: getComputedStyle(document.querySelector('#contact .button-primary')).backgroundColor,
+    contactCtaText: getComputedStyle(document.querySelector('#contact .button-primary')).color,
   }));
-  check(accentStyles.accentToken === '#313638', 'The persistent accent token is #313638');
+  check(accentStyles.accentToken === '#0a1c1a', 'The persistent accent token is forest #0A1C1A');
   check(accentStyles.hoverAccentToken === '#b86a64', 'The hover accent token remains #B86A64');
   check(accentStyles.onAccentToken === '#f4f0e7', 'The centralized on-accent token is the bright cream-white #F4F0E7');
-  check([accentStyles.primary, accentStyles.language, accentStyles.footerCta].every((value) => value === 'rgb(49, 54, 56)'), 'Primary buttons, active language and footer CTA use the persistent accent color');
-  check(accentStyles.navRule === 'rgb(184, 106, 100)', 'Navigation hover rule retains the previous hover accent');
-  check([accentStyles.primaryText, accentStyles.languageText, accentStyles.footerCtaText].every((value) => value === 'rgb(244, 240, 231)'), 'Text on persistent accent backgrounds uses the bright cream-white color');
+  check([accentStyles.primary, accentStyles.language, accentStyles.contactCta].every((value) => value === 'rgb(10, 28, 26)'), 'Primary buttons, active language and contact CTA use forest');
+  check(accentStyles.navRule === 'rgb(184, 106, 100)', 'Navigation hover rule retains the rose hover accent');
+  check([accentStyles.primaryText, accentStyles.languageText, accentStyles.contactCtaText].every((value) => value === 'rgb(244, 240, 231)'), 'Text on forest backgrounds uses the bright cream-white color');
   const secondaryButton = desktopPage.locator('.button-secondary').first();
+  check(await secondaryButton.evaluate((button) => {
+    const style = getComputedStyle(button);
+    return style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.color === 'rgb(10, 28, 26)' && style.borderTopColor === 'rgb(10, 28, 26)';
+  }), 'Secondary button is a forest outline');
   await secondaryButton.hover();
   check(await secondaryButton.evaluate((button) => {
     const style = getComputedStyle(button);
-    return style.backgroundColor === 'rgb(244, 240, 231)' && style.color === 'rgb(10, 28, 26)' && style.borderColor === 'rgb(184, 106, 100)';
-  }), 'Secondary button hover limits coral to the border accent');
+    return style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.color === 'rgb(10, 28, 26)' && style.borderTopColor === 'rgb(184, 106, 100)';
+  }), 'Secondary button hover limits rose to the border');
+  const primaryButton = desktopPage.locator('.hero-actions .button-primary');
+  await primaryButton.hover();
+  check(await primaryButton.evaluate((button) => getComputedStyle(button).backgroundColor === 'rgb(10, 28, 26)'), 'Primary button keeps its forest background on hover');
   check(await desktopPage.locator('.brand-logo img').first().getAttribute('src') === '/minoconsult/brand/mino-logo.svg', 'Header uses the approved complete logo asset');
   const refinementStyles = await desktopPage.evaluate(() => ({
     heroSurface: getComputedStyle(document.querySelector('.hero-section')).backgroundColor,
-    heroTexture: getComputedStyle(document.querySelector('.hero-section')).backgroundImage,
-    warmSurface: getComputedStyle(document.querySelector('#faq')).backgroundColor,
-    warmTexture: getComputedStyle(document.querySelector('#faq')).backgroundImage,
-    lightSurface: getComputedStyle(document.querySelector('#about')).backgroundColor,
-    mintSurface: getComputedStyle(document.querySelector('.section-surface-cream')).backgroundColor,
+    bodySurface: getComputedStyle(document.body).backgroundColor,
+    servicesSurface: getComputedStyle(document.querySelector('#services')).backgroundColor,
+    sectionSurfaces: [...document.querySelectorAll('main > section')].map((section) => getComputedStyle(section).backgroundColor),
     controlShadow: getComputedStyle(document.querySelector('.button-primary')).boxShadow,
     controlShadowToken: getComputedStyle(document.documentElement).getPropertyValue('--shadow-control').trim(),
     panelShadowToken: getComputedStyle(document.documentElement).getPropertyValue('--shadow-panel').trim(),
-    sectionTab: getComputedStyle(document.querySelector('.section-spacious'), '::after').content,
+    sectionRule: getComputedStyle(document.querySelector('.section-spacious'), '::before').content,
     sectionBracket: getComputedStyle(document.querySelector('.section-spacious > .section-shell'), '::after').content,
-    heroBracket: getComputedStyle(document.querySelector('.hero-visual-slot'), '::before').content,
   }));
-  check(refinementStyles.heroSurface === 'rgb(244, 240, 231)' && refinementStyles.heroTexture === 'none', 'Hero uses a solid off-white surface without texture');
-  check(refinementStyles.warmSurface === 'rgb(244, 240, 231)' && refinementStyles.warmTexture === 'none', 'Warm sections use the shared solid off-white surface');
-  check(refinementStyles.lightSurface === 'rgb(255, 255, 255)', 'Light sections use the dominant white surface');
-  check(refinementStyles.mintSurface === 'rgb(222, 236, 230)' && await desktopPage.locator('main .section-surface-cream').count() === 2, 'Homepage reserves mint for two meaningful sections');
+  check(refinementStyles.bodySurface === 'rgb(255, 255, 255)', 'The page background is white');
+  check(['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'].includes(refinementStyles.heroSurface), 'Hero sits on the white page background');
+  check(refinementStyles.servicesSurface === 'rgb(244, 240, 231)', 'Services use the single soft band');
+  const distinctSurfaces = new Set(refinementStyles.sectionSurfaces.map((value) => (value === 'rgba(0, 0, 0, 0)' ? 'rgb(255, 255, 255)' : value)));
+  check(distinctSurfaces.size <= 2 && !distinctSurfaces.has('rgb(222, 236, 230)'), 'Homepage uses at most two section backgrounds and no mint');
   check(Boolean(refinementStyles.controlShadowToken && refinementStyles.panelShadowToken) && !refinementStyles.controlShadow.includes('4px 4px'), 'Controls and panels use consolidated subtle shadow tokens');
-  check([refinementStyles.sectionTab, refinementStyles.sectionBracket, refinementStyles.heroBracket].every((content) => content === 'none'), 'Decorative section tabs and corner brackets are removed');
+  check([refinementStyles.sectionRule, refinementStyles.sectionBracket].every((content) => content === 'none'), 'Section boundaries draw no decorative hairlines or brackets');
   check(await desktopPage.locator('.architect-grid, .tag-pill, .footer-accent-line, .map-placeholder-mark').count() === 0, 'Template grid, filled pills, accent stroke and pseudo-map drawing are absent');
-  check(await desktopPage.locator('.section-eyebrow svg').count() === 0, 'Eyebrows are text-only');
-  check(await desktopPage.locator('#services h2 em, #faq h2 em, #contact h2 em').count() >= 3, 'Italic emphasis is applied consistently via the shared heading component');
+  check(await desktopPage.locator('.section-eyebrow').count() === 0, 'Homepage renders no eyebrow labels');
+  check(await desktopPage.locator('h1 em, h2 em, h3 em').count() === 0, 'Headings contain no italic emphasis');
+  check(await desktopPage.locator('h1, h2').evaluateAll((headings) => headings.every((heading) => getComputedStyle(heading).fontFamily.includes('Source Serif 4'))), 'H1 and H2 use Source Serif 4');
+  check(await desktopPage.locator('h3').evaluateAll((headings) => headings.every((heading) => getComputedStyle(heading).fontFamily.includes('Figtree'))), 'H3 headings use Figtree');
+  check(await desktopPage.locator('.reveal').count() === 0, 'No scroll-reveal classes remain');
   await desktopPage.locator('[data-hero-cta] button').click();
   const bookingDialog = desktopPage.getByRole('dialog');
   await bookingDialog.waitFor();
-  check(await bookingDialog.locator('.section-eyebrow, .tag-pill').count() === 0 && await bookingDialog.locator('#booking-title').count() === 1, 'Booking modal opens with the direct title and no redundant eyebrow treatment');
+  check(await bookingDialog.locator('.section-eyebrow, .tag-pill, .booking-response-pill').count() === 0 && await bookingDialog.locator('#booking-title').count() === 1, 'Booking modal opens with the direct title and no eyebrow or pill badge');
   await desktopPage.keyboard.press('Escape');
   await bookingDialog.waitFor({ state: 'detached' });
 
-  const decorativeWordmark = await desktopPage.locator('.negative-footer__wordmark').evaluate((image) => {
-    const stage = image.parentElement;
-    const content = document.querySelector('.negative-footer__content-wrap');
-    const imageRect = image.getBoundingClientRect();
-    const stageRect = stage.getBoundingClientRect();
-    const contentRect = content.getBoundingClientRect();
-    return {
-      source: new URL(image.src).pathname,
-      alt: image.getAttribute('alt'),
-      ariaHidden: image.getAttribute('aria-hidden'),
-      draggable: image.getAttribute('draggable'),
-      oversized: imageRect.width > document.documentElement.clientWidth * 0.8,
-      ratioPreserved: Math.abs((imageRect.width / imageRect.height) - (343.55 / 79.5)) < 0.02,
-      cropped: getComputedStyle(stage).overflow !== 'visible',
-      overlaps: contentRect.top < stageRect.bottom && contentRect.top > stageRect.top,
-    };
-  });
-  check(decorativeWordmark.source === '/minoconsult/brand/mino-wordmark-footer-white.svg', 'Footer uses the approved cream-white wordmark-only asset');
-  check(decorativeWordmark.alt === '' && decorativeWordmark.ariaHidden === 'true' && decorativeWordmark.draggable === 'false', 'Oversized wordmark remains decorative and non-draggable');
-  check(decorativeWordmark.oversized, 'Footer wordmark is intentionally oversized on desktop');
-  check(decorativeWordmark.ratioPreserved, 'Footer wordmark preserves the SVG aspect ratio');
-  check(decorativeWordmark.cropped, 'Footer wordmark is contained by a cropped stage');
-  check(decorativeWordmark.overlaps, 'Cream footer panel overlaps the wordmark stage');
-  check(await desktopPage.locator('.footer-column').nth(1).locator('a').count() === 6, 'Footer services are populated from all configured service routes');
-  const footerButtonColors = await desktopPage.locator('.footer-cta-button').first().evaluate((button) => {
-    const style = getComputedStyle(button);
-    return [style.backgroundColor, style.color];
-  });
-  check(footerButtonColors[0] !== 'rgba(0, 0, 0, 0)' && footerButtonColors[0] !== footerButtonColors[1], 'Cream-panel appointment CTA retains a visible contrasting background');
+  check(await desktopPage.locator('.negative-footer__wordmark, .negative-footer__wordmark-stage').count() === 0, 'Footer renders no oversized wordmark');
+  check(await desktopPage.locator('.site-footer .footer-logo').getAttribute('src') === '/minoconsult/brand/mino-logo-light.svg', 'Footer uses the light logo at normal size');
+  check(await desktopPage.locator('.site-footer .footer-logo').evaluate((image) => image.getBoundingClientRect().width <= 160), 'Footer logo stays compact');
+  check(await desktopPage.locator('.site-footer nav').nth(0).locator('a').count() === 6, 'Footer services are populated from all configured service routes');
+  check(await desktopPage.locator('.site-footer').getByText('Montag, Mittwoch und Freitag, 09:00–18:00 Uhr', { exact: true }).count() === 1, 'Footer shows the localized meeting hours');
+  check(await desktopPage.locator('.site-footer .footer-privacy-settings').count() === 1, 'Footer keeps the privacy-settings button');
+  check(await desktopPage.locator('.site-footer .footer-contact-list a[href^="tel:"]').count() === 2 && await desktopPage.locator('.site-footer .footer-contact-list a[href^="mailto:"]').count() === 1, 'Footer lists both phones and the email');
 
-  const footerStructure = await desktopPage.locator('#contact').evaluate((footer) => {
+  const footerStructure = await desktopPage.locator('.site-footer').evaluate((footer) => {
     const main = footer.querySelector('.footer-main');
     const bottom = footer.querySelector('.footer-bottom-bar');
     const border = getComputedStyle(bottom).borderTopWidth;
@@ -218,14 +215,23 @@ try {
       hasDivider: Number.parseFloat(border) > 0,
       isFullWidth: Math.abs(rect.width - document.documentElement.clientWidth) <= 1,
       position: getComputedStyle(footer).position,
+      background: getComputedStyle(footer).backgroundColor,
+      registerOnlyInBottom: footer.querySelector('.footer-main').textContent.includes('FN 157894y') === false && bottom.textContent.includes('FN 157894y'),
     };
   });
   check(footerStructure.mainExists && footerStructure.bottomExists, 'Footer has separate main and bottom tiers');
   check(footerStructure.bottomIsFinalChild, 'Footer bottom tier is the final footer child');
   check(footerStructure.hasDivider && footerStructure.isFullWidth, 'Footer bottom tier has a full-width structural divider');
   check(!['fixed', 'absolute'].includes(footerStructure.position), 'Footer remains in normal document flow');
-  check(await desktopPage.locator('.footer-contact-item').filter({ hasText: 'Geblergasse 95/8, 1170 Wien' }).count() === 1, 'Footer contact directory retains one visible address entry');
-  check(await desktopPage.locator('.footer-map-meta p').count() === 0 && await desktopPage.locator('.footer-map-meta a').count() === 1, 'Map panel removes the repeated address while retaining the direct Google Maps link');
+  check(footerStructure.background === 'rgb(10, 28, 26)', 'Footer is dark forest');
+  check(footerStructure.registerOnlyInBottom, 'Register data appears in the footer bottom bar only');
+  check(await desktopPage.locator('main').getByText('FN 157894y').count() === 0, 'Homepage main content carries no register data');
+
+  const contactCta = desktopPage.locator('#contact');
+  check(await contactCta.evaluate((element) => element.tagName === 'SECTION' && element.parentElement.tagName === 'MAIN'), 'Contact CTA is its own section inside main, above the footer');
+  check(await contactCta.locator('[data-booking-trigger="contact-cta"]').count() === 1, 'Contact CTA offers the inquiry button');
+  check(await contactCta.locator('.contact-map-meta a').count() === 1 && await contactCta.locator('.contact-map-meta a').isVisible(), 'Google Maps link is visible before consent');
+  check(await contactCta.locator('iframe').count() === 0, 'Map iframe stays unloaded before consent');
   check(await desktopPage.locator('.map-consent-placeholder').evaluate((element) => element.getBoundingClientRect().height < 280), 'Unloaded consent-gated map remains compact');
 
   const shellRules = await desktopPage.locator('.site-shell').evaluate((shell) => {
@@ -241,6 +247,29 @@ try {
   check(shellRules.display === 'flex' && shellRules.minHeight >= 768 && shellRules.flexGrow === 1 && shellRules.footerLast, 'Page shell keeps the final footer at the viewport bottom on short pages');
   await desktopContext.close();
 
+  const servicePageContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const servicePage = await servicePageContext.newPage();
+  await openPage(servicePage, '/buchhaltung-wien');
+  check(await servicePage.locator('.section-eyebrow, .reveal, .seo-cta-panel').count() === 0, 'Service page has no eyebrow, reveal or separate CTA panel');
+  check(await servicePage.locator('#contact [data-booking-trigger="service-cta"]').count() === 1, 'Service page CTA lives in the shared contact section');
+  const processLayout = await servicePage.locator('.seo-process-item').evaluateAll((items) => {
+    const lefts = new Set(items.map((item) => Math.round(item.getBoundingClientRect().left)));
+    return { count: items.length, singleColumn: lefts.size === 1, unboxed: items.every((item) => getComputedStyle(item).borderTopWidth === '0px') };
+  });
+  check(processLayout.count === 3 && processLayout.singleColumn && processLayout.unboxed, 'Service process renders as a numbered list, not three equal cards');
+  const serviceSurfaces = await servicePage.locator('main > section').evaluateAll((sections) => new Set(sections.map((section) => {
+    const value = getComputedStyle(section).backgroundColor;
+    return value === 'rgba(0, 0, 0, 0)' ? 'rgb(255, 255, 255)' : value;
+  })).size);
+  check(serviceSurfaces <= 2, 'Service page uses at most two section backgrounds');
+  await servicePageContext.close();
+
+  const legalContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const legalPage = await legalContext.newPage();
+  await openPage(legalPage, '/impressum');
+  check(await legalPage.locator('.section-eyebrow').count() === 0, 'Legal page has no eyebrow label');
+  await legalContext.close();
+
   for (const language of [
     { path: '/', imprint: '/minoconsult/impressum', privacy: '/minoconsult/datenschutzerklaerung' },
     { path: '/hr/', imprint: '/minoconsult/hr/impressum', privacy: '/minoconsult/hr/pravila-privatnosti' },
@@ -248,7 +277,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 768, height: 1024 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await openPage(page, language.path);
-    const hrefs = await page.locator('.footer-bottom-links a').evaluateAll((links) => links.map((link) => new URL(link.href).pathname));
+    const hrefs = await page.locator('.site-footer a').evaluateAll((links) => links.map((link) => new URL(link.href).pathname));
     check(hrefs.includes(language.imprint) && hrefs.includes(language.privacy), `${language.path} footer retains the correct localized legal links`);
     const metadata = await page.evaluate(() => ({
       title: document.title,
@@ -266,8 +295,7 @@ try {
     for (const path of ['/', '/hr/']) {
       await openPage(page, path);
       check(!(await hasHorizontalOverflow(page)), `${path} has no horizontal overflow at ${width}x${height}`);
-      const factsVisible = await page.locator('.credential-band').evaluate((element) => getComputedStyle(element).display !== 'none');
-      check(factsVisible, `${path} unified credential band is visible at ${width}px`);
+      check(await page.locator('.credential-band').count() === 0, `${path} renders no credential band at ${width}px`);
       if (width >= 1024) {
         const firstViewportFits = await page.evaluate(() => {
           const headerHeight = document.querySelector('.site-header').getBoundingClientRect().height;
@@ -276,8 +304,8 @@ try {
         });
         check(firstViewportFits, `${path} desktop hero fits within the first viewport at ${width}x${height}`);
       }
-      const wordmarkIsOversized = await page.locator('.negative-footer__wordmark').evaluate((image) => image.getBoundingClientRect().width >= document.documentElement.clientWidth * 1.35);
-      check(wordmarkIsOversized === (width < 640), `${path} footer wordmark scale follows the mobile composition at ${width}px`);
+      const footerCompact = await page.locator('.site-footer').evaluate((footer) => footer.getBoundingClientRect().height);
+      if (width >= 1024) check(footerCompact <= 520, `${path} footer stays compact at ${width}px (${Math.round(footerCompact)}px)`);
     }
     if (width === 320) {
       const bottomFits = await page.locator('.footer-bottom-bar').evaluate((element) => element.scrollWidth <= element.clientWidth + 1);
@@ -306,4 +334,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`Passed ${checks.length} hero, facts, About, footer, language, metadata and responsive checks.`);
+console.log(`Passed ${checks.length} hero, contact card, About, footer, service-page, language, metadata and responsive checks.`);

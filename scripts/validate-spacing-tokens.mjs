@@ -33,7 +33,7 @@ for (const match of css.matchAll(/margin(?:-[\w-]+)?\s*:\s*(-(?:\d*\.)?\d+)(rem|
 for (const block of css.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
   const selector = block[1].trim();
   const declarations = block[2];
-  if (/(?:^|[\s,.>])(p|h[1-6]|li|\.faq-panel-inner|\.legal-section|\.specialization-card)(?:$|[\s,:.>])/i.test(selector)
+  if (/(?:^|[\s,.>])(p|h[1-6]|li|\.faq-panel-inner|\.legal-section)(?:$|[\s,:.>])/i.test(selector)
     && /(?:^|;)\s*height\s*:\s*(?!auto)[^;]+/i.test(declarations)) {
     failures.push(`${selector} applies a fixed height to a text-bearing container.`);
   }

@@ -410,7 +410,6 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
                 <Lock size={13} aria-hidden="true" />
                 {t.booking.securityText}
               </a>
-              <span className="booking-response-pill">{t.booking.responseBadge}</span>
             </div>
           </form>
         )}

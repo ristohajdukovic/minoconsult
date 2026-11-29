@@ -23,33 +23,22 @@ const home = {
     callAria: 'Nazovite MINO Consulting',
   },
   hero: {
-    eyebrow: 'Porezno savjetovanje u Beču · od 1997.',
     title: 'Porezno savjetovanje i knjigovodstvo u Beču',
     body: 'MINO Consulting KG pruža podršku poduzećima pri tekućem knjigovodstvu, obračunu plaća, godišnjem obračunu i konkretnim poreznim pitanjima. Na prvom razgovoru utvrđujemo potrebe i potrebnu dokumentaciju.',
     note: 'Upit za termin samo otvara vaš vlastiti program za e-poštu i još ne rezervira termin. Termin postaje obvezujuć tek nakon zasebne potvrde društva MINO Consulting KG.',
   },
   servicesIntro: {
-    title: { lead: 'Usluge za ', emphasis: 'redovite obveze i konkretna pitanja' },
+    title: 'Usluge za redovite obveze i konkretna pitanja',
     body: 'Pregledi pokazuju gdje MINO može pružiti podršku. Stvarni opseg dogovara se prema vašoj dokumentaciji i poslovnoj situaciji.',
   },
   services: [
-    { id: 'bookkeeping-payroll', title: [{ text: 'Knjigovodstvo' }], subtitle: 'Tekući poslovni događaji', body: 'Knjiženje tekućih poslovnih događaja, organizacija dokumentacije i usklađivanje otvorenih pitanja.', path: '/hr/knjigovodstvo-bec' },
-    { id: 'tax-advice', title: [{ text: 'Porezno savjetovanje i zastupanje' }], subtitle: 'Finanzamt i prijave', body: 'Razmatranje poreznih pitanja, priprema prijava i komunikacija s austrijskom poreznom upravom (Finanzamt) u dogovorenom opsegu.', path: '/hr/porezni-savjetnik-bec' },
-    { id: 'payroll', title: [{ text: 'Obračun plaća' }], subtitle: 'Podaci o zaposlenicima i obračun', body: 'Priprema redovitih obračuna plaća na temelju pravodobno dostavljenih matičnih podataka i mjesečnih promjena.', path: '/hr/obracun-placa-bec' },
-    { id: 'annual-accounts', title: [{ text: 'Godišnji obračun i izvještavanje' }], subtitle: 'Završni račun i rezultat', body: 'Usklađivanje dokumentacije, razjašnjenje otvorenih knjigovodstvenih pitanja te razgovor o rezultatima i sljedećim obvezama.', path: '/hr/godisnji-obracun-bec' },
-    { id: 'company-formation', title: [{ text: 'Osnivanje tvrtke' }], subtitle: 'Početak u Austriji', body: 'Porezno razmatranje i uspostava knjigovodstvenih postupaka prije ili nakon početka. Pravne i javnobilježničke usluge nisu dio ovog opisa.', path: '/hr/osnivanje-tvrtke-bec' },
+    { id: 'bookkeeping-payroll', title: 'Knjigovodstvo', subtitle: 'Tekući poslovni događaji', body: 'Knjiženje tekućih poslovnih događaja, organizacija dokumentacije i usklađivanje otvorenih pitanja.', path: '/hr/knjigovodstvo-bec' },
+    { id: 'tax-advice', title: 'Porezno savjetovanje i zastupanje', subtitle: 'Finanzamt i prijave', body: 'Razmatranje poreznih pitanja, priprema prijava i komunikacija s austrijskom poreznom upravom (Finanzamt) u dogovorenom opsegu.', path: '/hr/porezni-savjetnik-bec' },
+    { id: 'payroll', title: 'Obračun plaća', subtitle: 'Podaci o zaposlenicima i obračun', body: 'Priprema redovitih obračuna plaća na temelju pravodobno dostavljenih matičnih podataka i mjesečnih promjena.', path: '/hr/obracun-placa-bec' },
+    { id: 'annual-accounts', title: 'Godišnji obračun i izvještavanje', subtitle: 'Završni račun i rezultat', body: 'Usklađivanje dokumentacije, razjašnjenje otvorenih knjigovodstvenih pitanja te razgovor o rezultatima i sljedećim obvezama.', path: '/hr/godisnji-obracun-bec' },
+    { id: 'company-formation', title: 'Osnivanje tvrtke', subtitle: 'Početak u Austriji', body: 'Porezno razmatranje i uspostava knjigovodstvenih postupaka prije ili nakon početka. Pravne i javnobilježničke usluge nisu dio ovog opisa.', path: '/hr/osnivanje-tvrtke-bec' },
   ],
-  clientFit: {
-    title: { lead: 'Kada prvi razgovor može biti ', emphasis: 'koristan' }, body: 'Ove situacije odgovaraju uslugama opisanima na web-stranici. Može li MINO preuzeti konkretan angažman, utvrđuje se tek nakon pregleda upita.',
-    cards: [
-      { title: 'Organizacija tekuće dokumentacije', body: 'Dokumente, bankovne transakcije ili otvorena knjigovodstvena pitanja treba uključiti u dogovoreni postupak.' },
-      { title: 'Obračun zaposlenika', body: 'Za redovit obračun plaća potrebno je potpuno i pravodobno objediniti matične podatke i mjesečne promjene.' },
-      { title: 'Priprema osnivanja ili promjene savjetnika', body: 'Porezna pitanja i buduće knjigovodstvo treba razjasniti prije početka ili moguće primopredaje.' },
-    ],
-  },
-  localServices: { title: 'Detalji usluga', body: 'Svaka stranica objašnjava svrhu, potrebnu dokumentaciju, postupak i granice pojedine usluge.', label: 'Porezno savjetovanje za poduzetnike' },
   about: {
-    eyebrow: 'VAŠ POREZNI SAVJETNIK',
     principalName: 'Mag. Tomislav Siketic',
     principalRole: 'Porezni savjetnik',
     summary: 'MINO Consulting KG pruža podršku pri knjigovodstvu, obračunu plaća, godišnjem obračunu te konkretnim poreznim pitanjima ili pitanjima pri osnivanju.',
@@ -57,12 +46,11 @@ const home = {
     facts: [
       'Geblergasse 95/8, 1170 Beč',
       'Deutsch · Hrvatski',
-      'MINO Consulting KG · FN 157894y · Handelsgericht Wien',
     ],
     legalLinkLabel: 'Strukovni podaci i podaci o društvu u impresumu',
   },
   faq: {
-    title: { lead: 'Česta ', emphasis: 'pitanja' },
+    title: 'Česta pitanja',
     body: 'Odgovori o dokumentaciji, upitu za termin i opsegu usluga.',
     items: [
       { question: 'Koju dokumentaciju MINO Consulting KG treba za tekuće knjigovodstvo?', answer: 'Najčešće su potrebni izlazni i ulazni računi, bankovni izvodi, blagajnički podaci i relevantni ugovori. Na prvom razgovoru dogovaramo konkretan opseg.' },
@@ -74,16 +62,17 @@ const home = {
     ],
   },
   contact: {
-    title: { lead: 'Razgovarajmo o ', emphasis: 'podršci koja vam je potrebna' },
+    title: 'Razgovarajmo o podršci koja vam je potrebna',
     body: 'Navedite temu, oblik razgovora i termin. Web-stranica priprema e-poruku; možete i izravno nazvati.',
-    reassurance: 'Vaš se upit osobno pregledava. Termin vrijedi tek nakon zasebne potvrde.', button: 'Pripremite upit za termin',
+    reassurance: 'Vaš se upit osobno pregledava. Termin vrijedi tek nakon zasebne potvrde.',
+    hoursLabel: 'Vrijeme za sastanke', languagesLabel: 'Jezici',
     cards: [
       { icon: 'mail', label: 'E-pošta', value: CONTACT_EMAIL },
       { icon: 'phone', label: 'Ured', value: OFFICE_PHONE },
       { icon: 'smartphone', label: 'Mobilni telefon', value: MOBILE_PHONE },
       { icon: 'map', label: 'Adresa', value: OFFICE_ADDRESS },
     ],
-    mapTitle: 'Lokacija u Beču', mapAddress: OFFICE_ADDRESS, backTop: 'Na vrh', mapLink: 'Otvori adresu u Google Mapsu',
+    mapTitle: 'Lokacija u Beču', mapAddress: OFFICE_ADDRESS, mapLink: 'Otvori adresu u Google Mapsu',
     legalLinks: { imprint: 'Impresum', privacy: 'Pravila privatnosti' },
   },
   mapConsent: {
@@ -109,7 +98,7 @@ const home = {
     copySuccess: 'Sažetak je kopiran.', copyFailure: 'Sažetak se nije mogao automatski kopirati. Označite i kopirajte gore navedene podatke ili upotrijebite adresu e-pošte.',
     emailFallback: 'Ako se program za e-poštu ne otvori, sažetak ostaje vidljiv ovdje. Možete ga kopirati ili poslati izravno na sljedeću adresu:',
     disclaimer: 'Željeni termin postaje obvezujući tek nakon potvrde društva MINO Consulting KG.',
-    securityText: 'Informacije o privatnosti za upit za termin', responseBadge: 'Potrebna je zasebna potvrda termina',
+    securityText: 'Informacije o privatnosti za upit za termin',
     required: 'Ovo je polje obvezno.', invalidEmail: 'Unesite valjanu adresu e-pošte.',
     errorSummary: 'Provjerite označena polja.', successTitle: 'Vaš upit za termin je pripremljen.',
     successBody: 'Provjerite svoje podatke i zatim otvorite pripremljenu e-poruku. Termin je potvrđen tek nakon odgovora društva MINO Consulting KG.',

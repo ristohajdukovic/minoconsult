@@ -1,27 +1,20 @@
 # Font asset review
 
-Updated 20 July 2026 after the owner supplied `Abhaya_Libre.zip` and requested it as the primary typeface.
+Updated 29 November 2026 after switching the display family to Source Serif 4.
 
 ## Active families
 
-- Display headings and editorial service numbers: Abhaya Libre.
-- Body copy, navigation, controls and H3 headings: Figtree.
-- Both families are hosted locally. No font CDN is contacted.
+- Source Serif 4 variable WOFF2: display headings, weights 200–900, normal style.
+- Figtree variable WOFF2: body copy, navigation and controls, weights 300–900, normal style.
+- Both families are served locally. The application registers only normal-style faces and makes no font CDN requests.
 
-## Supplied and generated assets
+## Shipped assets and delivery
 
-- The supplied Abhaya Libre archive contained regular, medium, semibold, bold and extrabold TTF files plus the SIL Open Font License.
-- The active German and Croatian character set was subset into local WOFF2 files for weights 400, 600 and 700.
-- Generated sizes are 15.12 kB regular, 15.40 kB semibold and 15.38 kB bold. The original TTF files are not shipped.
-- The supplied OFL text is retained at `src/assets/fonts/abhaya-libre/OFL.txt`.
-- Figtree remains available as upright and italic variable TTF files for body copy.
+- Each family has Latin and Latin Extended WOFF2 subsets in `src/assets/fonts/`.
+- The production build emits four font files, approximately 123.6 kB in total; the largest file is approximately 50.9 kB.
+- The Latin Source Serif 4 subset is preloaded for display headings. The other subsets load when the page uses their character ranges.
+- `font-display: swap` remains enabled. The fallback stacks use Georgia/Times for display text and system sans-serif for body text.
+- H1 and H2 use weight 600. The screenshot review kept this weight because it is less heavy while retaining clear emphasis.
+- Font license files remain with the supplied font assets.
 
-## Delivery decisions
-
-- The bold Abhaya file is preloaded because the homepage H1 uses weight 700.
-- Upright Figtree is preloaded for body and navigation text.
-- Semibold Abhaya, regular Abhaya and italic Figtree load only if the rendered page needs them.
-- `font-display: swap` remains enabled and the fallback stack uses Georgia/Times for display text and system sans-serif for body text.
-- Synthetic italic remains allowed because the supplied Abhaya archive contains no italic face; emphasized display fragments retain the established visual treatment.
-
-The previous Hepta Slab source remains in the working tree as an inactive historical asset and is not emitted by the production build.
+Older delivery measurements are retained in `PERFORMANCE_BASELINE.md` as historical measurements; their font inventory does not describe current production assets.

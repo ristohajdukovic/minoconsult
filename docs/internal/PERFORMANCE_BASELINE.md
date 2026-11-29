@@ -18,9 +18,9 @@ Private baseline captured before the performance changes on 19 July 2026. Measur
 | CSS | 69,096 bytes | 11.52 kB |
 | Critical Hepta Slab variable font | 545,928 bytes | font served as-is by local preview |
 | Critical Figtree variable font | 62,412 bytes | font served as-is by local preview |
-| Non-preloaded Figtree italic font | 62,292 bytes | loaded only if required |
+| Non-preloaded optional font face | 62,292 bytes | loaded only if required |
 
-The German homepage made 8 initial requests in the measured local preview: document, two preloaded fonts, one stylesheet, one JavaScript entry, logo, hero SVG and favicon. Approximate observed transferred bytes were 725.6 kB; 608.9 kB came from the two critical TTF fonts. No initial external production request occurred. This is the original baseline; on 20 July 2026 the display font was replaced by an approximately 15 kB Abhaya Libre WOFF2 subset, removing the former 545.9 kB critical font from production.
+The German homepage made 8 initial requests in the measured local preview: document, two preloaded fonts, one stylesheet, one JavaScript entry, logo, hero SVG and favicon. Approximate observed transferred bytes were 725.6 kB; 608.9 kB came from the two critical TTF fonts. No initial external production request occurred. This is the original baseline; a local WOFF2 subset replaced the 545.9 kB display font on 20 July 2026. Source Serif 4 variable WOFF2 replaced that interim display face on 29 November 2026.
 
 ## Images
 
@@ -36,7 +36,7 @@ The German homepage made 8 initial requests in the measured local preview: docum
 2. Initial JavaScript — 320,489 bytes.
 3. CSS — 69,096 bytes.
 4. Figtree variable TTF — 62,412 bytes.
-5. Figtree italic variable TTF — 62,292 bytes.
+5. Optional variable font face — 62,292 bytes.
 
 ## Duplication and execution findings
 
@@ -49,7 +49,7 @@ The German homepage made 8 initial requests in the measured local preview: docum
 
 ## Core Web Vitals and stability risks
 
-- LCP at baseline: the 545.9 kB display TTF was the largest initial resource. This issue was resolved on 20 July 2026 with locally generated Abhaya Libre WOFF2 subsets from the owner-supplied font files.
+- LCP at baseline: the 545.9 kB display TTF was the largest initial resource. This issue was resolved on 20 July 2026 with locally generated WOFF2 subsets from the owner-supplied font files; the display family was updated again on 29 November 2026.
 - INP: repeated scroll geometry work and initial dialog code were avoidable. No field INP data is available.
 - CLS: hero/team dimensions were present, but logo dimensions were missing and two responsive hero elements increased layout complexity.
 - Rendering: one local stylesheet is render-blocking by design to prevent unstyled layout; there are no render-blocking third-party resources.

@@ -3,7 +3,7 @@
    provided based on the principal's KSW credential. Consider
    updating the Firmenbuch entry to add Steuerberatung at next
    Notar appointment. Not blocking for website launch. */
-import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   getPageByPath,
   homeContentByLanguage,
@@ -11,8 +11,15 @@ import {
 } from './config/routes.js';
 import {
   absoluteUrl,
+  CONSULTATION_LANGUAGE_LABELS,
+  CONTACT_EMAIL,
+  formatMeetingHours,
   MAP_EXTERNAL_URL,
+  MOBILE_PHONE,
+  MOBILE_PHONE_HREF,
   OFFICE_ADDRESS,
+  OFFICE_PHONE,
+  OFFICE_PHONE_HREF,
   SOCIAL_IMAGE_PATH,
   SITE_NAME,
   SITE_URL,
@@ -21,9 +28,8 @@ import {
   getApprovedAdviserBiography,
   getApprovedImage,
   getApprovedProfessionalRegistration,
-  getApprovedTargetClientCopy,
 } from './config/customerContent.js';
-import { getCredentialFacts, getPublicTrustFacts, verifiedBusinessFacts } from './config/verifiedBusinessFacts.js';
+import { verifiedBusinessFacts } from './config/verifiedBusinessFacts.js';
 import Icon from './components/Icon.jsx';
 import { FOCUSABLE_SELECTOR, lockBodyScroll } from './accessibility/dialog.js';
 import ConsentControlledMap from './privacy/ConsentControlledMap.jsx';
@@ -39,29 +45,8 @@ function createIcon(name) {
 
 const ArrowRight = createIcon('arrow-right');
 const ArrowUpRight = createIcon('arrow-up-right');
-const BriefcaseBusiness = createIcon('briefcase');
-const CheckCircle2 = createIcon('check');
-const Clock3 = createIcon('clock');
-const FileText = createIcon('file');
-const Mail = createIcon('mail');
-const MapPin = createIcon('map');
-const Phone = createIcon('phone');
 const Plus = createIcon('plus');
-const ShieldCheck = createIcon('shield');
-const Smartphone = createIcon('smartphone');
 const X = createIcon('x');
-
-const iconComponents = {
-  briefcase: BriefcaseBusiness,
-  check: CheckCircle2,
-  clock: Clock3,
-  file: FileText,
-  mail: Mail,
-  map: MapPin,
-  phone: Phone,
-  shield: ShieldCheck,
-  smartphone: Smartphone,
-};
 
 const languages = [
   { code: 'de', label: 'DE' },
@@ -70,18 +55,16 @@ const languages = [
 
 const pageUi = {
   de: {
-    book: 'Erstgespräch anfragen', contact: 'Kontakt aufnehmen', focus: 'Worum es hier geht',
-    focusText: 'Unterlagen, Pflichten und Umfang werden für Ihre Situation geklärt.',
-    process: 'Ablauf', faq: 'Häufige Fragen zu', faqBody: 'Antworten zu Unterlagen, Zuständigkeiten und dem möglichen Leistungsumfang.',
-    next: 'Anfrage', contactDetails: 'Kontaktdaten ansehen', related: 'Im Zusammenhang relevant', home: 'Zur Startseite',
+    book: 'Erstgespräch anfragen', contact: 'Kontakt aufnehmen',
+    faq: 'Häufige Fragen zu', faqBody: 'Antworten zu Unterlagen, Zuständigkeiten und dem möglichen Leistungsumfang.',
+    related: 'Im Zusammenhang relevant', home: 'Zur Startseite',
     relatedLabel: 'Sachlich verwandte Leistungen', legal: 'Rechtliches',
     provides: 'Was Sie üblicherweise bereitstellen', limits: 'Wichtige Abgrenzung',
   },
   hr: {
-    book: 'Zatražite prvi razgovor', contact: 'Obratite nam se', focus: 'Svrha usluge',
-    focusText: 'Dokumentacija, obveze i opseg utvrđuju se za vašu situaciju.',
-    process: 'Postupak', faq: 'Česta pitanja:', faqBody: 'Odgovori o dokumentaciji, odgovornostima i mogućem opsegu usluge.',
-    next: 'Upit', contactDetails: 'Pogledajte kontaktne podatke', related: 'Povezano s ovom uslugom', home: 'Na početnu stranicu',
+    book: 'Zatražite prvi razgovor', contact: 'Obratite nam se',
+    faq: 'Česta pitanja:', faqBody: 'Odgovori o dokumentaciji, odgovornostima i mogućem opsegu usluge.',
+    related: 'Povezano s ovom uslugom', home: 'Na početnu stranicu',
     relatedLabel: 'Sadržajno povezane usluge', legal: 'Pravne informacije',
     provides: 'Što obično trebate dostaviti', limits: 'Važno razgraničenje',
   },
@@ -156,7 +139,10 @@ function setAlternateHref(hreflang, url) {
 }
 
 function useCurrentRoutePath() {
-  const [routePath, setRoutePath] = useState(() => normalizeRoutePath(window.location.pathname));
+  // The guard keeps render free of browser APIs when this runs outside a browser.
+  const [routePath, setRoutePath] = useState(() => (
+    typeof window === 'undefined' ? '/' : normalizeRoutePath(window.location.pathname)
+  ));
 
   useEffect(() => {
     const updateRoute = () => setRoutePath(normalizeRoutePath(window.location.pathname));
@@ -176,29 +162,9 @@ function resolveNavHref(href, routePath, language) {
 }
 
 
-function RichText({ parts }) {
-  return (
-    <>
-      {parts.map((part, index) =>
-        part.em ? <em key={`${part.text}-${index}`}>{part.text}</em> : <React.Fragment key={`${part.text}-${index}`}>{part.text}</React.Fragment>,
-      )}
-    </>
-  );
-}
-
-function SectionHeading({ as: Tag = 'h2', lead, emphasis, className }) {
-  return (
-    <Tag className={className}>
-      {lead}
-      <em>{emphasis}</em>
-    </Tag>
-  );
-}
-
+// Renders nothing without an approved image: no empty frames.
 function ImageSlot({ src, alt, width, height, className = '', ...imgProps }) {
-  if (!src) {
-    return <div className={`image-slot image-slot-placeholder ${className}`} aria-hidden="true" />;
-  }
+  if (!src) return null;
 
   return (
     <img
@@ -224,56 +190,6 @@ function LocalizedText({ text, language }) {
   return text.split(germanTerms).map((part, index) =>
     index % 2 === 1 ? <span lang="de" key={`${part}-${index}`}>{part}</span> : part,
   );
-}
-
-function useScrollReveal() {
-  useLayoutEffect(() => {
-    const elements = Array.from(document.querySelectorAll('.reveal'));
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (reduceMotion || !('IntersectionObserver' in window)) {
-      elements.forEach((element) => element.classList.add('is-visible'));
-      return undefined;
-    }
-
-    let observer;
-
-    try {
-      observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        { rootMargin: '0px 0px -8% 0px', threshold: 0.01 },
-      );
-    } catch {
-      elements.forEach((element) => element.classList.add('is-visible'));
-      return undefined;
-    }
-
-    try {
-      elements.forEach((element) => observer.observe(element));
-    } catch {
-      observer.disconnect();
-      elements.forEach((element) => element.classList.add('is-visible'));
-      return undefined;
-    }
-
-    document.documentElement.classList.add('reveal-enhanced');
-    const visibilityFallback = window.setTimeout(() => {
-      elements.forEach((element) => element.classList.add('is-visible'));
-    }, 1500);
-
-    return () => {
-      window.clearTimeout(visibilityFallback);
-      observer.disconnect();
-      document.documentElement.classList.remove('reveal-enhanced');
-    };
-  }, []);
 }
 
 function useHeaderFocusHandoff(stickyVisible) {
@@ -605,18 +521,24 @@ function DelayedStickyHeader({ t, page, onBook, isVisible, routePath }) {
   );
 }
 
-function getOfficePhone(t) {
-  return t.contact.cards.find((item) => item.icon === 'phone')?.value ?? '';
-}
-
 function getPhoneHref(phoneNumber) {
   return `tel:${phoneNumber.replace(/[^\d+]/g, '')}`;
 }
 
-function getContactHref(item) {
-  if (item.icon === 'mail') return `mailto:${item.value}`;
-  if (item.icon === 'phone' || item.icon === 'smartphone') return getPhoneHref(item.value);
-  return null;
+// Field labels from the localized contact cards; the values themselves are
+// always read from src/config/site.js.
+function getContactLabels(t) {
+  return Object.fromEntries(t.contact.cards.map((item) => [item.icon, item.label]));
+}
+
+function getConsultationLanguagesText(language) {
+  return verifiedBusinessFacts.consultationLanguages?.length ? CONSULTATION_LANGUAGE_LABELS[language] ?? null : null;
+}
+
+function getLegalHrefs(language) {
+  return language === 'hr'
+    ? { imprint: getRouteHref('/hr/impressum'), privacy: getRouteHref('/hr/pravila-privatnosti') }
+    : { imprint: getRouteHref('/impressum'), privacy: getRouteHref('/datenschutzerklaerung') };
 }
 
 function renderLegalItem(item, language, newWindowText) {
@@ -675,40 +597,72 @@ function renderLegalItem(item, language, newWindowText) {
   return <LocalizedText text={item} language={language} />;
 }
 
-function HeroVisual({ t, className = '' }) {
+function HeroVisual({ t }) {
   const approvedHeroImage = getApprovedImage('heroImage', t.language);
   const [imageUnavailable, setImageUnavailable] = useState(false);
   const hasApprovedHeroImage = Boolean(approvedHeroImage && !imageUnavailable);
 
   useEffect(() => setImageUnavailable(false), [approvedHeroImage?.path]);
 
+  if (!hasApprovedHeroImage) return null;
+
   return (
-    <div className={className}>
+    <div className="hero-visual">
       <ImageSlot
         className="hero-visual-slot"
-        src={hasApprovedHeroImage ? `${import.meta.env.BASE_URL}${approvedHeroImage.path.replace(/^\//, '')}` : null}
-        alt={hasApprovedHeroImage ? approvedHeroImage.alt : ''}
-        width={approvedHeroImage?.width}
-        height={approvedHeroImage?.height}
+        src={`${import.meta.env.BASE_URL}${approvedHeroImage.path.replace(/^\//, '')}`}
+        alt={approvedHeroImage.alt}
+        width={approvedHeroImage.width}
+        height={approvedHeroImage.height}
         fetchPriority="high"
-        sizes="(min-width: 1024px) 46vw, 100vw"
+        sizes="(min-width: 1024px) 40vw, 100vw"
         onError={() => setImageUnavailable(true)}
       />
     </div>
   );
 }
 
-function Hero({ t, onBook }) {
-  const officePhone = getOfficePhone(t);
-  const phoneHref = getPhoneHref(officePhone);
+function HeroContactCard({ t }) {
+  const labels = getContactLabels(t);
+  const languagesText = getConsultationLanguagesText(t.language);
 
   return (
-    <section id="top" className="hero-section relative overflow-hidden">
+    <aside className="hero-contact-card" aria-label={t.nav[2].label}>
+      <dl>
+        <div>
+          <dt>{labels.phone}</dt>
+          <dd><a href={OFFICE_PHONE_HREF}>{OFFICE_PHONE}</a></dd>
+        </div>
+        <div>
+          <dt>{labels.mail}</dt>
+          <dd><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd>
+        </div>
+        <div>
+          <dt>{labels.map}</dt>
+          <dd>{OFFICE_ADDRESS}</dd>
+        </div>
+        <div>
+          <dt>{t.contact.hoursLabel}</dt>
+          <dd>{formatMeetingHours(t.language)}</dd>
+        </div>
+        {languagesText && (
+          <div>
+            <dt>{t.contact.languagesLabel}</dt>
+            <dd>{languagesText}</dd>
+          </div>
+        )}
+      </dl>
+    </aside>
+  );
+}
+
+function Hero({ t, onBook }) {
+  return (
+    <section id="top" className="hero-section">
       <div className="section-shell hero-layout">
         <div className="hero-copy">
-          <p className="hero-eyebrow">{t.hero.eyebrow}</p>
           <h1>{t.hero.title}</h1>
-          <p className="mt-4 max-w-lg text-forest/75 sm:mt-5"><LocalizedText text={t.hero.body} language={t.language} /></p>
+          <p className="hero-lead"><LocalizedText text={t.hero.body} language={t.language} /></p>
 
           <div className="hero-actions" data-hero-cta>
             <button className="button-primary w-full sm:w-auto" type="button" onClick={onBook} data-booking-trigger="home-hero">
@@ -716,63 +670,18 @@ function Hero({ t, onBook }) {
             </button>
             <a
               className="button-secondary w-full sm:w-auto"
-              href={phoneHref}
-              aria-label={`${t.cta.callAria}: ${officePhone}`}
+              href={OFFICE_PHONE_HREF}
+              aria-label={`${t.cta.callAria}: ${OFFICE_PHONE}`}
             >
               {t.cta.call}
             </a>
           </div>
 
-          {/* TODO: remove this note once the hosted-form migration lands and appointment booking no longer relies on a locally prepared email. */}
-          <p className="hero-note">{t.hero.note}</p>
         </div>
 
-        <HeroVisual t={t} className="hero-visual relative" />
-      </div>
-    </section>
-  );
-}
-
-const CREDENTIAL_MARQUEE_PX_PER_SECOND = 60;
-const CREDENTIAL_MARQUEE_MIN_SECONDS = 14;
-
-function CredentialMarqueeRow({ facts, language, duplicate }) {
-  return (
-    <ul className="credential-marquee-row" aria-hidden={duplicate || undefined}>
-      {facts.map((fact, index) => (
-        <li key={fact.label} className="credential-marquee-item">
-          {index > 0 && <span className="credential-marquee-divider" aria-hidden="true">•</span>}
-          <span className="credential-marquee-label"><LocalizedText text={fact.label} language={language} /></span>
-          <span className="credential-marquee-inline-sep" aria-hidden="true"> · </span>
-          <span className="credential-marquee-value"><LocalizedText text={fact.value} language={language} /></span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function CredentialBand({ language }) {
-  const facts = [...getPublicTrustFacts(language), ...getCredentialFacts(language)];
-  const trackRef = useRef(null);
-
-  useLayoutEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const singleSetWidth = track.scrollWidth / 2;
-    const duration = Math.max(singleSetWidth / CREDENTIAL_MARQUEE_PX_PER_SECOND, CREDENTIAL_MARQUEE_MIN_SECONDS);
-    track.style.setProperty('--credential-marquee-duration', `${duration.toFixed(1)}s`);
-  }, [language, facts.length]);
-
-  if (facts.length === 0) return null;
-
-  return (
-    <section className="credential-band" aria-label={language === 'hr' ? 'Vjerodajnice' : 'Kanzleiangaben'}>
-      <div className="credential-marquee" tabIndex={0}>
-        <div className="credential-marquee-track" ref={trackRef}>
-          <CredentialMarqueeRow facts={facts} language={language} duplicate={false} />
-          <CredentialMarqueeRow facts={facts} language={language} duplicate />
+        <div className="hero-aside">
+          <HeroVisual t={t} />
+          <HeroContactCard t={t} />
         </div>
       </div>
     </section>
@@ -780,15 +689,11 @@ function CredentialBand({ language }) {
 }
 
 function Services({ t, language }) {
-  const primaryPaths = new Set(t.services.map((service) => service.path));
-  const secondaryServicePages = servicePagesByLanguage[language]
-    .filter((page) => !primaryPaths.has(page.path));
-
   return (
-    <section id="services" className="services-section section-surface-cream">
+    <section id="services" className="services-section section-surface-soft">
       <div className="section-shell services-shell">
         <div className="services-intro">
-          <SectionHeading lead={t.servicesIntro.title.lead} emphasis={t.servicesIntro.title.emphasis} />
+          <h2>{t.servicesIntro.title}</h2>
           <p>{t.servicesIntro.body}</p>
         </div>
 
@@ -803,7 +708,7 @@ function Services({ t, language }) {
                 aria-labelledby={headingId}
               >
                 <small>{service.subtitle}</small>
-                <h3 id={headingId}><RichText parts={service.title} /></h3>
+                <h3 id={headingId}>{service.title}</h3>
                 <p><LocalizedText text={service.body} language={language} /></p>
                 <span className="service-row-cta" aria-hidden="true">
                   {t.cta.learnMore}
@@ -813,102 +718,55 @@ function Services({ t, language }) {
             );
           })}
         </div>
-
-        {secondaryServicePages.length > 0 && (
-          <nav className="service-secondary-nav" aria-label={t.localServices.label}>
-            <small>{t.localServices.label}</small>
-            {secondaryServicePages.map((page) => (
-              <a key={page.path} href={getRouteHref(page.path)}>
-                {page.eyebrow}
-                <ArrowRight size={15} aria-hidden="true" />
-              </a>
-            ))}
-          </nav>
-        )}
       </div>
     </section>
-  );
-}
-
-function ClientFitSection({ t }) {
-  const clientFit = getApprovedTargetClientCopy(t.language) ?? t.clientFit;
-  if (!clientFit?.cards?.length) return null;
-  const isApprovedOverride = typeof clientFit.title === 'string';
-
-  return (
-    <section className="section-spacious section-surface-cream">
-      <div className="section-shell">
-        <div className="mx-auto max-w-3xl text-center reveal">
-          {isApprovedOverride ? (
-            <h2>{clientFit.title}</h2>
-          ) : (
-            <SectionHeading lead={clientFit.title.lead} emphasis={clientFit.title.emphasis} className="text-center" />
-          )}
-          <p className="mt-4">{clientFit.body}</p>
-        </div>
-
-        <div className="specialization-grid reveal reveal-delay-1">
-          {clientFit.cards.map((card) => (
-            <article className="specialization-card" key={card.title}>
-              <h3>{card.title}</h3>
-              <p>{card.body}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function AdviserVisual({ t }) {
-  const approvedPortrait = getApprovedImage('adviserPortrait', t.language);
-  const [imageUnavailable, setImageUnavailable] = useState(false);
-  const hasApprovedPortrait = Boolean(approvedPortrait && !imageUnavailable);
-
-  useEffect(() => setImageUnavailable(false), [approvedPortrait?.path]);
-
-  return (
-    <ImageSlot
-      className="adviser-visual"
-      src={hasApprovedPortrait ? `${import.meta.env.BASE_URL}${approvedPortrait.path.replace(/^\//, '')}` : null}
-      alt={hasApprovedPortrait ? approvedPortrait.alt : ''}
-      width={approvedPortrait?.width}
-      height={approvedPortrait?.height}
-      loading="lazy"
-      decoding="async"
-      sizes="(min-width: 1024px) 36vw, 100vw"
-      onError={() => setImageUnavailable(true)}
-    />
   );
 }
 
 function About({ t }) {
   const adviserBiography = getApprovedAdviserBiography(t.language) ?? t.about.summary;
   const professionalRegistration = getApprovedProfessionalRegistration(t.language);
+  const approvedPortrait = getApprovedImage('adviserPortrait', t.language);
+  const [portraitUnavailable, setPortraitUnavailable] = useState(false);
+  const hasPortrait = Boolean(approvedPortrait && !portraitUnavailable);
+
+  useEffect(() => setPortraitUnavailable(false), [approvedPortrait?.path]);
 
   return (
-    <section id="about" className="about-section section-surface-light">
-      <div className="section-shell about-layout">
-        <AdviserVisual t={t} />
+    <section id="about" className="about-section">
+      <div className={`section-shell about-layout ${hasPortrait ? 'about-layout--with-portrait' : ''}`}>
+        {hasPortrait && (
+          <ImageSlot
+            className="adviser-visual"
+            src={`${import.meta.env.BASE_URL}${approvedPortrait.path.replace(/^\//, '')}`}
+            alt={approvedPortrait.alt}
+            width={approvedPortrait.width}
+            height={approvedPortrait.height}
+            loading="lazy"
+            decoding="async"
+            sizes="(min-width: 1024px) 36vw, 100vw"
+            onError={() => setPortraitUnavailable(true)}
+          />
+        )}
 
         <div className="about-copy">
-          <p className="about-eyebrow">{t.about.eyebrow}</p>
-          <h2>{t.about.principalName}</h2>
-          <p className="principal-role">{t.about.principalRole}</p>
-          <p className="about-summary"><LocalizedText text={adviserBiography} language={t.language} /></p>
-          <ul className="about-facts" aria-label={t.about.factsLabel}>
-            {t.about.facts.map((fact) => <li key={fact}>{fact}</li>)}
-          </ul>
-          <a className="about-legal-link" href={getRouteHref(t.language === 'hr' ? '/hr/impressum' : '/impressum')}>
-            {t.about.legalLinkLabel}
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-          {professionalRegistration && (
-            <a className="about-legal-link" href={professionalRegistration.url} target="_blank" rel="noopener noreferrer">
-              {professionalRegistration.label}
+          <div className="about-heading">
+            <h2>{t.about.principalName}</h2>
+            <p className="principal-role">{t.about.principalRole}</p>
+          </div>
+          <div className="about-body">
+            <p className="about-summary"><LocalizedText text={adviserBiography} language={t.language} /></p>
+            <a className="about-legal-link" href={getLegalHrefs(t.language).imprint}>
+              {t.about.legalLinkLabel}
               <ArrowUpRight size={14} aria-hidden="true" />
             </a>
-          )}
+            {professionalRegistration && (
+              <a className="about-legal-link" href={professionalRegistration.url} target="_blank" rel="noopener noreferrer">
+                {professionalRegistration.label}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </section>
@@ -919,7 +777,7 @@ function FaqAccordion({ items, language, idPrefix = 'faq' }) {
   const [openIndex, setOpenIndex] = useState(null);
 
   return (
-    <div className="faq-list reveal reveal-delay-1">
+    <div className="faq-list">
       {items.map((item, index) => {
         const isOpen = openIndex === index;
         const panelId = `${idPrefix}-panel-${index}`;
@@ -964,16 +822,29 @@ function FaqAccordion({ items, language, idPrefix = 'faq' }) {
 
 function FaqSection({ t }) {
   return (
-      <section id="faq" className="section-spacious section-surface-warm">
-        <div className="section-shell faq-layout">
-          <div className="faq-intro reveal">
-            <SectionHeading lead={t.faq.title.lead} emphasis={t.faq.title.emphasis} />
-            <p className="mt-5 text-forest/70">{t.faq.body}</p>
-          </div>
-
-          <FaqAccordion items={t.faq.items} language={t.language} idPrefix="home-faq" />
+    <section id="faq" className="section-spacious">
+      <div className="section-shell faq-layout">
+        <div className="faq-intro">
+          <h2>{t.faq.title}</h2>
+          <p className="mt-5 text-forest/70">{t.faq.body}</p>
         </div>
-      </section>
+
+        <FaqAccordion items={t.faq.items} language={t.language} idPrefix="home-faq" />
+      </div>
+    </section>
+  );
+}
+
+function SeoCheckBlock({ title, items, language }) {
+  return (
+    <article className="seo-info-block">
+      <h2 className="seo-info-heading">{title}</h2>
+      <ul className="seo-check-list">
+        {items.map((item) => (
+          <li key={item}><LocalizedText text={item} language={language} /></li>
+        ))}
+      </ul>
+    </article>
   );
 }
 
@@ -984,90 +855,57 @@ function SeoLandingPage({ page, onBook }) {
 
   return (
     <>
-      <section id="top" className="seo-hero-section section-surface-warm">
-        <div className="section-shell seo-hero-layout">
-          <div className="reveal">
-            <small className="section-eyebrow">{page.eyebrow}</small>
-            <h1 className="mt-5">{page.h1}</h1>
-            <p className="mt-5 max-w-2xl text-forest/75"><LocalizedText text={page.intro} language={page.language} /></p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row" data-hero-cta>
-              <button className="button-primary" type="button" onClick={onBook} data-booking-trigger="service-hero">
+      <section id="top" className="seo-hero-section">
+        <div className="section-shell hero-layout">
+          <div className="hero-copy">
+            <h1>{page.h1}</h1>
+            <p className="hero-lead"><LocalizedText text={page.intro} language={page.language} /></p>
+            <div className="hero-actions" data-hero-cta>
+              <button className="button-primary w-full sm:w-auto" type="button" onClick={onBook} data-booking-trigger="service-hero">
                 {ui.book}
                 <ArrowRight size={16} aria-hidden="true" />
               </button>
-              <a className="button-secondary" href="#contact">
+              <a className="button-secondary w-full sm:w-auto" href="#contact">
                 {ui.contact}
               </a>
             </div>
           </div>
-
-          <aside className="seo-hero-note reveal reveal-delay-1" aria-label={ui.focus}>
-            <small>{ui.focus}</small>
-            <p>{ui.focusText}</p>
-          </aside>
+          <div className="hero-aside">
+            <HeroContactCard t={homeContentByLanguage[page.language]} />
+          </div>
         </div>
       </section>
 
-      <section className="section-spacious section-surface-light">
+      <section className="section-spacious section-spacious--flush">
         <div className="section-shell seo-two-column">
-          <article className="seo-info-block reveal">
-            <small>{page.whoForTitle}</small>
-            <ul className="seo-check-list">
-              {page.whoFor.map((item) => (
-                <li key={item}><LocalizedText text={item} language={page.language} /></li>
-              ))}
-            </ul>
-          </article>
-
-          <article className="seo-info-block reveal reveal-delay-1">
-            <small>{page.includedTitle}</small>
-            <ul className="seo-check-list">
-              {page.included.map((item) => (
-                <li key={item}><LocalizedText text={item} language={page.language} /></li>
-              ))}
-            </ul>
-          </article>
+          <SeoCheckBlock title={page.whoForTitle} items={page.whoFor} language={page.language} />
+          <SeoCheckBlock title={page.includedTitle} items={page.included} language={page.language} />
         </div>
       </section>
 
       {(page.clientProvides?.length || page.limitations?.length) && (
-        <section className="section-spacious section-surface-warm">
+        <section className="section-spacious section-spacious--flush">
           <div className="section-shell seo-two-column">
             {page.clientProvides?.length > 0 && (
-              <article className="seo-info-block reveal">
-                <small>{page.clientProvidesTitle ?? ui.provides}</small>
-                <ul className="seo-check-list">
-                  {page.clientProvides.map((item) => (
-                    <li key={item}><LocalizedText text={item} language={page.language} /></li>
-                  ))}
-                </ul>
-              </article>
+              <SeoCheckBlock title={page.clientProvidesTitle ?? ui.provides} items={page.clientProvides} language={page.language} />
             )}
             {page.limitations?.length > 0 && (
-              <article className="seo-info-block reveal reveal-delay-1">
-                <small>{page.limitationsTitle ?? ui.limits}</small>
-                <ul className="seo-check-list">
-                  {page.limitations.map((item) => (
-                    <li key={item}><LocalizedText text={item} language={page.language} /></li>
-                  ))}
-                </ul>
-              </article>
+              <SeoCheckBlock title={page.limitationsTitle ?? ui.limits} items={page.limitations} language={page.language} />
             )}
           </div>
         </section>
       )}
 
-      <section className="section-spacious section-surface-cream">
-        <div className="section-shell">
-          <div className="max-w-3xl reveal">
-            <small>{ui.process}</small>
-            <h2 className="mt-4">{page.processTitle}</h2>
+      <section className="section-spacious section-surface-soft">
+        <div className="section-shell seo-process-layout">
+          <div className="seo-process-intro">
+            <h2>{page.processTitle}</h2>
           </div>
 
           <ol className="seo-process-list">
             {page.process.map((step, index) => (
-              <li key={step.title} className="seo-process-item reveal">
-                <span>{String(index + 1).padStart(2, '0')}</span>
+              <li key={step.title} className="seo-process-item">
+                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <div>
                   <h3>{step.title}</h3>
                   <p><LocalizedText text={step.body} language={page.language} /></p>
@@ -1078,39 +916,19 @@ function SeoLandingPage({ page, onBook }) {
         </div>
       </section>
 
-      <section className="section-spacious section-surface-light">
-        <div className="section-shell faq-layout">
-          <div className="faq-intro reveal">
-            <small>FAQ</small>
-            <h2 className="mt-4">{ui.faq} {page.eyebrow}</h2>
-            <p className="mt-5 text-forest/70">{ui.faqBody}</p>
-          </div>
-
-          <FaqAccordion items={page.faq} language={page.language} idPrefix={`seo-${page.path.slice(1).replaceAll('/', '-')}`} />
-        </div>
-      </section>
-
-      <section className="section-spacious section-surface-warm">
+      <section className="section-spacious">
         <div className="section-shell">
-          <div className="seo-cta-panel reveal">
-            <div>
-              <small>{ui.next}</small>
-              <h2 className="mt-4">{page.ctaTitle}</h2>
-              <p className="mt-5 text-forest/75"><LocalizedText text={page.ctaBody} language={page.language} /></p>
+          <div className="faq-layout">
+            <div className="faq-intro">
+              <h2>{ui.faq} {page.eyebrow}</h2>
+              <p className="mt-5 text-forest/70">{ui.faqBody}</p>
             </div>
-            <div className="seo-cta-actions">
-              <button className="button-primary" type="button" onClick={onBook} data-booking-trigger="service-cta">
-                {ui.book}
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-              <a className="button-secondary" href="#contact">
-                {ui.contactDetails}
-              </a>
-            </div>
+
+            <FaqAccordion items={page.faq} language={page.language} idPrefix={`seo-${page.path.slice(1).replaceAll('/', '-')}`} />
           </div>
 
-          <nav className="seo-related-links reveal" aria-label={ui.relatedLabel}>
-            <small>{ui.related}</small>
+          <nav className="seo-related-links" aria-label={ui.relatedLabel}>
+            <h3 className="seo-related-heading">{ui.related}</h3>
             <div className="seo-related-grid">
               <a className="seo-related-link" href={getRouteHref(homePath)}>
                 {ui.home}
@@ -1131,15 +949,13 @@ function SeoLandingPage({ page, onBook }) {
 }
 
 function LegalPage({ page, onPrivacySettings }) {
-  const ui = pageUi[page.language];
   const isPrivacyPage = page.path.endsWith('datenschutzerklaerung') || page.path.endsWith('pravila-privatnosti');
   const privacyContent = homeContentByLanguage[page.language].privacySettings;
   return (
-    <section id="top" className="section-spacious section-surface-light">
+    <section id="top" className="section-spacious">
       <div className="section-shell legal-page">
-        <div className={`max-w-3xl ${isPrivacyPage ? '' : 'reveal'}`}>
-          <small className="section-eyebrow">{ui.legal}</small>
-          <h1 className="mt-5">{page.h1}</h1>
+        <div className="max-w-3xl">
+          <h1>{page.h1}</h1>
           <p className="mt-5 text-forest/70"><LocalizedText text={page.intro} language={page.language} /></p>
           {isPrivacyPage && (
             <button className="button-secondary legal-privacy-settings-button" type="button" onClick={onPrivacySettings}>
@@ -1159,7 +975,7 @@ function LegalPage({ page, onPrivacySettings }) {
           </nav>
         )}
 
-        <div className={`legal-section-grid ${isPrivacyPage ? '' : 'reveal reveal-delay-1'}`}>
+        <div className="legal-section-grid">
           {page.sections.map((section, index) => {
             const sectionId = isPrivacyPage
               ? `privacy-section-${index + 1}`
@@ -1187,140 +1003,112 @@ function LegalPage({ page, onPrivacySettings }) {
   );
 }
 
-function Contact({ t, onBook, onPrivacySettings, routePath }) {
-  const contactDetails = t.contact.cards.filter((item) => item.icon !== 'calendar');
-  const servicePages = servicePagesByLanguage[t.language];
-
+function ContactCta({ t, title, body, bookingTrigger, onBook }) {
   return (
-    <footer id="contact" className="footer-contact">
-      <div className="footer-main">
-        <div className="negative-footer__wordmark-stage" aria-hidden="true">
-          <img
-            className="negative-footer__wordmark"
-            src={`${import.meta.env.BASE_URL}brand/mino-wordmark-footer-white.svg`}
-            alt=""
-            aria-hidden="true"
-            width="343.55"
-            height="79.5"
-            draggable="false"
-          />
+    <section id="contact" className="contact-cta section-spacious" aria-labelledby="contact-cta-title">
+      <div className="section-shell contact-cta-layout">
+        <div className="contact-cta-copy">
+          <h2 id="contact-cta-title">{title}</h2>
+          <p className="contact-cta-body"><LocalizedText text={body} language={t.language} /></p>
+          <button className="button-primary contact-cta-button" type="button" onClick={onBook} data-booking-trigger={bookingTrigger}>
+            {t.cta.book}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
         </div>
 
-        <div className="negative-footer__content-wrap">
-          <div className="section-shell">
-            <div className="negative-footer__content">
-              <div className="footer-contact-top reveal">
-                <div>
-                  <SectionHeading lead={t.contact.title.lead} emphasis={t.contact.title.emphasis} />
-                  <p className="footer-contact-copy">{t.contact.body}</p>
-                  <p className="footer-contact-copy">{t.contact.reassurance}</p>
-                </div>
-                <button className="footer-cta-button" type="button" onClick={onBook} data-booking-trigger="footer">
-                  {t.contact.button}
-                  <ArrowRight size={17} aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="footer-directory">
-                <nav className="footer-column" aria-label={t.meta.primaryNavigationLabel}>
-                  <small>{t.meta.primaryNavigationLabel}</small>
-                  {t.nav.map((item) => (
-                    <a href={resolveNavHref(item.href, routePath, t.language)} key={item.href}>{item.label}</a>
-                  ))}
-                </nav>
-
-                <nav className="footer-column" aria-label={t.localServices.label}>
-                  <small>{t.nav[0].label}</small>
-                  {servicePages.map((page) => (
-                    <a href={getRouteHref(page.path)} key={page.path}>{page.eyebrow}</a>
-                  ))}
-                </nav>
-
-                <div className="footer-column footer-contact-list">
-                  <small>{t.nav[2].label}</small>
-                  {contactDetails.map((item) => {
-                    const Icon = iconComponents[item.icon];
-                    const href = getContactHref(item);
-                    return (
-                      <div key={item.label} className="footer-contact-item">
-                        <Icon size={19} aria-hidden="true" />
-                        <div>
-                          <small>{item.label}</small>
-                          <p>{href ? <a href={href}>{item.value}</a> : item.value}</p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="map-panel footer-map-panel reveal">
-                <div className="footer-map-meta">
-                  <a
-                    href={MAP_EXTERNAL_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${t.contact.mapLink} (${t.meta.newWindow})`}
-                  >
-                    {t.contact.mapLink}
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
-                </div>
-                <ConsentControlledMap content={t.mapConsent} />
-              </div>
-            </div>
+        <div className="map-panel contact-map-panel">
+          <div className="contact-map-meta">
+            <a
+              href={MAP_EXTERNAL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${t.contact.mapLink} (${t.meta.newWindow})`}
+            >
+              {t.contact.mapLink}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
           </div>
+          <ConsentControlledMap content={t.mapConsent} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SiteFooter({ t, onPrivacySettings }) {
+  const labels = getContactLabels(t);
+  const legalHrefs = getLegalHrefs(t.language);
+  const servicePages = servicePagesByLanguage[t.language];
+  const legalLabel = pageUi[t.language].legal;
+
+  return (
+    <footer className="site-footer">
+      <div className="footer-main">
+        <div className="section-shell footer-grid">
+          <div className="footer-column footer-brand">
+            <img
+              className="footer-logo"
+              src={`${import.meta.env.BASE_URL}brand/mino-logo-light.svg`}
+              alt={verifiedBusinessFacts.companyName}
+              width="344"
+              height="143"
+              decoding="async"
+            />
+            <p>{OFFICE_ADDRESS}</p>
+          </div>
+
+          <div className="footer-column">
+            <small className="footer-label">{t.nav[2].label}</small>
+            <dl className="footer-contact-list">
+              <div>
+                <dt>{labels.phone}</dt>
+                <dd><a href={OFFICE_PHONE_HREF}>{OFFICE_PHONE}</a></dd>
+              </div>
+              <div>
+                <dt>{labels.smartphone}</dt>
+                <dd><a href={MOBILE_PHONE_HREF}>{MOBILE_PHONE}</a></dd>
+              </div>
+              <div>
+                <dt>{labels.mail}</dt>
+                <dd><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd>
+              </div>
+              <div>
+                <dt>{t.contact.hoursLabel}</dt>
+                <dd>{formatMeetingHours(t.language)}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <nav className="footer-column" aria-label={t.nav[0].label}>
+            <small className="footer-label">{t.nav[0].label}</small>
+            <ul className="footer-link-list">
+              {servicePages.map((page) => (
+                <li key={page.path}><a href={getRouteHref(page.path)}>{page.eyebrow}</a></li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav className="footer-column" aria-label={legalLabel}>
+            <small className="footer-label">{legalLabel}</small>
+            <ul className="footer-link-list footer-bottom-links">
+              <li><a href={legalHrefs.imprint}>{t.contact.legalLinks.imprint}</a></li>
+              <li><a href={legalHrefs.privacy}>{t.contact.legalLinks.privacy}</a></li>
+              <li>
+                <button className="footer-privacy-settings" type="button" onClick={onPrivacySettings}>{t.privacySettings.button}</button>
+              </li>
+            </ul>
+          </nav>
         </div>
       </div>
 
       <div className="footer-bottom-bar">
         <div className="section-shell footer-bottom-inner">
           <p>
-            © {new Date().getFullYear()} {verifiedBusinessFacts.companyName} · {OFFICE_ADDRESS} · {verifiedBusinessFacts.commercialRegisterNumber} ({verifiedBusinessFacts.commercialRegisterCourt})
+            © {new Date().getFullYear()} {verifiedBusinessFacts.companyName} · {verifiedBusinessFacts.commercialRegisterNumber} ({verifiedBusinessFacts.commercialRegisterCourt})
           </p>
-          <nav className="footer-bottom-links" aria-label={`${t.contact.legalLinks.imprint} / ${t.contact.legalLinks.privacy}`}>
-            <a href={getRouteHref(t.language === 'hr' ? '/hr/impressum' : '/impressum')}>{t.contact.legalLinks.imprint}</a>
-            <a href={getRouteHref(t.language === 'hr' ? '/hr/pravila-privatnosti' : '/datenschutzerklaerung')}>{t.contact.legalLinks.privacy}</a>
-            <button className="footer-privacy-settings" type="button" onClick={onPrivacySettings}>{t.privacySettings.button}</button>
-            <a href="#top">{t.contact.backTop}</a>
-          </nav>
         </div>
       </div>
     </footer>
-  );
-}
-
-
-const PRELOADER_SESSION_KEY = 'mino_preloader_shown';
-const PRELOADER_DURATION_MS = 850;
-
-function SessionPreloader() {
-  const [visible, setVisible] = useState(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-    try {
-      return sessionStorage.getItem(PRELOADER_SESSION_KEY) !== 'true';
-    } catch {
-      return false;
-    }
-  });
-
-  useEffect(() => {
-    if (!visible) return undefined;
-    try {
-      sessionStorage.setItem(PRELOADER_SESSION_KEY, 'true');
-    } catch {
-      // Storage unavailable (e.g. blocked cookies) - the timer below still removes the overlay.
-    }
-    const timer = window.setTimeout(() => setVisible(false), PRELOADER_DURATION_MS);
-    return () => window.clearTimeout(timer);
-  }, [visible]);
-
-  if (!visible) return null;
-
-  return (
-    <div className="preloader" aria-hidden="true">
-      <div className="preloader-panel" />
-    </div>
   );
 }
 
@@ -1358,8 +1146,9 @@ export default function App() {
   }, []);
 
   const modalOpen = bookingOpen || privacySettingsOpen;
-
-  useScrollReveal();
+  const contactCta = page.kind === 'service'
+    ? { title: page.ctaTitle, body: page.ctaBody, bookingTrigger: 'service-cta' }
+    : { title: t.contact.title, body: t.contact.body, bookingTrigger: 'contact-cta' };
 
   useEffect(() => {
     const locale = page.language === 'de' ? 'de_AT' : 'hr_HR';
@@ -1393,7 +1182,6 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-white text-forest">
-      <SessionPreloader />
       <div
         className="site-shell relative z-10"
         aria-hidden={modalOpen || undefined}
@@ -1422,15 +1210,14 @@ export default function App() {
           ) : (
             <>
               <Hero t={t} onBook={openBooking} />
-              <CredentialBand language={page.language} />
               <Services t={t} language={page.language} />
               <About t={t} />
-              <ClientFitSection t={t} />
               <FaqSection t={t} />
             </>
           )}
+          <ContactCta t={t} onBook={openBooking} {...contactCta} />
         </main>
-        <Contact t={t} onBook={openBooking} onPrivacySettings={openPrivacySettings} routePath={routePath} />
+        <SiteFooter t={t} onPrivacySettings={openPrivacySettings} />
       </div>
       {bookingOpen && (
         <Suspense fallback={null}>

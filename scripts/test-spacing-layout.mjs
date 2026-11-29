@@ -98,7 +98,7 @@ try {
   await desktopPage.goto(pageUrl('/'), { waitUntil: 'domcontentloaded' });
   const alignment = await desktopPage.evaluate(() => {
     const left = (selector) => document.querySelector(selector)?.getBoundingClientRect().left;
-    const values = [left('.brand-logo'), left('.hero-copy'), left('#services .services-intro'), left('#contact .negative-footer__content')];
+    const values = [left('.brand-logo'), left('.hero-copy'), left('#services .services-intro'), left('#about .about-copy'), left('#faq .faq-intro'), left('#contact .contact-cta-copy'), left('.site-footer .footer-brand')];
     return Math.max(...values) - Math.min(...values);
   });
   check(alignment <= 1, 'Major container left edges remain aligned at 1440px');
@@ -116,8 +116,7 @@ try {
     return section.top >= (visibleHeader?.getBoundingClientRect().height ?? 0) - 1;
   });
   check(anchorClearance, 'Sticky header does not obscure the services anchor');
-  const revealVisible = await desktopPage.locator('.reveal').evaluateAll((elements) => elements.every((element) => Number.parseFloat(getComputedStyle(element).opacity) === 1));
-  check(revealVisible, 'Reduced-motion mode leaves no invisible reveal layout space');
+  check(await desktopPage.locator('.reveal').count() === 0, 'No reveal wrappers reserve invisible layout space');
   const nonEmptySections = await desktopPage.locator('main > section').evaluateAll((sections) => sections.every((section) => section.textContent.trim().length > 0));
   check(nonEmptySections, 'No empty optional component leaves an unexplained section gap');
   await desktopContext.close();
@@ -174,9 +173,34 @@ try {
   const faqNotClipped = await textPage.locator('.faq-panel-inner').first().evaluate((element) => element.scrollHeight <= element.clientHeight + 1);
   check(faqNotClipped, 'FAQ answers do not clip after WCAG text-spacing overrides');
   check(!(await hasHorizontalOverflow(textPage)), 'Text-spacing overrides do not create horizontal overflow');
-  const translatedBlocksNotClipped = await textPage.locator('.specialization-card, .seo-process-item, .legal-section').evaluateAll((elements) => elements.every((element) => element.scrollHeight <= element.clientHeight + 1));
+  const translatedBlocksNotClipped = await textPage.locator('.hero-contact-card, .seo-process-item, .legal-section').evaluateAll((elements) => elements.every((element) => element.scrollHeight <= element.clientHeight + 1));
   check(translatedBlocksNotClipped, 'No fixed section height clips translated content');
   await textContext.close();
+
+  for (const [width, height] of [[390, 844], [768, 1024]]) {
+    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    for (const path of ['/', '/hr/', '/buchhaltung-wien']) {
+      await page.goto(pageUrl(path), { waitUntil: 'domcontentloaded' });
+      await page.locator('main h1').first().waitFor();
+      const mapLayout = await page.evaluate(() => {
+        const copy = document.querySelector('#contact .contact-cta-copy').getBoundingClientRect();
+        const map = document.querySelector('#contact .contact-map-panel').getBoundingClientRect();
+        const shell = document.querySelector('#contact .section-shell');
+        const style = getComputedStyle(shell);
+        const contentWidth = shell.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+        const link = document.querySelector('#contact .contact-map-meta a');
+        return {
+          below: map.top >= copy.bottom - 1,
+          fullWidth: Math.abs(map.width - contentWidth) <= 2,
+          linkVisible: Boolean(link) && link.getBoundingClientRect().height > 0,
+        };
+      });
+      check(mapLayout.below && mapLayout.fullWidth, `${path} contact map panel stacks full width under the CTA text at ${width}px`);
+      check(mapLayout.linkVisible, `${path} Google Maps link is visible before consent at ${width}px`);
+    }
+    await context.close();
+  }
 
   const landscapeContext = await browser.newContext({ viewport: { width: 844, height: 390 }, reducedMotion: 'reduce' });
   const landscapePage = await landscapeContext.newPage();

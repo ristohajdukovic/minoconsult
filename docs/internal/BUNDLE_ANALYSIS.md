@@ -26,6 +26,6 @@ Private analysis performed with the development-only `npm run analyze:bundle` co
 
 ## Asset dominance and deferred work
 
-- Superseded 20 July 2026: the owner supplied Abhaya Libre as the new display family. Its active Latin Extended WOFF2 subsets are approximately 15 kB per weight, replacing the 545.9 kB critical Hepta Slab TTF in production.
+- Historical font change from 20 July 2026: locally subsetted WOFF2 files replaced the 545.9 kB display TTF in production. This interim display family was superseded on 29 November 2026 by Source Serif 4 variable WOFF2; see `FONT_ASSET_REVIEW.md` for the active inventory.
 - All language content remains in the initial application chunk. A route-data loader could reduce it, but would add loading states and complexity to a small static site. The current gain did not justify that refactor.
 - The SVG placeholders are tiny. Approved future raster photographs will need responsive AVIF/WebP/fallback variants and should be checked against the active budgets.

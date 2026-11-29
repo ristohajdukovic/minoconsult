@@ -583,7 +583,7 @@ export const legalPages = [
       {
         title: '10. Lokal bereitgestellte Schriftarten',
         paragraphs: [
-          'Die verwendeten Schriftarten Abhaya Libre und Figtree werden von dieser Website selbst bereitgestellt. Für die Darstellung der Schrift wird keine Verbindung zu Google Fonts oder einem anderen Schrift-CDN hergestellt.',
+          'Die verwendeten Schriftarten Source Serif 4 und Figtree werden von dieser Website selbst bereitgestellt. Für die Darstellung der Schrift wird keine Verbindung zu Google Fonts oder einem anderen Schrift-CDN hergestellt.',
         ],
       },
       {

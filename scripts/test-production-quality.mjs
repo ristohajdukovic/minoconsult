@@ -46,10 +46,10 @@ const browser = await chromium.launch({ executablePath: await findBrowser(), hea
 try {
   const appSource = await readFile(resolve('src', 'App.jsx'), 'utf8');
   const cssSource = await readFile(resolve('src', 'index.css'), 'utf8');
-  const baseRevealRule = cssSource.match(/\.reveal\s*\{([^}]*)\}/)?.[1] ?? '';
   check(!appSource.includes('ScrollHighlightText'), 'Legacy word-by-word ScrollHighlightText is absent from the application');
-  check(!appSource.includes('threshold: 0.16') && appSource.includes('threshold: 0.01'), 'Reveal observation uses a reachable threshold for oversized elements');
-  check(/opacity:\s*1/.test(baseRevealRule) && /transform:\s*none/.test(baseRevealRule), 'Reveal content defaults to visible before enhancement activates');
+  check(!appSource.includes('useScrollReveal') && !/\breveal\b/.test(appSource), 'Application code has no scroll-reveal hook or reveal classes');
+  check(!/\.reveal\b/.test(cssSource), 'Stylesheet has no reveal rules');
+  check(!appSource.includes('SessionPreloader') && !/\.preloader\b/.test(cssSource), 'Session preloader and its animation are absent');
 
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
@@ -91,16 +91,14 @@ try {
   if (HERO_IMAGE_PATH) {
     check(heroImages.length === 1 && heroImages[0].loading !== 'lazy' && Boolean(heroImages[0].alt), 'Approved hero photography is eager and has meaningful alt text');
   } else {
-    const heroFallback = page.locator('.hero-visual-slot.image-slot-placeholder');
-    check(heroImages.length === 0 && await heroFallback.count() === 1 && await page.locator('.hero-visual-slot img').count() === 0, 'Missing photography uses the neutral tonal placeholder, never the logo');
+    check(heroImages.length === 0 && await page.locator('.hero-visual, .hero-visual-slot, .image-slot-placeholder').count() === 0, 'Missing hero photography renders no image frame at all');
     check(!imageDetails.some((image) => image.src?.includes('mino-office-consultation-placeholder')), 'Consultation placeholder is absent from the runtime image set');
   }
   const adviserImages = imageDetails.filter((image) => image.src?.includes('/images/team/'));
   if (ADVISER_PORTRAIT_PATH) {
     check(adviserImages.length === 1 && adviserImages[0].loading === 'lazy' && Boolean(adviserImages[0].alt), 'Approved adviser portrait is lazy-loaded with meaningful alt text');
   } else {
-    const adviserFallback = page.locator('.adviser-visual.image-slot-placeholder');
-    check(adviserImages.length === 0 && await adviserFallback.count() === 1 && await page.locator('.adviser-visual img').count() === 0, 'Missing adviser portrait uses the neutral tonal placeholder, never the logo');
+    check(adviserImages.length === 0 && await page.locator('.adviser-visual').count() === 0, 'Missing adviser portrait renders no image frame at all');
   }
 
   await page.evaluate(() => localStorage.setItem('mino_privacy_preferences_v1', '{malformed'));
@@ -119,26 +117,8 @@ try {
   check(failedResources.length === 0, `Basic production navigation has no broken asset requests${failedResources.length ? `: ${failedResources.join(' | ')}` : ''}`);
   await context.close();
 
-  const failedObserverContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await failedObserverContext.addInitScript(() => {
-    Object.defineProperty(window, 'IntersectionObserver', {
-      configurable: true,
-      value: class SyntheticFailedObserver {
-        constructor(_callback, options) {
-          if (options?.threshold === 0.01) throw new Error('Synthetic reveal-observer failure');
-        }
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    });
-  });
-  const failedObserverPage = await failedObserverContext.newPage();
-  await failedObserverPage.goto(pageUrl('/'), { waitUntil: 'domcontentloaded' });
-  await failedObserverPage.locator('.reveal').first().waitFor();
-  check(await failedObserverPage.locator('.reveal').evaluateAll((elements) => elements.every((element) => getComputedStyle(element).opacity !== '0')), 'IntersectionObserver construction failure leaves reveal content visible');
-  await failedObserverContext.close();
-
+  // Without reveal animation, content must be visible on first paint, even when
+  // IntersectionObserver never fires (it now only drives the sticky header).
   const stalledObserverContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await stalledObserverContext.addInitScript(() => {
     window.IntersectionObserver = class SyntheticStalledObserver {
@@ -149,9 +129,8 @@ try {
   });
   const stalledObserverPage = await stalledObserverContext.newPage();
   await stalledObserverPage.goto(pageUrl('/'), { waitUntil: 'domcontentloaded' });
-  await stalledObserverPage.locator('.reveal').first().waitFor();
-  await stalledObserverPage.waitForTimeout(1700);
-  check(await stalledObserverPage.locator('.reveal').evaluateAll((elements) => elements.every((element) => getComputedStyle(element).opacity !== '0')), 'A stalled IntersectionObserver cannot leave page sections hidden');
+  await stalledObserverPage.locator('main h1').waitFor();
+  check(await stalledObserverPage.locator('main section, main section > *').evaluateAll((elements) => elements.every((element) => getComputedStyle(element).opacity !== '0')), 'Main content is visible on load without any observer callback');
   await stalledObserverContext.close();
 
   const noScriptContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });

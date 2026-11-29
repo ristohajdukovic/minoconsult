@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        cream: '#deece6',
+        cream: '#f4f0e7',
         forest: '#0A1C1A',
         rose: '#B86A64',
         'rose-light': '#F4E5E3',
@@ -13,7 +13,7 @@ export default {
       },
       fontFamily: {
         sans: ['Figtree', '"Segoe UI"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['"Abhaya Libre"', 'Georgia', '"Times New Roman"', 'serif'],
+        display: ['"Source Serif 4"', 'Georgia', '"Times New Roman"', 'serif'],
       },
       boxShadow: {
         soft: '0 18px 50px rgba(10, 28, 26, 0.10)',

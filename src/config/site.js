@@ -16,7 +16,7 @@ export const OFFICE_COUNTRY = 'AT';
 export const SUPPORTED_LANGUAGES = Object.freeze(['de', 'hr']);
 // Meeting hours confirmed by the client (docs/client-facts.md, 29 Nov 2026).
 // Days are schema.org DayOfWeek names, so each entry maps directly to an
-// openingHoursSpecification; display code localizes the day names. Not rendered yet.
+// openingHoursSpecification; formatMeetingHours localizes the day names.
 export const MEETING_HOURS = Object.freeze([
   Object.freeze({
     days: Object.freeze(['Monday', 'Wednesday', 'Friday']),
@@ -24,6 +24,34 @@ export const MEETING_HOURS = Object.freeze([
     closes: '18:00',
   }),
 ]);
+
+// Static day names keep the output identical in Node (build scripts, later
+// prerendering) and in the browser; Intl output depends on the ICU build.
+const MEETING_DAY_NAMES = Object.freeze({
+  de: Object.freeze({ Monday: 'Montag', Tuesday: 'Dienstag', Wednesday: 'Mittwoch', Thursday: 'Donnerstag', Friday: 'Freitag', Saturday: 'Samstag', Sunday: 'Sonntag' }),
+  hr: Object.freeze({ Monday: 'ponedjeljak', Tuesday: 'utorak', Wednesday: 'srijeda', Thursday: 'četvrtak', Friday: 'petak', Saturday: 'subota', Sunday: 'nedjelja' }),
+});
+const MEETING_LIST_JOINER = Object.freeze({ de: 'und', hr: 'i' });
+const MEETING_TIME_SUFFIX = Object.freeze({ de: ' Uhr', hr: '' });
+
+function joinList(items, joiner) {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} ${joiner} ${items[items.length - 1]}`;
+}
+
+export function formatMeetingHours(language) {
+  const lang = MEETING_DAY_NAMES[language] ? language : DEFAULT_LANGUAGE;
+  return MEETING_HOURS.map((entry) => {
+    const days = joinList(entry.days.map((day) => MEETING_DAY_NAMES[lang][day]), MEETING_LIST_JOINER[lang]);
+    return `${days}, ${entry.opens}–${entry.closes}${MEETING_TIME_SUFFIX[lang]}`;
+  }).join('; ');
+}
+
+// Display labels for verifiedBusinessFacts.consultationLanguages (language codes).
+export const CONSULTATION_LANGUAGE_LABELS = Object.freeze({
+  de: 'Deutsch · Kroatisch (BKS)',
+  hr: 'njemački · hrvatski (BHS)',
+});
 export const MAP_EXTERNAL_URL = 'https://www.google.com/maps/search/?api=1&query=Geblergasse%2095%2F8%2C%201170%20Wien';
 export const MAP_EMBED_URL = 'https://www.google.com/maps?q=Geblergasse%2095%2F8%2C%201170%20Wien&output=embed';
 // Paths remain null until the complete, publication-approved records in

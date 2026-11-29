@@ -56,12 +56,10 @@ for (const pattern of prohibitedGenericPhrases) {
 
 for (const language of ['de', 'hr']) {
   const home = homeContentByLanguage[language];
-  check(home.hero.eyebrow == null && typeof home.hero.title === 'string' && Boolean(home.hero.body && home.hero.note), `${language} hero has a plain H1 and no eyebrow label`);
+  check(home.hero.eyebrow == null && typeof home.hero.title === 'string' && Boolean(home.hero.body) && home.hero.note == null, `${language} hero has a plain H1 and no duplicate booking caveat`);
   check(!HERO_IMAGE_PATH || Boolean(getApprovedImage('heroImage', language)?.alt), `${language} approved hero photography requires localized alt text`);
   check(home.about.eyebrow == null && Boolean(home.about.principalName && home.about.principalRole && home.about.summary), `${language} About section uses the adviser hierarchy without an eyebrow label`);
-  check(home.about.facts.length === 2 && home.about.facts.some((fact) => fact.includes(OFFICE_ADDRESS.split(', 1170')[0])), `${language} About section retains the verified office details`);
-  check(home.about.facts.some((fact) => fact.includes('Deutsch · Hrvatski')), `${language} About section states the verified languages`);
-  check(!home.about.facts.some((fact) => /FN 157894y|Handelsgericht/.test(fact)), `${language} register data stays out of About (footer bottom bar and Impressum only)`);
+  check(home.about.facts == null && home.about.factsLabel == null, `${language} About keeps contact facts in the shared contact card only`);
   check(home.clientFit == null && home.localServices == null, `${language} home has no client-fit cards or secondary services row`);
   check(typeof home.servicesIntro.title === 'string' && typeof home.faq.title === 'string' && typeof home.contact.title === 'string'
     && home.services.every((service) => typeof service.title === 'string'), `${language} headings are plain strings without emphasis parts`);
@@ -74,7 +72,11 @@ for (const language of ['de', 'hr']) {
   check(home.contact.cards.some((item) => item.value === OFFICE_PHONE), `${language} home reads office phone from shared configuration`);
   check(home.contact.cards.some((item) => item.value === MOBILE_PHONE), `${language} home retains the mobile phone alternative`);
   check(home.contact.cards.some((item) => item.value === OFFICE_ADDRESS), `${language} home reads address from shared configuration`);
-  check(/bestätig/i.test(home.booking.disclaimer) || /potvr/i.test(home.booking.disclaimer), `${language} appointment dialog contains a confirmation disclaimer`);
+  check(home.contact.mapAddress == null && home.contact.mapTitle == null && home.contact.reassurance == null, `${language} contact content has no duplicate map facts or confirmation caveat`);
+  check(!/website|web-stranica/i.test(`${home.contact.body} ${home.faq.items.map((item) => item.answer).join(' ')}`), `${language} marketing copy does not refer to the website`);
+  check(home.booking.preferenceNote == null && !/bestätig|potvr/i.test(home.booking.successBody), `${language} confirmation caveat appears once in the booking form`);
+  check((/unverbindliche Wünsche/i.test(home.booking.disclaimer) && /bestätig/i.test(home.booking.disclaimer))
+    || (/neobvezujuće želje/i.test(home.booking.disclaimer) && /potvr/i.test(home.booking.disclaimer)), `${language} appointment dialog states its preference and confirmation caveat once`);
   check(language === 'de'
     ? home.booking.intro === 'Nennen Sie uns kurz Ihr Anliegen. Wir bereiten eine E-Mail vor, die Sie vor dem Senden prüfen können.'
     : home.booking.intro === 'Ukratko nam opišite svoj upit. Pripremit ćemo e-poruku koju možete provjeriti prije slanja.', `${language} appointment dialog uses the approved concise introduction`);

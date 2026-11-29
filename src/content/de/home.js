@@ -26,7 +26,6 @@ const home = {
   hero: {
     title: 'Steuerberatung und Buchhaltung in Wien',
     body: 'MINO Consulting KG unterstützt Unternehmen bei laufender Buchhaltung, Lohnverrechnung, Jahresabschluss und konkreten Steuerfragen. Im Erstgespräch klären wir den Bedarf und die benötigten Unterlagen.',
-    note: 'Die Terminanfrage öffnet lediglich Ihr eigenes E-Mail-Programm und reserviert noch keinen Termin. Verbindlich wird der Termin erst nach gesonderter Bestätigung durch MINO Consulting KG.',
   },
   servicesIntro: {
     title: 'Leistungen für laufende Pflichten und konkrete Fragen',
@@ -40,7 +39,7 @@ const home = {
     },
     {
       id: 'tax-advice', title: 'Steuerberatung und Vertretung', subtitle: 'Finanzamt & Erklärungen',
-      body: 'Einordnung von Steuerfragen, Vorbereitung von Erklärungen und Kommunikation mit dem österreichischen Finanzamt im vereinbarten Umfang.', path: '/steuerberatung-wien',
+      body: 'Wir ordnen Steuerfragen ein, bereiten Erklärungen vor und kommunizieren mit dem österreichischen Finanzamt.', path: '/steuerberatung-wien',
     },
     {
       id: 'payroll', title: 'Lohnverrechnung', subtitle: 'Mitarbeiterdaten und Abrechnung',
@@ -59,11 +58,6 @@ const home = {
     principalName: 'Mag. Tomislav Siketic',
     principalRole: 'Steuerberater',
     summary: 'MINO Consulting KG unterstützt bei Buchhaltung, Lohnverrechnung, Jahresabschluss und konkreten Steuer- oder Gründungsfragen.',
-    factsLabel: 'Kanzleiangaben',
-    facts: [
-      'Geblergasse 95/8, 1170 Wien',
-      'Deutsch · Hrvatski',
-    ],
     legalLinkLabel: 'Berufs- und Unternehmensangaben im Impressum',
   },
   faq: {
@@ -71,17 +65,16 @@ const home = {
     body: 'Antworten zu Unterlagen, Terminanfrage und Leistungsumfang.',
     items: [
       { question: 'Welche Unterlagen braucht MINO Consulting KG für die laufende Buchhaltung?', answer: 'In der Regel genügen Ausgangs- und Eingangsrechnungen, Bankunterlagen, Belege, Kassa-Daten und relevante Verträge. Im Erstgespräch klären wir den konkreten Bedarf und einen effizienten Austausch.' },
-      { question: 'Ist die Terminanfrage bereits eine Buchung?', answer: 'Nein. Datum, Zeitraum und Gesprächsformat sind Wünsche. Ein Termin ist erst verbindlich, nachdem MINO Consulting KG ihn separat bestätigt hat.' },
+      { question: 'Ist die Terminanfrage bereits eine Buchung?', answer: 'Nein. Datum, Zeitraum und Gesprächsformat sind Wünsche für Ihre Anfrage.' },
       { question: 'Kann ich einen Wechsel von einer anderen Steuerberatung anfragen?', answer: 'Ja, Sie können die geplante Übergabe als Thema angeben. Ob und zu welchem Zeitpunkt eine Übernahme möglich ist und welche Unterlagen benötigt werden, wird anschließend gesondert geklärt.' },
-      { question: 'Findet das Gespräch online, telefonisch oder in Wien statt?', answer: 'Im Anfrageformular können Sie ein bevorzugtes Format auswählen. Das tatsächliche Format wird zusammen mit dem Termin bestätigt.' },
-      { question: 'Wie wird der Preis einer Leistung bestimmt?', answer: 'Der Aufwand hängt unter anderem von Leistungsumfang, Unterlagen und laufendem Bearbeitungsbedarf ab. Verbindliche Preise oder Pauschalen werden auf der Website derzeit nicht genannt.' },
+      { question: 'Findet das Gespräch online, telefonisch oder in Wien statt?', answer: 'Im Anfrageformular können Sie online, telefonisch oder vor Ort als Gesprächsformat angeben.' },
+      { question: 'Wie wird der Preis einer Leistung bestimmt?', answer: 'Der Aufwand hängt unter anderem von Leistungsumfang, Unterlagen und laufendem Bearbeitungsbedarf ab.' },
       { question: 'Werden derzeit neue Mandate angenommen?', answer: 'Eine Terminanfrage ist noch keine Annahme eines Mandats. MINO Consulting KG prüft die Anfrage und meldet sich dazu gesondert zurück.' },
     ],
   },
   contact: {
     title: 'Besprechen wir, welche Unterstützung Sie benötigen',
-    body: 'Nennen Sie Thema, Gesprächsformat und Terminwunsch. Die Website bereitet eine E-Mail vor; Sie können auch direkt anrufen.',
-    reassurance: 'Ihre Anfrage wird persönlich geprüft. Ein Termin gilt erst nach einer separaten Bestätigung.',
+    body: 'Nennen Sie Thema, Gesprächsformat und Terminwunsch. Prüfen Sie die vorbereitete E-Mail vor dem Senden oder rufen Sie direkt an.',
     hoursLabel: 'Sprechzeiten', languagesLabel: 'Sprachen',
     cards: [
       { icon: 'mail', label: 'E-Mail', value: CONTACT_EMAIL },
@@ -89,7 +82,7 @@ const home = {
       { icon: 'smartphone', label: 'Mobil', value: MOBILE_PHONE },
       { icon: 'map', label: 'Adresse', value: OFFICE_ADDRESS },
     ],
-    mapTitle: 'Standort in Wien', mapAddress: OFFICE_ADDRESS, mapLink: 'Adresse in Google Maps öffnen',
+    mapLink: 'Adresse in Google Maps öffnen',
     legalLinks: { imprint: 'Impressum', privacy: 'Datenschutz' },
   },
   mapConsent: {
@@ -104,21 +97,20 @@ const home = {
   },
   privacySettings: {
     button: 'Datenschutzeinstellungen', title: 'Datenschutzeinstellungen',
-    intro: 'Sie entscheiden, ob die optionale Google-Maps-Karte auf dieser Website geladen werden darf.',
+    intro: 'Sie entscheiden, ob die optionale Google-Maps-Karte geladen wird.',
     googleMapsLabel: 'Google Maps', enabled: 'Aktiviert', disabled: 'Deaktiviert', save: 'Auswahl speichern', close: 'Ohne Änderung schließen',
   },
   booking: {
     title: 'Erstgespräch anfragen', intro: 'Nennen Sie uns kurz Ihr Anliegen. Wir bereiten eine E-Mail vor, die Sie vor dem Senden prüfen können.',
     serviceLabel: 'Beratungsthema', modeLabel: 'Bevorzugtes Gesprächsformat', dateLabel: 'Bevorzugtes Datum (optional)', timeLabel: 'Bevorzugter Zeitraum (optional)', nameLabel: 'Name', companyLabel: 'Unternehmen (optional)', emailLabel: 'E-Mail', phoneLabel: 'Telefon (optional)', messageLabel: 'Nachricht (optional)',
-    preferenceNote: 'Datum und Zeitraum sind unverbindliche Wünsche und keine Terminbuchung.',
     messagePlaceholder: 'Kurz beschreiben, wobei Sie Unterstützung benötigen.', submit: 'Anfrage prüfen', sendEmail: 'E-Mail-Anfrage öffnen', callOffice: 'Jetzt anrufen', copySummary: 'Zusammenfassung kopieren', editRequest: 'Angaben bearbeiten', newRequest: 'Neue Anfrage', close: 'Schließen',
     copySuccess: 'Zusammenfassung kopiert.', copyFailure: 'Die Zusammenfassung konnte nicht automatisch kopiert werden. Markieren und kopieren Sie die Angaben oben oder verwenden Sie die E-Mail-Adresse.',
     emailFallback: 'Falls sich Ihr E-Mail-Programm nicht öffnet, bleibt die Zusammenfassung hier sichtbar. Sie können sie kopieren oder direkt an die folgende Adresse senden:',
-    disclaimer: 'Der gewünschte Termin ist erst nach einer Bestätigung durch MINO Consulting KG verbindlich.',
+    disclaimer: 'Datum und Zeitraum sind unverbindliche Wünsche. Der gewünschte Termin ist erst nach einer Bestätigung durch MINO Consulting KG verbindlich.',
     securityText: 'Datenschutzhinweise zur Terminanfrage',
     required: 'Dieses Feld ist erforderlich.', invalidEmail: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
     errorSummary: 'Bitte überprüfen Sie die markierten Felder.', successTitle: 'Ihre Terminanfrage wurde vorbereitet.',
-    successBody: 'Prüfen Sie Ihre Angaben und öffnen Sie anschließend die vorbereitete E-Mail. Der Termin wird erst nach einer Rückmeldung von MINO Consulting KG bestätigt.',
+    successBody: 'Prüfen Sie Ihre Angaben und öffnen Sie anschließend die vorbereitete E-Mail.',
     modes: ['Online', 'Vor Ort', 'Telefonisch'],
     periods: ['08:00–10:00', '10:00–12:00', '12:00–14:00', '14:00–16:00', 'Zeitlich flexibel'],
     services: ['Allgemeines Erstgespräch', 'Buchhaltung', 'Lohnverrechnung', 'Steuerberatung', 'Jahresabschluss', 'Steuerfragen zur Gründung'],

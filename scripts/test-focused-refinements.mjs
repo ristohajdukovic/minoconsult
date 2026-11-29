@@ -1,6 +1,7 @@
 import { access } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { MAP_EXTERNAL_URL } from '../src/config/site.js';
 
 const deploymentBase = '/minoconsult';
 const failures = [];
@@ -79,6 +80,7 @@ try {
     await openPage(mobilePage, language.path);
     const hero = mobilePage.locator('#top');
     check(await hero.locator('.hero-eyebrow, .section-eyebrow').count() === 0, `${language.path} hero has no eyebrow label`);
+    check(await hero.locator('.hero-note').count() === 0, `${language.path} hero has no duplicate appointment caveat`);
     check(await hero.getByRole('heading', { name: language.heroTitle }).count() === 1, `${language.path} hero uses the localized factual H1`);
     check(await hero.getByText(language.heroBody, { exact: true }).count() === 1, `${language.path} hero uses the approved supporting copy`);
     check(await hero.getByRole('button', { name: language.path === '/' ? 'Erstgespräch anfragen' : 'Zatražite prvi razgovor' }).count() === 1, `${language.path} hero retains its primary inquiry CTA`);
@@ -87,6 +89,11 @@ try {
     check(await hero.locator('img[src*="mino-office-consultation-placeholder"]').count() === 0, `${language.path} hero renders no consultation placeholder`);
     const card = hero.locator('.hero-contact-card');
     check(await card.count() === 1, `${language.path} hero renders the contact card`);
+    check(await card.evaluate((element) => element.tagName === 'ASIDE'
+      && Boolean(element.getAttribute('aria-label'))
+      && element.querySelector('dl')?.querySelectorAll('dt').length > 0
+      && element.querySelectorAll('dl > div').length === element.querySelectorAll('dt').length
+      && element.querySelectorAll('dl dd').length === element.querySelectorAll('dt').length), `${language.path} contact card keeps its labelled description-list semantics`);
     check((await card.locator('a[href^="tel:"]').getAttribute('href')) === 'tel:+43190680200', `${language.path} contact card links the office phone`);
     check((await card.locator('a[href^="mailto:"]').getAttribute('href')) === 'mailto:office@mino-consulting.at', `${language.path} contact card links the email`);
     check(await card.getByText('Geblergasse 95/8, 1170 Wien', { exact: true }).count() === 1, `${language.path} contact card shows the address`);
@@ -113,9 +120,7 @@ try {
     check(await about.locator('h2').filter({ hasText: /^Mag\. Tomislav Siketic$/ }).count() === 1, `${language.path} About heading names Mag. Tomislav Siketic`);
     check(await about.locator('.principal-role').filter({ hasText: new RegExp(`^${language.role}$`) }).count() === 1, `${language.path} About role is correctly localized`);
     check(await about.getByText(language.aboutSummary, { exact: true }).count() === 1, `${language.path} About uses the concise verified service summary`);
-    check(await about.locator('.about-facts li').count() === 2, `${language.path} About presents two concise verified fact lines`);
-    check(await about.locator('.about-facts').filter({ hasText: 'Deutsch · Hrvatski' }).count() === 1, `${language.path} About retains the verified languages`);
-    check(await about.locator('.about-facts').filter({ hasText: 'FN 157894y' }).count() === 0, `${language.path} About leaves register data to the footer and Impressum`);
+    check(await about.locator('.about-facts').count() === 0, `${language.path} About contains no duplicated address or language facts`);
     check((await about.locator('.about-legal-link').getAttribute('href')) === language.legalPath, `${language.path} About retains the localized Impressum link`);
     check(await about.locator('.image-slot, .image-slot-placeholder').count() === 0, `${language.path} missing portrait renders no image frame`);
     check(await about.locator('img[src*="/images/team/"]').count() === 0, `${language.path} About makes no team-image request while portrait configuration is empty`);
@@ -230,8 +235,16 @@ try {
   const contactCta = desktopPage.locator('#contact');
   check(await contactCta.evaluate((element) => element.tagName === 'SECTION' && element.parentElement.tagName === 'MAIN'), 'Contact CTA is its own section inside main, above the footer');
   check(await contactCta.locator('[data-booking-trigger="contact-cta"]').count() === 1, 'Contact CTA offers the inquiry button');
-  check(await contactCta.locator('.contact-map-meta a').count() === 1 && await contactCta.locator('.contact-map-meta a').isVisible(), 'Google Maps link is visible before consent');
+  check(await contactCta.locator('.contact-map-meta a').count() === 1
+    && await contactCta.locator('.contact-map-meta a').isVisible()
+    && await contactCta.locator('.contact-map-meta a').getAttribute('href') === MAP_EXTERNAL_URL, 'Google Maps link has its configured URL and is visible before consent');
   check(await contactCta.locator('iframe').count() === 0, 'Map iframe stays unloaded before consent');
+  check(await contactCta.locator('.map-consent-placeholder button.button-primary').getByText('Google Maps laden', { exact: true }).count() === 1, 'Map consent action uses the forest primary button');
+  check(await contactCta.locator('.map-panel').evaluate((panel) => {
+    const outerBorder = Number.parseFloat(getComputedStyle(panel).borderWidth);
+    const placeholder = panel.querySelector('.map-consent-placeholder');
+    return outerBorder > 0 && Number.parseFloat(getComputedStyle(placeholder).borderWidth) === 0;
+  }), 'Map consent content is flat inside one bordered panel');
   check(await desktopPage.locator('.map-consent-placeholder').evaluate((element) => element.getBoundingClientRect().height < 280), 'Unloaded consent-gated map remains compact');
 
   const shellRules = await desktopPage.locator('.site-shell').evaluate((shell) => {
@@ -251,7 +264,32 @@ try {
   const servicePage = await servicePageContext.newPage();
   await openPage(servicePage, '/buchhaltung-wien');
   check(await servicePage.locator('.section-eyebrow, .reveal, .seo-cta-panel').count() === 0, 'Service page has no eyebrow, reveal or separate CTA panel');
+  check(await servicePage.locator('.seo-hero-layout, .seo-hero-note').count() === 0, 'Service page uses the shared home hero layout without a focus card');
+  check(await servicePage.locator('#top .hero-copy').count() === 1 && await servicePage.locator('#top .hero-contact-card').count() === 1, 'Service hero reuses the home copy and contact-card layout');
+  check(await servicePage.locator('#top .hero-contact-card').evaluate((element) => element.tagName === 'ASIDE'
+    && Boolean(element.getAttribute('aria-label'))
+    && Boolean(element.querySelector('dl dt') && element.querySelector('dl dd'))), 'Service hero contact card retains labelled description-list semantics');
   check(await servicePage.locator('#contact [data-booking-trigger="service-cta"]').count() === 1, 'Service page CTA lives in the shared contact section');
+  check(await servicePage.locator('.seo-process-intro > small, .faq-intro > small').count() === 0, 'Service process and FAQ headings have no eyebrow labels');
+  check(await servicePage.locator('.seo-related-heading').evaluate((heading) => heading.tagName === 'H3'
+    && getComputedStyle(heading).fontFamily.includes('Figtree')), 'Related services heading is an H3 in the body font');
+  check(await servicePage.locator('.seo-info-heading').evaluateAll((headings) => headings.length > 0 && headings.every((heading) => {
+    const style = getComputedStyle(heading);
+    return heading.tagName === 'H2' && style.fontFamily.includes('Figtree')
+      && Number.parseFloat(style.fontSize) === 14 && Number.parseFloat(style.fontWeight) >= 600;
+  })), 'Service information labels are body-font H2s at 14px and weight 600');
+  check(await servicePage.locator('.seo-related-grid').evaluate((grid) => {
+    const firstLink = grid.querySelector('.seo-related-link');
+    return getComputedStyle(grid).gridTemplateColumns.split(' ').length === 2
+      && firstLink && Number.parseFloat(getComputedStyle(firstLink).borderBottomWidth) > 0
+      && getComputedStyle(firstLink).borderTopWidth === '0px'
+      && getComputedStyle(firstLink).borderLeftWidth === '0px'
+      && getComputedStyle(firstLink).borderRightWidth === '0px';
+  }), 'Related service links use a two-column list with hairline row separators and no boxes');
+  await servicePage.setViewportSize({ width: 390, height: 844 });
+  check(await servicePage.locator('.seo-related-grid').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length === 1), 'Related service links use one column on mobile');
+  await servicePage.setViewportSize({ width: 1440, height: 900 });
+  check(await servicePage.locator('.seo-process-list').evaluate((list) => list.tagName === 'OL'), 'Service process steps remain an ordered list');
   const processLayout = await servicePage.locator('.seo-process-item').evaluateAll((items) => {
     const lefts = new Set(items.map((item) => Math.round(item.getBoundingClientRect().left)));
     return { count: items.length, singleColumn: lefts.size === 1, unboxed: items.every((item) => getComputedStyle(item).borderTopWidth === '0px') };

@@ -55,17 +55,15 @@ const languages = [
 
 const pageUi = {
   de: {
-    book: 'Erstgespräch anfragen', contact: 'Kontakt aufnehmen', focus: 'Worum es hier geht',
-    focusText: 'Unterlagen, Pflichten und Umfang werden für Ihre Situation geklärt.',
-    process: 'Ablauf', faq: 'Häufige Fragen zu', faqBody: 'Antworten zu Unterlagen, Zuständigkeiten und dem möglichen Leistungsumfang.',
+    book: 'Erstgespräch anfragen', contact: 'Kontakt aufnehmen',
+    faq: 'Häufige Fragen zu', faqBody: 'Antworten zu Unterlagen, Zuständigkeiten und dem möglichen Leistungsumfang.',
     related: 'Im Zusammenhang relevant', home: 'Zur Startseite',
     relatedLabel: 'Sachlich verwandte Leistungen', legal: 'Rechtliches',
     provides: 'Was Sie üblicherweise bereitstellen', limits: 'Wichtige Abgrenzung',
   },
   hr: {
-    book: 'Zatražite prvi razgovor', contact: 'Obratite nam se', focus: 'Svrha usluge',
-    focusText: 'Dokumentacija, obveze i opseg utvrđuju se za vašu situaciju.',
-    process: 'Postupak', faq: 'Česta pitanja:', faqBody: 'Odgovori o dokumentaciji, odgovornostima i mogućem opsegu usluge.',
+    book: 'Zatražite prvi razgovor', contact: 'Obratite nam se',
+    faq: 'Česta pitanja:', faqBody: 'Odgovori o dokumentaciji, odgovornostima i mogućem opsegu usluge.',
     related: 'Povezano s ovom uslugom', home: 'Na početnu stranicu',
     relatedLabel: 'Sadržajno povezane usluge', legal: 'Pravne informacije',
     provides: 'Što obično trebate dostaviti', limits: 'Važno razgraničenje',
@@ -679,8 +677,6 @@ function Hero({ t, onBook }) {
             </a>
           </div>
 
-          {/* TODO: remove this note once the hosted-form migration lands and appointment booking no longer relies on a locally prepared email. */}
-          <p className="hero-note">{t.hero.note}</p>
         </div>
 
         <div className="hero-aside">
@@ -760,9 +756,6 @@ function About({ t }) {
           </div>
           <div className="about-body">
             <p className="about-summary"><LocalizedText text={adviserBiography} language={t.language} /></p>
-            <ul className="about-facts" aria-label={t.about.factsLabel}>
-              {t.about.facts.map((fact) => <li key={fact}>{fact}</li>)}
-            </ul>
             <a className="about-legal-link" href={getLegalHrefs(t.language).imprint}>
               {t.about.legalLinkLabel}
               <ArrowUpRight size={14} aria-hidden="true" />
@@ -845,7 +838,7 @@ function FaqSection({ t }) {
 function SeoCheckBlock({ title, items, language }) {
   return (
     <article className="seo-info-block">
-      <small>{title}</small>
+      <h2 className="seo-info-heading">{title}</h2>
       <ul className="seo-check-list">
         {items.map((item) => (
           <li key={item}><LocalizedText text={item} language={language} /></li>
@@ -863,25 +856,23 @@ function SeoLandingPage({ page, onBook }) {
   return (
     <>
       <section id="top" className="seo-hero-section">
-        <div className="section-shell seo-hero-layout">
-          <div>
+        <div className="section-shell hero-layout">
+          <div className="hero-copy">
             <h1>{page.h1}</h1>
-            <p className="mt-5 max-w-2xl text-forest/75"><LocalizedText text={page.intro} language={page.language} /></p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row" data-hero-cta>
-              <button className="button-primary" type="button" onClick={onBook} data-booking-trigger="service-hero">
+            <p className="hero-lead"><LocalizedText text={page.intro} language={page.language} /></p>
+            <div className="hero-actions" data-hero-cta>
+              <button className="button-primary w-full sm:w-auto" type="button" onClick={onBook} data-booking-trigger="service-hero">
                 {ui.book}
                 <ArrowRight size={16} aria-hidden="true" />
               </button>
-              <a className="button-secondary" href="#contact">
+              <a className="button-secondary w-full sm:w-auto" href="#contact">
                 {ui.contact}
               </a>
             </div>
           </div>
-
-          <aside className="seo-hero-note" aria-label={ui.focus}>
-            <small>{ui.focus}</small>
-            <p>{ui.focusText}</p>
-          </aside>
+          <div className="hero-aside">
+            <HeroContactCard t={homeContentByLanguage[page.language]} />
+          </div>
         </div>
       </section>
 
@@ -908,8 +899,7 @@ function SeoLandingPage({ page, onBook }) {
       <section className="section-spacious section-surface-soft">
         <div className="section-shell seo-process-layout">
           <div className="seo-process-intro">
-            <small>{ui.process}</small>
-            <h2 className="mt-3">{page.processTitle}</h2>
+            <h2>{page.processTitle}</h2>
           </div>
 
           <ol className="seo-process-list">
@@ -930,8 +920,7 @@ function SeoLandingPage({ page, onBook }) {
         <div className="section-shell">
           <div className="faq-layout">
             <div className="faq-intro">
-              <small>FAQ</small>
-              <h2 className="mt-3">{ui.faq} {page.eyebrow}</h2>
+              <h2>{ui.faq} {page.eyebrow}</h2>
               <p className="mt-5 text-forest/70">{ui.faqBody}</p>
             </div>
 
@@ -939,7 +928,7 @@ function SeoLandingPage({ page, onBook }) {
           </div>
 
           <nav className="seo-related-links" aria-label={ui.relatedLabel}>
-            <small>{ui.related}</small>
+            <h3 className="seo-related-heading">{ui.related}</h3>
             <div className="seo-related-grid">
               <a className="seo-related-link" href={getRouteHref(homePath)}>
                 {ui.home}
@@ -1014,14 +1003,13 @@ function LegalPage({ page, onPrivacySettings }) {
   );
 }
 
-function ContactCta({ t, title, body, note, bookingTrigger, onBook }) {
+function ContactCta({ t, title, body, bookingTrigger, onBook }) {
   return (
     <section id="contact" className="contact-cta section-spacious" aria-labelledby="contact-cta-title">
       <div className="section-shell contact-cta-layout">
         <div className="contact-cta-copy">
           <h2 id="contact-cta-title">{title}</h2>
           <p className="contact-cta-body"><LocalizedText text={body} language={t.language} /></p>
-          {note && <p className="contact-cta-note">{note}</p>}
           <button className="button-primary contact-cta-button" type="button" onClick={onBook} data-booking-trigger={bookingTrigger}>
             {t.cta.book}
             <ArrowRight size={16} aria-hidden="true" />
@@ -1159,8 +1147,8 @@ export default function App() {
 
   const modalOpen = bookingOpen || privacySettingsOpen;
   const contactCta = page.kind === 'service'
-    ? { title: page.ctaTitle, body: page.ctaBody, note: null, bookingTrigger: 'service-cta' }
-    : { title: t.contact.title, body: t.contact.body, note: t.contact.reassurance, bookingTrigger: 'contact-cta' };
+    ? { title: page.ctaTitle, body: page.ctaBody, bookingTrigger: 'service-cta' }
+    : { title: t.contact.title, body: t.contact.body, bookingTrigger: 'contact-cta' };
 
   useEffect(() => {
     const locale = page.language === 'de' ? 'de_AT' : 'hr_HR';

@@ -132,7 +132,7 @@ try {
   await bookingDialog.waitFor();
   check(await bookingDialog.getByText('Nennen Sie uns kurz Ihr Anliegen. Wir bereiten eine E-Mail vor, die Sie vor dem Senden prüfen können.', { exact: true }).count() === 1, 'German inquiry dialog uses the concise email-preparation introduction');
   check(await bookingDialog.getByText('Bevorzugtes Datum (optional)', { exact: true }).count() === 1 && await bookingDialog.getByText('Bevorzugter Zeitraum (optional)', { exact: true }).count() === 1, 'Appointment interface clearly labels date and period as optional preferences');
-  check(await bookingDialog.getByText('Datum und Zeitraum sind unverbindliche Wünsche und keine Terminbuchung.', { exact: true }).count() === 1, 'Appointment interface explains that preferences are not a booking');
+  check(await bookingDialog.getByText('Datum und Zeitraum sind unverbindliche Wünsche. Der gewünschte Termin ist erst nach einer Bestätigung durch MINO Consulting KG verbindlich.', { exact: true }).count() === 1, 'Booking dialog states the preference and confirmation caveat once');
   check(await bookingDialog.evaluate((dialog) => {
     const ids = ['booking-service', 'booking-name', 'booking-company', 'booking-email', 'booking-phone', 'booking-mode', 'booking-date', 'booking-time', 'booking-message'];
     const nodes = ids.map((id) => dialog.querySelector(`#${id}`));
@@ -140,7 +140,7 @@ try {
   }), 'Inquiry fields follow the intended service, identity, contact, format/preferences and message order');
   check(await bookingDialog.getByRole('button', { name: '08:00–10:00' }).count() === 1, 'Appointment interface uses consultation periods');
   check(await bookingDialog.getByRole('button', { name: /08:30|11:30|14:30|15:30/ }).count() === 0, 'Appointment interface contains no simulated exact availability slots');
-  check(await bookingDialog.getByText('Der gewünschte Termin ist erst nach einer Bestätigung durch MINO Consulting KG verbindlich.', { exact: true }).count() === 1, 'Confirmation disclaimer is visible before the email action');
+  check(await bookingDialog.getByText('Datum und Zeitraum sind unverbindliche Wünsche. Der gewünschte Termin ist erst nach einer Bestätigung durch MINO Consulting KG verbindlich.', { exact: true }).count() === 1, 'Confirmation disclaimer is visible before the email action');
 
   await bookingDialog.locator('#booking-date').fill('2026-12-01');
   await bookingDialog.getByRole('button', { name: '08:00–10:00' }).click();

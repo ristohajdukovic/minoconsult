@@ -46,7 +46,7 @@ export default function ConsentControlledMap({ content }) {
           <div className="map-frame map-error-state" role="alert">
             <p>{content.error}</p>
             <button
-              className="footer-cta-button"
+              className="button-primary"
               type="button"
               onClick={() => {
                 setMapStatus('loading');
@@ -81,7 +81,7 @@ export default function ConsentControlledMap({ content }) {
       <div className="map-placeholder-copy">
         <h3>{content.title}</h3>
         <p>{content.explanation}</p>
-        <button className="footer-cta-button" type="button" onClick={() => setEnabled(true)}>
+        <button className="button-primary" type="button" onClick={() => setEnabled(true)}>
           {content.load}
         </button>
       </div>

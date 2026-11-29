@@ -347,7 +347,6 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
             </fieldset>
 
             <div className="booking-preference-group">
-              <p>{t.booking.preferenceNote}</p>
               <div className="booking-field-pair">
                 <label className="form-field">
                   <span>{t.booking.dateLabel}</span>

@@ -67,6 +67,8 @@ try {
     check(Boolean(response?.ok()), `${route.path} responds through direct navigation`);
     await page.locator('main h1').waitFor();
     check(await page.locator('main h1').count() === 1, `${route.path} has one runtime H1`);
+    const renderedHtml = await page.locator('html').evaluate((element) => element.outerHTML);
+    check(!renderedHtml.includes('TODO_CLIENT'), `${route.path} runtime HTML excludes unconfirmed client content`);
     const expectedLang = route.language === 'de' ? 'de-AT' : 'hr';
     check(await page.locator('html').getAttribute('lang') === expectedLang, `${route.path} has the expected runtime language`);
     check(await page.locator('meta[name="twitter:card"]').getAttribute('content') === (SOCIAL_IMAGE_PATH ? 'summary_large_image' : 'summary'), `${route.path} runtime social-card type matches social-image availability`);

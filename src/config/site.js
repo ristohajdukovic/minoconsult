@@ -49,8 +49,12 @@ export function formatMeetingHours(language) {
 
 // Display labels for verifiedBusinessFacts.consultationLanguages (language codes).
 export const CONSULTATION_LANGUAGE_LABELS = Object.freeze({
-  de: 'Deutsch · Kroatisch (BKS)',
-  hr: 'njemački · hrvatski (BHS)',
+  de: 'Deutsch und Kroatisch (BKS)',
+  hr: 'njemački i hrvatski (BKS)',
+});
+export const CONSULTATION_LANGUAGE_PHRASES = Object.freeze({
+  de: CONSULTATION_LANGUAGE_LABELS.de,
+  hr: 'njemačkom i hrvatskom (BKS)',
 });
 export const MAP_EXTERNAL_URL = 'https://www.google.com/maps/search/?api=1&query=Geblergasse%2095%2F8%2C%201170%20Wien';
 export const MAP_EMBED_URL = 'https://www.google.com/maps?q=Geblergasse%2095%2F8%2C%201170%20Wien&output=embed';

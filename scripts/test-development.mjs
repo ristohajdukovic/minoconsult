@@ -37,8 +37,8 @@ try {
   });
 
   for (const [path, language] of [
-    ['/', 'de'],
-    ['/steuerberatung-wien', 'de'],
+    ['/', 'de-AT'],
+    ['/steuerberatung-wien', 'de-AT'],
     ['/hr/', 'hr'],
     ['/hr/porezni-savjetnik-bec', 'hr'],
   ]) {

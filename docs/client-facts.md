@@ -19,6 +19,8 @@ Confirmed by the client in a handwritten note dated 29 November 2026:
 
 Monday, Wednesday and Friday, 09:00–18:00.
 
+Runtime source: `src/config/site.js` `MEETING_HOURS`, referenced by `verifiedBusinessFacts.officeHours`. Not rendered yet.
+
 ### Languages
 
 - Deutsch

@@ -4,7 +4,7 @@ Single instruction file for Claude Code and Codex. Do not add a CLAUDE.md.
 
 ## Project
 
-Bilingual (German/Croatian) marketing site for MINO Consulting KG, a tax adviser and accounting office in 1170 Wien. It is a Vite + React single-page app deployed to GitHub Pages under `/minoconsult/`. Content renders client-side. Build scripts write per-route HTML with title, meta description, canonical, hreflang, JSON-LD (WebSite, WebPage, AccountingService, FAQPage) and a short `<noscript>` fallback. There is no full prerendering. Its job is to turn local search visitors into appointment requests, using only verified facts. Make scoped, incremental changes; do not rebuild the site from scratch. Internal audits and review notes are in `docs/internal/`.
+Bilingual (German/Croatian) marketing site for MINO Consulting KG, a tax adviser and accounting office in 1170 Wien. It is a Vite + React single-page app deployed to GitHub Pages under `/minoconsult/`. Content renders client-side. Build scripts write per-route HTML with title, meta description, canonical, hreflang, JSON-LD (WebSite, WebPage, AccountingService, FAQPage) and a short `<noscript>` fallback. Currently there is no full prerendering (planned). Its job is to turn local search visitors into appointment requests, using only verified facts. Make scoped, incremental changes; do not rebuild the site from scratch. Internal audits and review notes are in `docs/internal/`.
 
 ## Commands
 
@@ -31,7 +31,7 @@ The current UI still has some of the patterns banned below. Remove them in scope
 - No marquee or ticker, no oversized wordmark, no grid of three equal cards, no pill badges.
 - No scroll-reveal animation. Use motion only for state changes such as open/close and submit.
 - Never render an empty image frame. Render an image slot only when a real image exists.
-- Primary buttons use forest `#0a1c1a`. Use rose only for focus and hover. Use at most two section background colours.
+- Primary buttons use forest `#0a1c1a`. Use rose only for focus and hover. Use at most two section background colours. A section background colour is the full-width background of a top-level `<section>`; cards, inputs and the footer don't count.
 - Keep the existing typography, colour and spacing tokens unless the task requires a change (see `docs/internal/SPACING_SYSTEM.md`).
 - Use semantic HTML, accessible buttons, visible focus states, correct heading order and responsive images.
 
@@ -39,8 +39,8 @@ The current UI still has some of the patterns banned below. Remove them in scope
 
 - Never write about "the website" or the page itself.
 - State the appointment-confirmation caveat once, in the booking form only.
-- No hedging qualifiers ("im vereinbarten Umfang", "kann sinnvoll sein"). Use verbs, not nominal style.
-- Take facts only from `docs/client-facts.md` and `src/config/`. Mark unknowns `TODO_CLIENT` and make sure they do not render.
+- No hedging qualifiers ("im vereinbarten Umfang", "kann sinnvoll sein"). Use verbs, not nominal style: "Verbuchung laufender Geschäftsfälle" → "Wir buchen Ihre laufenden Belege".
+- Source of truth: `docs/client-facts.md` is the approval record; `src/config/` is the runtime source. Add a fact to config only after it appears in `docs/client-facts.md`, and render facts only from config. Mark unknowns `TODO_CLIENT` and make sure they do not render.
 - German uses Austrian terms. Croatian uses standard Croatian, never Serbian ekavian forms.
 
 ## Trust rules
@@ -55,10 +55,10 @@ The current UI still has some of the patterns banned below. Remove them in scope
 A reviewer must check every change for:
 
 - None of the design bans above: italic accent words, eyebrow labels, marquee, oversized wordmark, three equal cards, pill badges, scroll reveal, empty image frames, rose on primary buttons, more than two section backgrounds.
-- None of the copy bans above: talk about the website, a repeated confirmation caveat, hedging qualifiers, facts that are not in `docs/client-facts.md` or `src/config/`, and `TODO_CLIENT` values that reach rendered output.
+- None of the copy bans above: talk about the website, a repeated confirmation caveat, hedging qualifiers and nominal style, and `TODO_CLIENT` values that reach rendered output.
 - Every copy change in German has the matching change in Croatian, and the reverse.
 - Every route keeps its DE/HR pair in `src/config/routes.js` and its reciprocal hreflang alternates.
 - No new runtime dependency over 20 KB gzip unless the PR gives a written reason.
 - `npm run build` and `npm run test:a11y` pass.
-- Contact data (address, phones, email) and hours come only from `src/config/site.js`. Nothing is hard-coded in components or content files.
+- Source of truth: every rendered fact comes from `src/config/`, and every fact in `src/config/` was recorded in `docs/client-facts.md` first. Contact data (address, phones, email) and hours come only from `src/config/site.js`; nothing is hard-coded in components or content files.
 - No browser-only API (`window`, `document`, `localStorage`, `matchMedia`, `IntersectionObserver`) at module scope. Build scripts import these modules in Node.

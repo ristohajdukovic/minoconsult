@@ -14,6 +14,16 @@ export const OFFICE_POSTAL_CODE = '1170';
 export const OFFICE_CITY = 'Wien';
 export const OFFICE_COUNTRY = 'AT';
 export const SUPPORTED_LANGUAGES = Object.freeze(['de', 'hr']);
+// Meeting hours confirmed by the client (docs/client-facts.md, 29 Nov 2026).
+// Days are schema.org DayOfWeek names, so each entry maps directly to an
+// openingHoursSpecification; display code localizes the day names. Not rendered yet.
+export const MEETING_HOURS = Object.freeze([
+  Object.freeze({
+    days: Object.freeze(['Monday', 'Wednesday', 'Friday']),
+    opens: '09:00',
+    closes: '18:00',
+  }),
+]);
 export const MAP_EXTERNAL_URL = 'https://www.google.com/maps/search/?api=1&query=Geblergasse%2095%2F8%2C%201170%20Wien';
 export const MAP_EMBED_URL = 'https://www.google.com/maps?q=Geblergasse%2095%2F8%2C%201170%20Wien&output=embed';
 // Paths remain null until the complete, publication-approved records in

@@ -252,7 +252,7 @@ try {
   const indexHtml = await readFile(resolve('dist', 'index.html'), 'utf8');
   check(/(?:src|href)="\/minoconsult\/assets\//.test(indexHtml), 'Production assets resolve from the GitHub Pages project path');
   check(!/<iframe\b[^>]*google\.com\/maps/i.test(indexHtml), 'Initial generated HTML contains no Google Maps iframe');
-  const futureIntegrationNotes = await readFile(resolve('FUTURE_INQUIRY_INTEGRATIONS.md'), 'utf8');
+  const futureIntegrationNotes = await readFile(resolve('docs/internal/FUTURE_INQUIRY_INTEGRATIONS.md'), 'utf8');
   check(/Direct form delivery/.test(futureIntegrationNotes) && /Availability-based booking/.test(futureIntegrationNotes) && /No provider has been selected/.test(futureIntegrationNotes), 'Future inquiry integrations are documented without selecting a provider');
 
   const generatedFiles = await collectFiles(resolve('dist'));

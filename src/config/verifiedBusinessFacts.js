@@ -1,4 +1,5 @@
 import {
+  MEETING_HOURS,
   OFFICE_ADDRESS,
   OFFICE_CITY,
   SUPPORTED_LANGUAGES,
@@ -22,7 +23,7 @@ export const verifiedBusinessFacts = Object.freeze({
   freeInitialConsultation: null,
   consultationLanguages: null,
   consultationFormats: null,
-  officeHours: null,
+  officeHours: MEETING_HOURS,
   kswProfileUrl: null,
   googleRating: null,
   googleReviewCount: null,

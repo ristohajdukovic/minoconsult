@@ -1,19 +1,64 @@
 # AGENTS.md
 
-## Project Scope
+Single instruction file for Claude Code and Codex. Do not add a CLAUDE.md.
 
-This project is a premium editorial landing page for MINO Consulting KG, an accounting and tax consulting business in Vienna.
+## Project
 
-## Coding And Design Guidelines
+Bilingual (German/Croatian) marketing site for MINO Consulting KG, a tax adviser and accounting office in 1170 Wien. It is a Vite + React single-page app deployed to GitHub Pages under `/minoconsult/`. Content renders client-side. Build scripts write per-route HTML with title, meta description, canonical, hreflang, JSON-LD (WebSite, WebPage, AccountingService, FAQPage) and a short `<noscript>` fallback. Currently there is no full prerendering (planned). Its job is to turn local search visitors into appointment requests, using only verified facts. Make scoped, incremental changes; do not rebuild the site from scratch. Internal audits and review notes are in `docs/internal/`.
 
-- Preserve the current premium editorial style: cream/off-white background, dark green/black accents, thin border system, elegant serif headings, and calm spacing.
-- Do not redesign the whole website from scratch. Make scoped, incremental improvements that respect the existing visual system.
-- Prioritize conversion, trust, mobile UX, accessibility, and local SEO.
-- Do not invent fake reviews, fake ratings, fake client numbers, fake certifications, fake awards, or unverifiable trust claims.
-- Where trust data is missing, use neutral editable placeholders or conditional rendering.
-- Keep components reusable, readable, and clean.
-- Avoid adding large dependencies unless absolutely necessary.
-- Do not use generic AI-looking design choices; keep visuals specific, restrained, and professional.
-- Do not change existing typography, colors, or spacing tokens unless needed for the task.
-- Use semantic HTML, accessible buttons, visible focus states, correct heading order, and responsive image handling.
-- After each task, summarize changed files and explain how to test.
+## Commands
+
+- Install: `npm install`
+- Dev server: `npm run dev` (http://127.0.0.1:5173)
+- Build: `npm run build`. `postbuild` then runs automatically: `copy-seo-routes` (static route HTML), `validate-dist`, `validate-internal-links`, `test-content-quality` and `check-performance-budgets`. A failing validator fails the build.
+- Accessibility: `npm run test:a11y`
+- Content quality: `npm run test:content` (also part of `postbuild`)
+- Spacing and layout: `npm run test:spacing`
+- Screenshots: `node scripts/capture-layout-screenshots.mjs [outDir]` (default `artifacts/spacing/current`, git-ignored)
+
+Browser tests and screenshots run against the built `dist/` and need a local Edge or Chrome, or `PLAYWRIGHT_EXECUTABLE_PATH`. Run `npm run build` first.
+
+Windows: run npm commands from a path with an uppercase drive letter (`C:\...`). A lowercase `c:\` working directory makes Vite fail on the inline CSS in `index.html`.
+
+After each task, list the changed files and say how to test them.
+
+## Design direction
+
+The current UI still has some of the patterns banned below. Remove them in scoped tasks and never add new ones.
+
+- No italic accent words in headings. Headings are sentence case.
+- No uppercase letter-spaced eyebrow labels, except footer column labels.
+- No marquee or ticker, no oversized wordmark, no grid of three equal cards, no pill badges.
+- No scroll-reveal animation. Use motion only for state changes such as open/close and submit.
+- Never render an empty image frame. Render an image slot only when a real image exists.
+- Primary buttons use forest `#0a1c1a`. Use rose only for focus and hover. Use at most two section background colours. A section background colour is the full-width background of a top-level `<section>`; cards, inputs and the footer don't count.
+- Keep the existing typography, colour and spacing tokens unless the task requires a change (see `docs/internal/SPACING_SYSTEM.md`).
+- Use semantic HTML, accessible buttons, visible focus states, correct heading order and responsive images.
+
+## Copy rules
+
+- Never write about "the website" or the page itself.
+- State the appointment-confirmation caveat once, in the booking form only.
+- No hedging qualifiers ("im vereinbarten Umfang", "kann sinnvoll sein"). Use verbs, not nominal style: "Verbuchung laufender Geschäftsfälle" → "Wir buchen Ihre laufenden Belege".
+- Source of truth: `docs/client-facts.md` is the approval record; `src/config/` is the runtime source. Add a fact to config only after it appears in `docs/client-facts.md`, and render facts only from config. Mark unknowns `TODO_CLIENT` and make sure they do not render.
+- German uses Austrian terms. Croatian uses standard Croatian, never Serbian ekavian forms.
+
+## Trust rules
+
+- Do not invent reviews, ratings, client numbers, certifications, awards or any other claim that cannot be verified.
+- Where trust data is missing, render nothing (conditional rendering). Never show a visible placeholder.
+- Show ratings, testimonials, logos, response times, prices and free-consultation claims only once they are confirmed in `docs/client-facts.md` or `src/config/`.
+- The 1997 Firmenbuch entry is a register fact for the imprint, not an experience claim.
+
+## Code Review Rules
+
+A reviewer must check every change for:
+
+- None of the design bans above: italic accent words, eyebrow labels, marquee, oversized wordmark, three equal cards, pill badges, scroll reveal, empty image frames, rose on primary buttons, more than two section backgrounds.
+- None of the copy bans above: talk about the website, a repeated confirmation caveat, hedging qualifiers and nominal style, and `TODO_CLIENT` values that reach rendered output.
+- Every copy change in German has the matching change in Croatian, and the reverse.
+- Every route keeps its DE/HR pair in `src/config/routes.js` and its reciprocal hreflang alternates.
+- No new runtime dependency over 20 KB gzip unless the PR gives a written reason.
+- `npm run build` and `npm run test:a11y` pass.
+- Source of truth: every rendered fact comes from `src/config/`, and every fact in `src/config/` was recorded in `docs/client-facts.md` first. Contact data (address, phones, email) and hours come only from `src/config/site.js`; nothing is hard-coded in components or content files.
+- No browser-only API (`window`, `document`, `localStorage`, `matchMedia`, `IntersectionObserver`) at module scope. Build scripts import these modules in Node.

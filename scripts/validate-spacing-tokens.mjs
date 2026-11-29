@@ -46,7 +46,7 @@ for (const match of css.matchAll(/(?:margin|padding|gap)(?:-[\w-]+)?\s*:\s*(-?(?
 }
 for (const [value, count] of valueCounts) {
   if (count < 3 || primitiveValues.has(value)) continue;
-  advisories.push(`${value} appears in ${count} spacing declarations; keep only when covered by SPACING_TOKEN_EXCEPTIONS.md.`);
+  advisories.push(`${value} appears in ${count} spacing declarations; keep only when covered by docs/internal/SPACING_TOKEN_EXCEPTIONS.md.`);
 }
 
 for (const obsolete of ['--section-padding', '--page-padding', '--content-max-width', '--mobile-gutter']) {

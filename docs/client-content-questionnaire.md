@@ -151,7 +151,7 @@ Complete one record for every public service.
 - Approved German portrait alt text — Answer: __________________________________
 - Approved Croatian portrait alt text — Answer: _________________________________
 
-Use the delivery specifications in `IMAGE_ASSET_REQUIREMENTS.md`. Do not enable an image until its file, rights and required localized alt text are complete.
+Use the delivery specifications in `internal/IMAGE_ASSET_REQUIREMENTS.md`. Do not enable an image until its file, rights and required localized alt text are complete.
 
 ## Trust proof
 

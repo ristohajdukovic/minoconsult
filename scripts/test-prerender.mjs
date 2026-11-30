@@ -16,6 +16,7 @@ import {
   resolveSiteUrl,
 } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
+import { schemaServices } from '../src/config/schemaServices.js';
 
 process.env.NODE_ENV = 'development';
 const { build, loadEnv } = await import('vite');
@@ -27,12 +28,6 @@ const env = loadEnv('production', process.cwd(), '');
 const SITE_ORIGIN = resolveSiteUrl(env, { production: true });
 const usesProjectPages = SITE_ORIGIN.includes('ristohajdukovic.github.io/minoconsult');
 const deploymentBase = usesProjectPages ? '/minoconsult' : '';
-const confirmedServicePaths = new Set([
-  '/buchhaltung-wien',
-  '/hr/knjigovodstvo-bec',
-  '/steuerberatung-wien',
-  '/hr/porezni-savjetnik-bec',
-]);
 const HYDRATION_WARNING = /hydration|did not match|server html|server-rendered|server rendered|mismatch/i;
 
 function check(condition, message) {
@@ -273,8 +268,12 @@ for (const page of allPages) {
             && faqNode[0].mainEntity[index]?.acceptedAnswer?.text === item.answer
           )), `${page.path} FAQPage text matches its rendered questions and answers`);
         }
-        const expectedServiceCount = confirmedServicePaths.has(page.path) ? 1 : 0;
+        const expectedServiceCount = page.kind === 'service' && schemaServices[page.path] ? 1 : 0;
         check(nodesOfType('Service').length === expectedServiceCount, `${page.path} Service node matches confirmed service status`);
+        const serviceNode = nodesOfType('Service')[0];
+        if (serviceNode) {
+          check(serviceNode.name === schemaServices[page.path].name && serviceNode.serviceType === schemaServices[page.path].name, `${page.path} Service uses its configured short name`);
+        }
         check((page.kind === 'service' ? nodesOfType('BreadcrumbList').length === 1 : nodesOfType('BreadcrumbList').length === 0), `${page.path} BreadcrumbList is limited to service pages`);
       }
     } catch (error) {

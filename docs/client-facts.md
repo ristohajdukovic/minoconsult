@@ -20,6 +20,10 @@ Client-supplied service scope from the handwritten note:
 - Buchhaltung includes preparing the Umsatzsteuervoranmeldung (UVA).
 - Steuererklärungen include taking over contact with the Finanzamt.
 
+### Structured-data services
+
+The `Service` node allowlist is in `src/config/schemaServices.js`: Buchhaltung/Knjigovodstvo and Steuerberatung/Porezno savjetovanje. Other service pages stay off until the client confirms them.
+
 ### Meeting hours
 
 Monday, Wednesday and Friday, 09:00–18:00.

@@ -4,6 +4,7 @@ import { loadEnv } from 'vite';
 import { allPages, homeContentByLanguage } from '../src/config/routes.js';
 import { absoluteUrl, resolveSiteUrl, SOCIAL_IMAGE_PATH } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
+import { schemaServices } from '../src/config/schemaServices.js';
 
 const distDir = resolve('dist');
 const env = loadEnv('production', process.cwd(), '');
@@ -12,13 +13,6 @@ const usesProjectPages = SITE_ORIGIN.includes('ristohajdukovic.github.io/minocon
 const failures = [];
 const titles = new Set();
 const descriptions = new Set();
-const confirmedServicePaths = new Set([
-  '/buchhaltung-wien',
-  '/hr/knjigovodstvo-bec',
-  '/steuerberatung-wien',
-  '/hr/porezni-savjetnik-bec',
-]);
-
 function routeFile(path) {
   return path === '/'
     ? resolve(distDir, 'index.html')
@@ -140,8 +134,12 @@ for (const page of allPages) {
           if (!faqMatches) failures.push(`${page.path}: FAQ structured data does not match visible FAQ content`);
         }
 
-        const expectedServiceCount = confirmedServicePaths.has(page.path) ? 1 : 0;
+        const expectedServiceCount = page.kind === 'service' && schemaServices[page.path] ? 1 : 0;
         if (nodesByType('Service').length !== expectedServiceCount) failures.push(`${page.path}: Service node does not match confirmed-service status`);
+        const serviceNode = nodesByType('Service')[0];
+        if (serviceNode && (serviceNode.name !== schemaServices[page.path].name || serviceNode.serviceType !== schemaServices[page.path].name)) {
+          failures.push(`${page.path}: Service name does not match its configured short name`);
+        }
         if (page.kind === 'service' && nodesByType('BreadcrumbList').length !== 1) failures.push(`${page.path}: service route is missing its BreadcrumbList`);
         if (page.kind !== 'service' && nodesByType('BreadcrumbList').length !== 0) failures.push(`${page.path}: non-service route has a BreadcrumbList`);
         if (verifiedBusinessFacts.professionalTitle && nodesByType('Person').length !== 1) failures.push(`${page.path}: confirmed adviser Person node is missing`);

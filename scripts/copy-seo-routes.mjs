@@ -17,6 +17,7 @@ import {
   SITE_NAME,
 } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
+import { schemaServices } from '../src/config/schemaServices.js';
 
 const distDir = resolve('dist');
 const env = loadEnv('production', process.cwd(), '');
@@ -113,14 +114,9 @@ function structuredDataForPage(page) {
   const alternatePage = getPageByPath(alternatePath);
   const homePage = getPageByPath(homePath);
   const faqItems = page.faq?.items ?? page.faq ?? [];
-  const confirmedServicePaths = new Set([
-    '/buchhaltung-wien',
-    '/hr/knjigovodstvo-bec',
-    '/steuerberatung-wien',
-    '/hr/porezni-savjetnik-bec',
-  ]);
   // Keep this allowlist limited to confirmed services; enable the remaining service routes after client confirmation.
-  const hasConfirmedService = page.kind === 'service' && confirmedServicePaths.has(page.path);
+  const serviceConfig = page.kind === 'service' ? schemaServices[page.path] : null;
+  const hasConfirmedService = Boolean(serviceConfig);
   const serviceId = `${canonical}#service`;
   const faqId = `${canonical}#faq`;
   const breadcrumbId = `${canonical}#breadcrumb`;
@@ -174,8 +170,8 @@ function structuredDataForPage(page) {
     graph.push({
       '@type': 'Service',
       '@id': serviceId,
-      name: page.h1,
-      serviceType: page.h1,
+      name: serviceConfig.name,
+      serviceType: serviceConfig.name,
       description: page.intro,
       provider: { '@id': organizationId },
       areaServed: { '@type': 'City', name: OFFICE_CITY },

@@ -72,7 +72,7 @@ try {
     await page.locator('main h1').first().waitFor();
 
     if (capture.dialog) {
-      await page.locator('[data-hero-cta] button').first().click();
+      await page.locator('[data-booking-trigger="home-hero"]').click();
       const dialog = page.getByRole('dialog').first();
       await dialog.waitFor();
       await dialog.screenshot({ path: resolve(outputDir, `${capture.name}.png`), animations: 'disabled' });

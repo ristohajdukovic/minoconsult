@@ -289,7 +289,20 @@ try {
     const hrHref = await staticPage.locator('.language-switcher a[lang="hr"]').getAttribute('href');
     check(deHref === expectedHref(page.alternatePaths.de), `${page.path} DE language-switch href is correct`);
     check(hrHref === expectedHref(page.alternatePaths.hr), `${page.path} HR language-switch href is correct`);
+
+    const bookingLinks = staticPage.locator('[data-booking-trigger]');
+    check(await bookingLinks.count() > 0, `${page.path} has a no-JavaScript booking link`);
+    for (const trigger of await bookingLinks.all()) {
+      check(await trigger.evaluate((element) => element.tagName === 'A' && element.getAttribute('href') === '#contact'), `${page.path} booking trigger falls back to the contact anchor`);
+    }
+    check(await staticPage.locator('#contact').count() === 1, `${page.path} has a contact anchor for no-JavaScript booking links`);
   }
+
+  await staticPage.setViewportSize({ width: 390, height: 844 });
+  await staticPage.goto(`${baseUrl}${deploymentBase}/`, { waitUntil: 'domcontentloaded' });
+  check(!await staticPage.locator('.site-header .hamburger-button').isVisible(), 'No-JavaScript mobile view hides the inactive hamburger button');
+  check(await staticPage.locator('.site-header .desktop-nav').isVisible(), 'No-JavaScript mobile view shows the navigation links');
+  check(await staticPage.locator('.site-header .desktop-nav').evaluate((element) => getComputedStyle(element).flexWrap === 'wrap'), 'No-JavaScript mobile navigation wraps when needed');
   await staticContext.close();
 
   const browserContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });

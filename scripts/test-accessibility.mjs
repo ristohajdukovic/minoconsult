@@ -105,7 +105,7 @@ try {
 
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(350);
-  const opener = page.locator('[data-hero-cta] button').first();
+  const opener = page.locator('[data-booking-trigger="home-hero"]');
   await opener.click();
   const dialog = page.locator('[role="dialog"]');
   await dialog.waitFor();
@@ -118,7 +118,7 @@ try {
   check(await dialog.locator('button[aria-label]').first().evaluate((element) => document.activeElement === element), 'Dialog traps forward focus at its boundary');
   await page.keyboard.press('Escape');
   check(await dialog.count() === 0, 'Escape closes the appointment dialog');
-  await page.waitForFunction(() => document.activeElement === document.querySelector('[data-hero-cta] button'));
+  await page.waitForFunction(() => document.activeElement === document.querySelector('[data-booking-trigger="home-hero"]'));
   check(await opener.evaluate((element) => document.activeElement === element), 'Dialog restores focus to the exact opener');
 
   await opener.click();
@@ -201,7 +201,7 @@ try {
 
   await page.setViewportSize({ width: 390, height: 568 });
   await goto(page, '/hr/');
-  await page.locator('[data-hero-cta] button').click();
+  await page.locator('[data-booking-trigger="home-hero"]').click();
   const mobileDialogBounds = await page.locator('[role="dialog"]').boundingBox();
   check(Boolean(mobileDialogBounds && mobileDialogBounds.width <= 390 && mobileDialogBounds.height <= 568), 'Dialog remains within a small mobile viewport');
   check(await page.locator('.booking-panel').evaluate((element) => element.scrollHeight >= element.clientHeight), 'Mobile dialog scrolls internally when needed');
@@ -295,7 +295,7 @@ try {
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await goto(page, '/');
-  await page.locator('[data-hero-cta] button').click();
+  await page.locator('[data-booking-trigger="home-hero"]').click();
   await page.locator('[role="dialog"]').waitFor();
   await page.waitForTimeout(200);
   await page.screenshot({ path: join(screenshotDir, 'de-dialog-390.png'), fullPage: false });

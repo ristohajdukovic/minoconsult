@@ -60,6 +60,23 @@ function getRouteHref(path) {
   return `${basePath}${path}`;
 }
 
+function BookingLink({ onBook, trigger, className, children, onActivate }) {
+  return (
+    <a
+      className={className}
+      href="#contact"
+      data-booking-trigger={trigger}
+      onClick={(event) => {
+        event.preventDefault();
+        onActivate?.(event);
+        onBook(event);
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
 function normalizeRoutePath(pathname) {
   let path = pathname || '/';
 
@@ -365,13 +382,13 @@ function Header({ t, page, onBook, routePath, isInert = false }) {
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitcher page={page} label={t.meta.languageLabel} />
           <div className="hidden sm:block">
-            <button className="button-primary" type="button" onClick={onBook} data-booking-trigger="header">
+            <BookingLink className="button-primary" onBook={onBook} trigger="header">
               {t.cta.book}
-            </button>
+            </BookingLink>
           </div>
-          <button className="button-primary mobile-cta-pill sm:hidden" type="button" onClick={onBook} data-booking-trigger="header-mobile">
+          <BookingLink className="button-primary mobile-cta-pill sm:hidden" onBook={onBook} trigger="header-mobile">
             {t.cta.mobileBook}
-          </button>
+          </BookingLink>
           <button
             ref={buttonRef}
             className="hamburger-button lg:hidden"
@@ -407,16 +424,14 @@ function Header({ t, page, onBook, routePath, isInert = false }) {
                 {item.label}
               </a>
             ))}
-            <button
+            <BookingLink
               className="button-primary mt-2"
-              type="button"
-              onClick={(event) => {
-                closeMenu(false);
-                onBook(event);
-              }}
+              onBook={onBook}
+              trigger="header-menu"
+              onActivate={() => closeMenu(false)}
             >
               {t.cta.book}
-            </button>
+            </BookingLink>
           </div>
         </nav>
       )}
@@ -448,13 +463,13 @@ function DelayedStickyHeader({ t, page, onBook, isVisible, routePath }) {
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitcher page={page} label={t.meta.languageLabel} />
           <div className="hidden sm:block">
-            <button className="button-primary py-2.5" type="button" onClick={onBook} data-booking-trigger="sticky-header">
+            <BookingLink className="button-primary py-2.5" onBook={onBook} trigger="sticky-header">
               {t.cta.book}
-            </button>
+            </BookingLink>
           </div>
-          <button className="button-primary mobile-cta-pill sm:hidden" type="button" onClick={onBook} data-booking-trigger="sticky-header-mobile">
+          <BookingLink className="button-primary mobile-cta-pill sm:hidden" onBook={onBook} trigger="sticky-header-mobile">
             {t.cta.mobileBook}
-          </button>
+          </BookingLink>
           <button
             ref={buttonRef}
             className="hamburger-button lg:hidden"
@@ -490,16 +505,14 @@ function DelayedStickyHeader({ t, page, onBook, isVisible, routePath }) {
                 {item.label}
               </a>
             ))}
-            <button
+            <BookingLink
               className="button-primary mt-2"
-              type="button"
-              onClick={(event) => {
-                closeMenu(false);
-                onBook(event);
-              }}
+              onBook={onBook}
+              trigger="sticky-header-menu"
+              onActivate={() => closeMenu(false)}
             >
               {t.cta.book}
-            </button>
+            </BookingLink>
           </div>
         </nav>
       )}
@@ -651,9 +664,9 @@ function Hero({ t, onBook }) {
           <p className="hero-lead"><LocalizedText text={t.hero.body} language={t.language} /></p>
 
           <div className="hero-actions" data-hero-cta>
-            <button className="button-primary w-full sm:w-auto" type="button" onClick={onBook} data-booking-trigger="home-hero">
+            <BookingLink className="button-primary w-full sm:w-auto" onBook={onBook} trigger="home-hero">
               {t.cta.book}
-            </button>
+            </BookingLink>
             <a
               className="button-secondary w-full sm:w-auto"
               href={OFFICE_PHONE_HREF}
@@ -821,10 +834,10 @@ function SeoLandingPage({ page, onBook }) {
             <h1>{page.h1}</h1>
             <p className="hero-lead"><LocalizedText text={page.intro} language={page.language} /></p>
             <div className="hero-actions" data-hero-cta>
-              <button className="button-primary w-full sm:w-auto" type="button" onClick={onBook} data-booking-trigger="service-hero">
+              <BookingLink className="button-primary w-full sm:w-auto" onBook={onBook} trigger="service-hero">
                 {ui.book}
                 <ArrowRight size={16} aria-hidden="true" />
-              </button>
+              </BookingLink>
               <a className="button-secondary w-full sm:w-auto" href="#contact">
                 {ui.contact}
               </a>
@@ -971,10 +984,10 @@ function ContactCta({ t, title, body, bookingTrigger, onBook }) {
         <div className="contact-cta-copy">
           <h2 id="contact-cta-title">{title}</h2>
           <p className="contact-cta-body"><LocalizedText text={body} language={t.language} /></p>
-          <button className="button-primary contact-cta-button" type="button" onClick={onBook} data-booking-trigger={bookingTrigger}>
+          <BookingLink className="button-primary contact-cta-button" onBook={onBook} trigger={bookingTrigger}>
             {t.cta.book}
             <ArrowRight size={16} aria-hidden="true" />
-          </button>
+          </BookingLink>
         </div>
 
         <div className="map-panel contact-map-panel">

@@ -214,7 +214,8 @@ for (const language of ['de', 'hr']) {
   if (!content?.privacySettings?.button) failures.push(`${language}: footer privacy-settings label is missing`);
   if (!content?.mapConsent?.load) failures.push(`${language}: contextual Google Maps consent label is missing`);
   if (!content?.booking?.disclaimer) failures.push(`${language}: appointment-request disclaimer is missing`);
-  if (content?.booking?.periods?.length !== 5) failures.push(`${language}: preferred appointment periods are incomplete`);
+  if (!content?.booking?.datePlaceholder || !content?.booking?.timePlaceholder
+    || !content?.booking?.invalidDate || !content?.booking?.invalidTime) failures.push(`${language}: booking schedule labels or validation messages are incomplete`);
   if (language === 'de' && content?.cta?.book !== 'Erstgespräch anfragen') failures.push('German CTA does not use request terminology');
   if (language === 'hr' && content?.cta?.book !== 'Zatražite prvi razgovor') failures.push('Croatian CTA does not use request terminology');
 }

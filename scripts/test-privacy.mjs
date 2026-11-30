@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { servicePagesByLanguage } from '../src/config/routes.js';
+import { MEETING_HOURS } from '../src/config/site.js';
+import { getBookingTimeOptions } from '../src/config/bookingSchedule.js';
 
 const failures = [];
 const checks = [];
@@ -140,12 +142,19 @@ try {
     return nodes.every(Boolean) && nodes.every((node, index) => index === 0 || Boolean(nodes[index - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING));
   }), 'Inquiry fields follow the intended service, identity, contact and preference order');
   check(await bookingDialog.locator('#booking-mode').count() === 0, 'Unconfirmed consultation formats are omitted from the booking dialog');
-  check(await bookingDialog.getByRole('button', { name: '08:00–10:00' }).count() === 1, 'Appointment interface uses consultation periods');
-  check(await bookingDialog.getByRole('button', { name: /08:30|11:30|14:30|15:30/ }).count() === 0, 'Appointment interface contains no simulated exact availability slots');
+  const bookingDateSelect = bookingDialog.locator('#booking-date');
+  await bookingDateSelect.selectOption({ index: 1 });
+  const selectedBookingDateValue = await bookingDateSelect.inputValue();
+  const selectedBookingDateLabel = await bookingDateSelect.locator('option:checked').textContent();
+  const bookingDateLabel = await bookingDateSelect.evaluate((select) => select.labels[0]?.querySelector('span')?.textContent.trim());
+  const bookingTimeLabel = await bookingDialog.locator('#booking-time').evaluate((select) => select.closest('fieldset').querySelector('legend').textContent.trim());
+  const configuredTimes = getBookingTimeOptions(selectedBookingDateValue, MEETING_HOURS);
+  check(await bookingDateSelect.evaluate((select) => select.tagName === 'SELECT') && await bookingDateSelect.locator('option').count() >= 20, 'Appointment date uses a select with the upcoming configured dates');
+  const displayedTimeOptions = await bookingDialog.locator('#booking-time option').evaluateAll((options) => options.map((option) => option.value).filter(Boolean));
+  check(JSON.stringify(displayedTimeOptions) === JSON.stringify(configuredTimes), 'Appointment time options match the selected date and configured meeting hours');
   check(await bookingDialog.getByText('Datum und Zeitraum sind unverbindliche Wünsche. Der Termin ist erst nach einer Bestätigung durch MINO Consulting KG verbindlich.', { exact: true }).count() === 1, 'Confirmation disclaimer is visible before the email action');
 
-  await bookingDialog.locator('#booking-date').fill('2026-12-01');
-  await bookingDialog.getByRole('button', { name: '08:00–10:00' }).click();
+  await bookingDialog.locator('#booking-time').selectOption(configuredTimes[0]);
   await bookingDialog.locator('#booking-name').fill('Synthetic Person');
   await bookingDialog.locator('#booking-company').fill('Synthetic KG');
   await bookingDialog.locator('#booking-email').fill('inquiry@example.invalid');
@@ -158,7 +167,7 @@ try {
   const decodedEmailHref = decodeURIComponent(emailHref);
   check(decodedEmailHref.includes('Synthetic Person') && decodedEmailHref.includes('Synthetic KG') && decodedEmailHref.includes('Synthetische Frage zur Buchhaltung'), 'Prepared email contains all synthetic form details');
   check(!decodedEmailHref.includes('Gesprächsformat') && !decodedEmailHref.includes('Oblik razgovora'), 'Prepared email omits the unconfirmed consultation format');
-  check(decodedEmailHref.includes('Wunschzeit (optional): 08:00–10:00') && decodedEmailHref.includes('erst nach einer Bestätigung'), 'Prepared email contains localized preference and disclaimer wording');
+  check(decodedEmailHref.includes(`${bookingDateLabel}: ${selectedBookingDateLabel}`) && decodedEmailHref.includes(`${bookingTimeLabel}: ${configuredTimes[0]}`) && decodedEmailHref.includes('erst nach einer '), 'Prepared email contains localized date, time and disclaimer wording');
   await bookingDialog.getByRole('button', { name: 'Zusammenfassung kopieren' }).click();
   await bookingDialog.getByRole('status').filter({ hasText: 'Zusammenfassung kopiert.' }).waitFor();
   check(await bookingDialog.getByRole('status').textContent() === 'Zusammenfassung kopiert.', 'Copy-summary action announces localized success');

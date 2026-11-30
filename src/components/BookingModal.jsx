@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FOCUSABLE_SELECTOR, lockBodyScroll } from '../accessibility/dialog.js';
 import Icon from './Icon.jsx';
-import { CONTACT_EMAIL, OFFICE_PHONE_HREF } from '../config/site.js';
+import { CONTACT_EMAIL, MEETING_HOURS, OFFICE_PHONE_HREF } from '../config/site.js';
 import { verifiedBusinessFacts } from '../config/verifiedBusinessFacts.js';
+import { getBookingDateOptions, getBookingTimeOptions } from '../config/bookingSchedule.js';
 
 const X = (props) => <Icon name="x" {...props} />;
 const Mail = (props) => <Icon name="mail" {...props} />;
@@ -18,7 +19,6 @@ function getRouteHref(path) {
 }
 
 export default function BookingModal({ t, language, isOpen, onClose }) {
-  const today = useMemo(() => new Date().toISOString().split('T')[0], []);
   const modes = useMemo(() => {
     if (!Array.isArray(verifiedBusinessFacts.consultationFormats)) return [];
     return verifiedBusinessFacts.consultationFormats
@@ -46,6 +46,15 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [copyMessage, setCopyMessage] = useState('');
+  const bookingDateOptions = useMemo(
+    () => getBookingDateOptions({ language, meetingHours: MEETING_HOURS }),
+    [language],
+  );
+  const bookingTimeOptions = useMemo(
+    () => getBookingTimeOptions(form.date, MEETING_HOURS),
+    [form.date],
+  );
+  const selectedDateLabel = bookingDateOptions.find((option) => option.value === form.date)?.label ?? '';
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -103,6 +112,17 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
     });
   };
 
+  const updateDate = (value) => {
+    setForm((current) => ({ ...current, date: value, time: '' }));
+    setErrors((current) => {
+      if (!current.date && !current.time) return current;
+      const next = { ...current };
+      delete next.date;
+      delete next.time;
+      return next;
+    });
+  };
+
   const handleSubmit = (event) => {
     event.preventDefault();
     const nextErrors = {};
@@ -111,6 +131,12 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
     }
     if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
       nextErrors.email = t.booking.invalidEmail;
+    }
+    if (form.date && !bookingDateOptions.some((option) => option.value === form.date)) {
+      nextErrors.date = t.booking.invalidDate;
+    }
+    if (form.time && !bookingTimeOptions.includes(form.time)) {
+      nextErrors.time = t.booking.invalidTime;
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -125,7 +151,7 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
   const emailBody = [
     `${t.booking.serviceLabel}: ${form.service}`,
     ...(form.mode ? [`${t.booking.modeLabel}: ${form.mode}`] : []),
-    `${t.booking.dateLabel}: ${form.date || '-'}`,
+    `${t.booking.dateLabel}: ${selectedDateLabel || '-'}`,
     `${t.booking.timeLabel}: ${form.time || '-'}`,
     `${t.booking.nameLabel}: ${form.name}`,
     `${t.booking.companyLabel}: ${form.company || '-'}`,
@@ -168,13 +194,15 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
   };
   const fieldLabels = {
     service: t.booking.serviceLabel,
+    date: t.booking.dateLabel,
+    time: t.booking.timeLabel,
     name: t.booking.nameLabel,
     email: t.booking.emailLabel,
   };
   const bookingSummary = [
     [t.booking.serviceLabel, form.service],
     ...(form.mode ? [[t.booking.modeLabel, form.mode]] : []),
-    [t.booking.dateLabel, form.date || '-'],
+    [t.booking.dateLabel, selectedDateLabel || '-'],
     [t.booking.timeLabel, form.time || '-'],
     [t.booking.nameLabel, form.name],
     [t.booking.companyLabel, form.company || '-'],
@@ -360,29 +388,38 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
               <div className="booking-field-pair">
                 <label className="form-field">
                   <span>{t.booking.dateLabel}</span>
-                  <input
+                  <select
                     id="booking-date"
                     name="date"
-                    type="date"
-                    min={today}
+                    aria-invalid={Boolean(errors.date)}
+                    aria-describedby={errors.date ? 'booking-date-error' : undefined}
                     value={form.date}
-                    onChange={(event) => updateField('date', event.target.value)}
-                  />
-                </label>
-                <fieldset id="booking-time">
-                  <legend className="form-label">{t.booking.timeLabel}</legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {t.booking.periods.map((slot) => (
-                      <button
-                        key={slot}
-                        type="button"
-                        className={`choice-button ${form.time === slot ? 'is-active' : ''}`}
-                        aria-pressed={form.time === slot}
-                        onClick={() => updateField('time', slot)}
-                      >
-                        {slot}
-                      </button>
+                    onChange={(event) => updateDate(event.target.value)}
+                  >
+                    <option value="">{t.booking.datePlaceholder}</option>
+                    {bookingDateOptions.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
                     ))}
+                  </select>
+                  {errors.date && <span className="form-error" id="booking-date-error">{errors.date}</span>}
+                </label>
+                <fieldset>
+                  <legend className="form-label">{t.booking.timeLabel}</legend>
+                  <div className="form-field">
+                    <select
+                      id="booking-time"
+                      name="time"
+                      value={form.time}
+                      disabled={!form.date || bookingTimeOptions.length === 0}
+                      aria-label={t.booking.timeLabel}
+                      aria-invalid={Boolean(errors.time)}
+                      aria-describedby={errors.time ? 'booking-time-error' : undefined}
+                      onChange={(event) => updateField('time', event.target.value)}
+                    >
+                      <option value="">{t.booking.timePlaceholder}</option>
+                      {bookingTimeOptions.map((time) => <option key={time} value={time}>{time}</option>)}
+                    </select>
+                    {errors.time && <span className="form-error" id="booking-time-error">{errors.time}</span>}
                   </div>
                 </fieldset>
               </div>

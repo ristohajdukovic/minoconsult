@@ -36,7 +36,7 @@ Runtime source: `verifiedBusinessFacts.consultationLanguages` (codes `de`, `hr`,
 ### Adviser
 
 Mag. Tomislav Siketic, Steuerberater.
-Displayed in Croatian as Porezni savjetnik, a translation of the confirmed professional title.
+The Croatian Impressum displays this as "Steuerberater (porezni savjetnik)". JSON-LD uses the confirmed title "Steuerberater" in both languages.
 
 ### Company and contact
 

@@ -149,7 +149,7 @@ for (const page of allPages) {
         check(currentPage?.workTranslation?.['@id'] === alternatePageId || currentPage?.translationOfWork?.['@id'] === alternatePageId, `${page.path} WebPage links to its language counterpart`);
 
         const person = nodesOfType('Person')[0];
-        check(nodesOfType('Person').length === 1 && person?.jobTitle === verifiedBusinessFacts.professionalTitleByLanguage[page.language], `${page.path} has the confirmed adviser title in the route language`);
+        check(nodesOfType('Person').length === 1 && person?.jobTitle === verifiedBusinessFacts.professionalTitle, `${page.path} Person uses the same confirmed adviser title`);
         check(person?.worksFor?.['@id'] === organization?.['@id'] && organization?.employee?.['@id'] === person?.['@id'], `${page.path} organization and adviser are linked`);
 
         const faqItems = faqItemsFor(page);

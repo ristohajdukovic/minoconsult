@@ -16,7 +16,6 @@ export const verifiedBusinessFacts = Object.freeze({
   officeAddress: OFFICE_ADDRESS,
   websiteLanguages: SUPPORTED_LANGUAGES,
   professionalTitle: 'Steuerberater',
-  professionalTitleByLanguage: Object.freeze({ de: 'Steuerberater', hr: 'Porezni savjetnik' }),
   professionalBody: 'Kammer der Steuerberater:innen und Wirtschaftsprüfer:innen (KSW)',
   principalNameAsCurrentlyPublished: 'Mag. Tomislav Siketic',
   registeredSince: '1997-06-14',

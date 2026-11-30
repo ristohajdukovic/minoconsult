@@ -154,7 +154,7 @@ function structuredDataForPage(page) {
     '@type': 'Person',
     '@id': personId,
     name: verifiedBusinessFacts.principalNameAsCurrentlyPublished,
-    jobTitle: verifiedBusinessFacts.professionalTitleByLanguage[page.language] ?? verifiedBusinessFacts.professionalTitle,
+    jobTitle: verifiedBusinessFacts.professionalTitle,
     worksFor: { '@id': organizationId },
   } : null;
 

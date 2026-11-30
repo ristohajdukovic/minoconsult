@@ -10,10 +10,9 @@ const taxAdviceIntro = verifiedBusinessFacts.confirmedServiceScope.taxDeclaratio
 
 export const seoPages = [
   {
-    "path": "/buchhaltung-wien",
+    "serviceId": "bookkeeping",
     "title": "Buchhaltung Wien | MINO Consulting KG",
     "metaDescription": "Buchhaltung in Wien: Belege buchen, Bankbewegungen abgleichen und die UVA vorbereiten. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).",
-    "eyebrow": "Buchhaltung Wien",
     "h1": "Laufende Buchhaltung für Unternehmen in Wien",
     "intro": bookkeepingIntro,
     "whoForTitle": "Passt Ihre Situation?",
@@ -71,18 +70,12 @@ export const seoPages = [
     ],
     "ctaTitle": "Buchhaltung besprechen",
     "ctaBody": "Beschreiben Sie Ihr Anliegen in der Terminanfrage.",
-    "relatedLinkLabel": "Buchhaltung in Wien",
-    "related": [
-      "/lohnverrechnung-wien",
-      "/steuerberatung-wien",
-      "/jahresabschluss-wien"
-    ]
+
   },
   {
-    "path": "/steuerberatung-wien",
+    "serviceId": "tax-advice",
     "title": "Steuerberatung Wien | MINO Consulting KG",
     "metaDescription": "Steuererklärungen und Arbeitnehmerveranlagung in Wien. Mag. Tomislav Siketic übernimmt den Kontakt mit dem Finanzamt. Beratung auf Deutsch und Kroatisch (BKS).",
-    "eyebrow": "Steuerberatung Wien",
     "h1": "Steuerberatung für Ihre Fragen in Wien",
     "intro": taxAdviceIntro,
     "whoForTitle": "Wobei wir helfen",
@@ -139,18 +132,12 @@ export const seoPages = [
     ],
     "ctaTitle": "Steuerfrage besprechen",
     "ctaBody": "Schildern Sie Ihre Frage und halten Sie Schreiben oder Bescheide vom Finanzamt bereit.",
-    "relatedLinkLabel": "Steuerberatung in Wien",
-    "related": [
-      "/buchhaltung-wien",
-      "/steuerberatung-gruender-wien",
-      "/jahresabschluss-wien"
-    ]
+
   },
   {
-    "path": "/jahresabschluss-wien",
+    "serviceId": "annual-accounts",
     "title": "Jahresabschluss Wien | MINO Consulting KG",
     "metaDescription": "Jahresabschluss in Wien. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
-    "eyebrow": "Jahresabschluss Wien",
     "h1": "Jahresabschluss für Unternehmen in Wien",
     "intro": "Wir ordnen Buchhaltungsbelege und Konten für den Jahresabschluss. Sie stellen offene Rechnungen, Bankunterlagen und ergänzende Nachweise bereit.",
     "whoForTitle": "Passt Ihre Situation?",
@@ -207,18 +194,12 @@ export const seoPages = [
     ],
     "ctaTitle": "Jahresabschluss besprechen",
     "ctaBody": "Nennen Sie uns das Geschäftsjahr und halten Sie Buchhaltungsunterlagen, Kontoauszüge und offene Rechnungen bereit.",
-    "relatedLinkLabel": "Jahresabschluss in Wien",
-    "related": [
-      "/buchhaltung-wien",
-      "/steuerberatung-wien",
-      "/lohnverrechnung-wien"
-    ]
+
   },
   {
-    "path": "/lohnverrechnung-wien",
+    "serviceId": "payroll",
     "title": "Lohnverrechnung Wien | MINO Consulting KG",
     "metaDescription": "Lohnverrechnung in Wien. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
-    "eyebrow": "Lohnverrechnung Wien",
     "h1": "Lohnverrechnung für Arbeitgeber in Wien",
     "intro": "Wir bereiten Lohn- und Gehaltsabrechnungen anhand der Stammdaten und der Änderungen im jeweiligen Abrechnungszeitraum vor.",
     "whoForTitle": "Passt Ihre Situation?",
@@ -275,18 +256,12 @@ export const seoPages = [
     ],
     "ctaTitle": "Lohnverrechnung besprechen",
     "ctaBody": "Nennen Sie die Zahl der Beschäftigten und halten Sie Stammdaten sowie Angaben zu Arbeitszeit und Änderungen bereit.",
-    "relatedLinkLabel": "Lohnverrechnung in Wien",
-    "related": [
-      "/buchhaltung-wien",
-      "/jahresabschluss-wien",
-      "/steuerberatung-gruender-wien"
-    ]
+
   },
   {
-    "path": "/steuerberatung-gruender-wien",
+    "serviceId": "founder-advice",
     "title": "Steuerberatung für Gründer in Wien | MINO Consulting KG",
     "metaDescription": "Steuerberatung für Gründer in Wien. Mag. Tomislav Siketic berät zu Fragen vor dem Start auf Deutsch und Kroatisch (BKS).",
-    "eyebrow": "Steuerberatung für Gründer",
     "h1": "Steuerfragen vor einer Gründung in Wien",
     "intro": "Wir beraten zu Steuerfragen vor dem Start. Bringen Sie Ihre Fragen zu Rechnungen und Buchhaltung mit.",
     "whoForTitle": "Passt Ihre Situation?",
@@ -346,18 +321,12 @@ export const seoPages = [
     ],
     "ctaTitle": "Steuerfragen vor dem Start besprechen",
     "ctaBody": "Schildern Sie Ihre geplante Tätigkeit und halten Sie Ihre Fragen zu Rechnungen, Umsatzsteuer und FinanzOnline bereit.",
-    "relatedLinkLabel": "Steuerberatung für Gründer",
-    "related": [
-      "/unternehmensgruendung-wien",
-      "/buchhaltung-wien",
-      "/lohnverrechnung-wien"
-    ]
+
   },
   {
-    "path": "/unternehmensgruendung-wien",
+    "serviceId": "company-formation",
     "title": "Unternehmensgründung Wien | MINO Consulting KG",
     "metaDescription": "Unternehmensgründung in Wien. Mag. Tomislav Siketic berät auf Deutsch und Kroatisch (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
-    "eyebrow": "Unternehmensgründung Wien",
     "h1": "Steuern und Buchhaltung bei einer Gründung in Wien",
     "intro": "Wir besprechen Steuerfragen und Buchhaltung rund um Ihre Unternehmensgründung. Rechtliche und notarielle Schritte erledigen die dafür zuständigen Fachleute.",
     "whoForTitle": "Passt Ihre Situation?",
@@ -417,12 +386,7 @@ export const seoPages = [
     ],
     "ctaTitle": "Gründung und Buchhaltung besprechen",
     "ctaBody": "Schildern Sie Ihre geplante Gründung und halten Sie Ihre Fragen zu Steuern, Rechnungen und Buchhaltung bereit.",
-    "relatedLinkLabel": "Unternehmensgründung in Wien",
-    "related": [
-      "/steuerberatung-gruender-wien",
-      "/buchhaltung-wien",
-      "/steuerberatung-wien"
-    ]
+
   }
 ];
 
@@ -565,7 +529,7 @@ export const legalPages = [
       {
         "title": "4. Hosting",
         "paragraphs": [
-          "GitHub Pages stellt die Dateien unter ristohajdukovic.github.io/minoconsult bereit. Der Hosting-Anbieter kann Verbindungs- und Zugriffsdaten verarbeiten.",
+          "GitHub Pages stellt die Dateien unter ristohajdukovic.github.io/minoconsult/ bereit. Der Hosting-Anbieter kann Verbindungs- und Zugriffsdaten verarbeiten.",
           "TODO_CLIENT"
         ]
       },

@@ -4,6 +4,7 @@ const { mkdir, readFile, writeFile } = await import('node:fs/promises');
 const { resolve } = await import('node:path');
 const { createServer } = await import('vite');
 const { allPages } = await import('../src/config/routes.js');
+const { publishedServices } = await import('../src/config/services.js');
 
 const distDir = resolve('dist');
 const indexFile = resolve(distDir, 'index.html');
@@ -50,3 +51,7 @@ try {
 }
 
 console.log(`Prerendered ${allPages.length} routes with React DOM Server.`);
+const servicesAwaitingScopeConfirmation = publishedServices.filter((service) => !service.scopeConfirmed);
+if (servicesAwaitingScopeConfirmation.length > 0) {
+  console.info(`Notice: published services with scope awaiting confirmation: ${servicesAwaitingScopeConfirmation.map((service) => `${service.de.shortName} (${service.de.route}, ${service.hr.route})`).join('; ')}`);
+}

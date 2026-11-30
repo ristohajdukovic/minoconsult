@@ -22,7 +22,7 @@ Client-supplied service scope from the handwritten note:
 
 ### Structured-data services
 
-The `Service` node allowlist is in `src/config/schemaServices.js`: Buchhaltung/Knjigovodstvo and Steuerberatung/Porezno savjetovanje. Other service pages stay off until the client confirms them.
+The shared service registry and `Service` schema flags are in `src/config/services.js`. Only Buchhaltung/Knjigovodstvo and Steuerberatung/Porezno savjetovanje receive `Service` nodes; publication of a page does not confirm its scope.
 
 ### Meeting hours
 
@@ -55,23 +55,42 @@ Values as held in `src/config/site.js` and `src/config/verifiedBusinessFacts.js`
 | Email | office@mino-consulting.at | `site.js` `CONTACT_EMAIL` |
 | Firmenbuch | FN 157894y, Handelsgericht Wien | `verifiedBusinessFacts.js` `commercialRegisterNumber`, `commercialRegisterCourt` |
 
-## Unconfirmed: keep behind a flag
+## Offered; exact scope awaits written confirmation
 
-Render these services only after the client confirms them:
+These services are offered — confirmed verbally by the client to Risto, reported 2026-11-30; exact scope awaiting written confirmation:
 
-- Lohnverrechnung
-- Jahresabschluss
-- Unternehmensgründung
+- Lohnverrechnung.
+- Jahresabschluss.
+- Unternehmensgründung and Gründer advice.
+
+The verbal confirmation establishes that the services are offered. It does not confirm the specific tasks, deliverables, or exclusions stated in their page copy.
 
 ## Open questions for the client
 
 - Which consultation formats are offered: in person, phone or online?
-- Are Lohnverrechnung, Jahresabschluss, Steuerberatung für Gründer and Unternehmensgründung still offered? What is the exact scope of each?
+- Exact scope of each service?
 - Are phone and email answered on Tuesday and Thursday?
 - Published price or range for Arbeitnehmerveranlagung? Billing model for the rest?
 - Response time for enquiries? Are new mandates accepted?
 - Bio, KSW profile URL, photos, client portal, Google Business Profile access.
 - Confirm target audiences: private persons, small companies (hero text and metas).
+
+## Copy pending client approval
+
+The following page claims describe specific service scope and are not confirmed by the facts above. Keep them marked for client review; this list does not approve or rewrite the page copy.
+
+| Page | Scope claims pending approval |
+| --- | --- |
+| DE `/` | Target audiences (private persons and small companies); advice to private persons and companies; home-card claims about payroll tasks, annual-closing documents, and tax questions and document storage around a start-up. |
+| HR `/hr/` | Target audiences (private persons and small companies); advice to private persons and companies; home-card claims about payroll tasks, annual financial statements, and tax questions and document storage around starting a business. |
+| DE `/lohnverrechnung-wien` | Payroll and salary calculations; employee master data, working time, absences and monthly changes; payroll-to-accounting data transfer; employee registrations; suitability for small employers; labor-law service exclusions. |
+| HR `/hr/obracun-placa-bec` | Payroll calculations; employee master data, working time, absences and monthly changes; payroll-to-accounting data transfer; employee registrations; suitability for small employers; labor-law service exclusions. |
+| DE `/jahresabschluss-wien` | Sorting accounting records and accounts; reconciling open invoices and bank documents; preparing annual closing material; inventory and fixed-asset details; deadlines and handover for tax returns. |
+| HR `/hr/godisnji-obracun-bec` | Preparing accounting records and accounts for annual statements; reconciling open invoices and bank documents; inventory and fixed-asset details; deadlines and handover for tax returns. |
+| DE `/steuerberatung-gruender-wien` | Advice on taxes, invoices, VAT and FinanzOnline before a business starts; setting up bookkeeping and document storage; service boundaries for legal and notarial work. |
+| HR `/hr/porezno-savjetovanje-poduzetnici-bec` | Advice on taxes, invoices, VAT and FinanzOnline before a business starts; setting up bookkeeping and document storage; service boundaries for legal and notarial work. |
+| DE `/unternehmensgruendung-wien` | Tax and bookkeeping advice around company formation; invoice and VAT questions; setting up bookkeeping and document storage; service boundaries for legal and notarial work. |
+| HR `/hr/osnivanje-tvrtke-bec` | Tax and bookkeeping advice around company formation; invoice and VAT questions; setting up bookkeeping and document storage; service boundaries for legal and notarial work. |
 
 ## Carried over from original imprint — verify
 

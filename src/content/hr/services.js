@@ -1,9 +1,8 @@
 export const seoPages = [
   {
-    "path": "/hr/knjigovodstvo-bec",
+    "serviceId": "bookkeeping",
     "title": "Knjigovodstvo Beč | MINO Consulting KG",
     "metaDescription": "Knjigovodstvo u Beču: knjiženje računa, usklađivanje bankovnih transakcija i priprema UVA-e. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
-    "eyebrow": "Knjigovodstvo Beč",
     "h1": "Tekuće knjigovodstvo za poduzeća u Beču",
     "intro": "Knjižimo Vaše račune, usklađujemo bankovne transakcije i pripremamo prijavu UVA-e (austrijsku prijavu PDV-a).",
     "whoForTitle": "Odgovara li Vam ovo?",
@@ -61,18 +60,12 @@ export const seoPages = [
     ],
     "ctaTitle": "Razgovarajmo o knjigovodstvu",
     "ctaBody": "Opišite nam svoj upit u zahtjevu za termin.",
-    "relatedLinkLabel": "Knjigovodstvo u Beču",
-    "related": [
-      "/hr/obracun-placa-bec",
-      "/hr/porezni-savjetnik-bec",
-      "/hr/godisnji-obracun-bec"
-    ]
+
   },
   {
-    "path": "/hr/porezni-savjetnik-bec",
+    "serviceId": "tax-advice",
     "title": "Porezno savjetovanje Beč | MINO Consulting KG",
     "metaDescription": "Porezne prijave i Arbeitnehmerveranlagung u Beču. Mag. Tomislav Siketic preuzima komunikaciju s Finanzamtom i savjetuje na njemačkom i hrvatskom (BKS).",
-    "eyebrow": "Porezno savjetovanje Beč",
     "h1": "Porezno savjetovanje za Vaša pitanja u Beču",
     "intro": "Savjetujemo Vas o poreznim prijavama i Arbeitnehmerveranlagung.",
     "whoForTitle": "Kako Vam možemo pomoći",
@@ -129,18 +122,12 @@ export const seoPages = [
     ],
     "ctaTitle": "Razgovarajmo o poreznom pitanju",
     "ctaBody": "Opišite nam svoje pitanje i pripremite dopise ili rješenja Finanzamta.",
-    "relatedLinkLabel": "Porezno savjetovanje u Beču",
-    "related": [
-      "/hr/knjigovodstvo-bec",
-      "/hr/porezno-savjetovanje-poduzetnici-bec",
-      "/hr/godisnji-obracun-bec"
-    ]
+
   },
   {
-    "path": "/hr/obracun-placa-bec",
+    "serviceId": "payroll",
     "title": "Obračun plaća Beč | MINO Consulting KG",
     "metaDescription": "Obračun plaća u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
-    "eyebrow": "Obračun plaća Beč",
     "h1": "Obračun plaća za poslodavce u Beču",
     "intro": "Pripremamo obračune plaća prema matičnim podacima i promjenama u obračunskom razdoblju.",
     "whoForTitle": "Odgovara li Vam ovo?",
@@ -197,18 +184,12 @@ export const seoPages = [
     ],
     "ctaTitle": "Razgovarajmo o obračunu plaća",
     "ctaBody": "Navedite broj zaposlenika i pripremite matične podatke te informacije o radnom vremenu i promjenama.",
-    "relatedLinkLabel": "Obračun plaća u Beču",
-    "related": [
-      "/hr/knjigovodstvo-bec",
-      "/hr/godisnji-obracun-bec",
-      "/hr/porezno-savjetovanje-poduzetnici-bec"
-    ]
+
   },
   {
-    "path": "/hr/godisnji-obracun-bec",
+    "serviceId": "annual-accounts",
     "title": "Godišnji financijski izvještaji (Jahresabschluss) Beč | MINO Consulting KG",
     "metaDescription": "Godišnji financijski izvještaji (Jahresabschluss) u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS). Kontakt: office@mino-consulting.at.",
-    "eyebrow": "Godišnji financijski izvještaji Beč",
     "h1": "Godišnji financijski izvještaji (Jahresabschluss) za poduzeća u Beču",
     "intro": "Pripremamo knjigovodstvene dokumente i konta za godišnje financijske izvještaje. Dostavite otvorene račune, bankovne izvode i dodatne potvrde.",
     "whoForTitle": "Odgovara li Vam ovo?",
@@ -265,18 +246,12 @@ export const seoPages = [
     ],
     "ctaTitle": "Razgovarajmo o godišnjim financijskim izvještajima",
     "ctaBody": "Navedite poslovnu godinu i pripremite knjigovodstvenu dokumentaciju, bankovne izvode i otvorene račune.",
-    "relatedLinkLabel": "Godišnji financijski izvještaji u Beču",
-    "related": [
-      "/hr/knjigovodstvo-bec",
-      "/hr/porezni-savjetnik-bec",
-      "/hr/obracun-placa-bec"
-    ]
+
   },
   {
-    "path": "/hr/porezno-savjetovanje-poduzetnici-bec",
+    "serviceId": "founder-advice",
     "title": "Porezno savjetovanje za poduzetnike Beč | MINO Consulting KG",
     "metaDescription": "Porezno savjetovanje prije početka poslovanja u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS). Kontakt: office@mino-consulting.at.",
-    "eyebrow": "Porezno savjetovanje za poduzetnike",
     "h1": "Porezna pitanja prije početka poslovanja u Beču",
     "intro": "Savjetujemo o poreznim pitanjima prije početka poslovanja. Pripremite pitanja o računima i knjigovodstvu.",
     "whoForTitle": "Odgovara li Vam ovo?",
@@ -336,18 +311,12 @@ export const seoPages = [
     ],
     "ctaTitle": "Razgovarajmo o poreznim pitanjima prije početka",
     "ctaBody": "Opišite planiranu djelatnost i pripremite pitanja o računima, PDV-u i FinanzOnlineu.",
-    "relatedLinkLabel": "Porezno savjetovanje za poduzetnike",
-    "related": [
-      "/hr/osnivanje-tvrtke-bec",
-      "/hr/knjigovodstvo-bec",
-      "/hr/obracun-placa-bec"
-    ]
+
   },
   {
-    "path": "/hr/osnivanje-tvrtke-bec",
+    "serviceId": "company-formation",
     "title": "Osnivanje tvrtke Beč | MINO Consulting KG",
     "metaDescription": "Osnivanje poduzeća u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
-    "eyebrow": "Osnivanje tvrtke Beč",
     "h1": "Porezi i knjigovodstvo pri osnivanju poduzeća u Beču",
     "intro": "Razgovaramo o poreznim pitanjima i knjigovodstvu pri osnivanju poduzeća. Pravne i javnobilježničke korake obavljaju za to ovlašteni stručnjaci.",
     "whoForTitle": "Odgovara li Vam ovo?",
@@ -407,11 +376,6 @@ export const seoPages = [
     ],
     "ctaTitle": "Razgovarajmo o osnivanju i knjigovodstvu",
     "ctaBody": "Opišite planirano poduzeće i pripremite pitanja o porezima, računima i knjigovodstvu.",
-    "relatedLinkLabel": "Osnivanje poduzeća u Beču",
-    "related": [
-      "/hr/porezno-savjetovanje-poduzetnici-bec",
-      "/hr/knjigovodstvo-bec",
-      "/hr/porezni-savjetnik-bec"
-    ]
+
   }
 ];

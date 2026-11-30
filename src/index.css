@@ -490,6 +490,64 @@ h1 {
   gap: clamp(1.5rem, 2.5vw, 2.25rem);
 }
 
+.desktop-service-menu {
+  position: relative;
+}
+
+.desktop-service-menu > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.desktop-service-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.desktop-service-menu-panel {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  left: -1rem;
+  z-index: 60;
+  display: grid;
+  min-width: 16rem;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(10, 28, 26, 0.18);
+  background: var(--color-surface-page);
+  box-shadow: var(--shadow-control);
+}
+
+.desktop-service-menu-panel .nav-link {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+}
+
+.mobile-service-links {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0 0 0 1rem;
+  border-left: 1px solid rgba(10, 28, 26, 0.18);
+  list-style: none;
+}
+
+.nav-link[aria-current='page'] {
+  color: var(--color-heading);
+}
+
+.nav-link[aria-current='page']::after {
+  width: 100%;
+}
+
+.desktop-service-menu.has-current-service > summary::after,
+.site-footer a[aria-current='page'] {
+  text-decoration-color: currentColor;
+}
+
 .button-primary {
   @apply inline-flex min-h-12 items-center justify-center gap-2 px-5 py-3 text-sm font-bold transition;
   border: 1px solid var(--color-accent);

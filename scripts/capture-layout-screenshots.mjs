@@ -2,6 +2,7 @@ import { access, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { servicePagesByLanguage } from '../src/config/routes.js';
 
 const outputDir = resolve(process.argv[2] ?? 'artifacts/spacing/current');
 const deploymentBase = '/minoconsult';
@@ -29,8 +30,8 @@ const captures = [
   { name: 'home-de-390', path: '/', width: 390, height: 844, fullPage: true },
   { name: 'home-hr-390', path: '/hr/', width: 390, height: 844, fullPage: true },
   { name: 'home-hr-1440', path: '/hr/', width: 1440, height: 900, fullPage: true },
-  { name: 'service-de-390', path: '/buchhaltung-wien', width: 390, height: 844, fullPage: true },
-  { name: 'service-de-1440', path: '/buchhaltung-wien', width: 1440, height: 900, fullPage: true },
+  { name: 'service-de-390', path: servicePagesByLanguage.de[0].path, width: 390, height: 844, fullPage: true },
+  { name: 'service-de-1440', path: servicePagesByLanguage.de[0].path, width: 1440, height: 900, fullPage: true },
   { name: 'home-de-768', path: '/', width: 768, height: 1024, fullPage: true },
   { name: 'home-de-1440', path: '/', width: 1440, height: 900, fullPage: true },
   { name: 'home-de-1920', path: '/', width: 1920, height: 1080, fullPage: true },

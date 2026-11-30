@@ -12,6 +12,7 @@ const home = {
     primaryNavigationLabel: 'Glavna navigacija',
     stickyNavigationLabel: 'Fiksna glavna navigacija',
     mobileNavigationLabel: 'Mobilna navigacija',
+    serviceMenuLabel: 'Ostale usluge',
     newWindow: 'otvara se u novoj kartici',
   },
   nav: [
@@ -34,27 +35,22 @@ const home = {
     {
       id: 'bookkeeping-payroll', title: 'Knjigovodstvo', subtitle: 'Dokumenti, bankovne transakcije i UVA',
       body: `Knjižimo Vaše dokumente, usklađujemo bankovne transakcije i ${verifiedBusinessFacts.confirmedServiceScope.bookkeepingPreparesUva ? 'pripremamo prijavu UVA-e (austrijsku prijavu PDV-a).' : 'knjižimo račune.'}`,
-      path: '/hr/knjigovodstvo-bec',
     },
     {
       id: 'tax-advice', title: 'Porezne prijave', subtitle: 'Porez na dohodak i Arbeitnehmerveranlagung',
       body: `Pripremamo prijavu poreza na dohodak ili Arbeitnehmerveranlagung${verifiedBusinessFacts.confirmedServiceScope.taxDeclarationsIncludeFinanzamtContact ? ' i preuzimamo komunikaciju s Finanzamtom (austrijskom poreznom upravom).' : '.'}`,
-      path: '/hr/porezni-savjetnik-bec',
     },
     {
       id: 'payroll', title: 'Obračun plaća', subtitle: 'Matični podaci i mjesečne promjene',
       body: 'Pripremamo obračune plaća prema matičnim podacima i mjesečnim promjenama.',
-      path: '/hr/obracun-placa-bec',
     },
     {
       id: 'annual-accounts', title: 'Godišnji financijski izvještaji (Jahresabschluss)', subtitle: 'Dokumentacija i konta',
       body: 'Pripremamo završnu dokumentaciju na temelju knjigovodstvenih dokumenata i konta.',
-      path: '/hr/godisnji-obracun-bec',
     },
     {
       id: 'company-formation', title: 'Osnivanje poduzeća', subtitle: 'Porezna pitanja i dokumentacija',
       body: 'Razgovaramo o poreznim pitanjima prije i nakon početka poslovanja te organiziramo dokumentaciju za knjigovodstvo.',
-      path: '/hr/osnivanje-tvrtke-bec',
     },
   ],
   about: {
@@ -117,7 +113,7 @@ const home = {
     successBody: 'Provjerite podatke i zatim otvorite pripremljenu e-poruku.',
     modeLabels: { online: 'Putem interneta', inPerson: 'U uredu', phone: 'Telefonom' },
     periods: ['08:00–10:00', '10:00–12:00', '12:00–14:00', '14:00–16:00', 'Vrijeme je fleksibilno'],
-    services: ['Opći prvi razgovor', 'Knjigovodstvo', 'Obračun plaća', 'Porezno savjetovanje', 'Godišnji financijski izvještaji (Jahresabschluss)', 'Porezna pitanja pri osnivanju'],
+    generalServiceLabel: 'Opći prvi razgovor',
   },
   servicePageUi: {
     book: 'Zatražite prvi razgovor', contact: 'Kontaktirajte nas',

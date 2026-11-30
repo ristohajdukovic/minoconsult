@@ -2,6 +2,7 @@ import { access, readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { servicePagesByLanguage } from '../src/config/routes.js';
 
 const failures = [];
 const checks = [];
@@ -197,7 +198,7 @@ try {
   await page.waitForFunction(() => document.querySelector('.delayed-sticky-header')?.getAttribute('aria-hidden') === 'false');
   await verifyBookingTrigger(page.locator('[data-booking-trigger="sticky-header"]'), 'Delayed sticky-header trigger');
 
-  await goto(page, '/steuerberatung-wien');
+  await goto(page, servicePagesByLanguage.de[0].path);
   await verifyBookingTrigger(page.locator('[data-booking-trigger="service-hero"]'), 'Service-hero trigger');
   await verifyBookingTrigger(page.locator('[data-booking-trigger="service-cta"]'), 'Service closing CTA trigger');
 

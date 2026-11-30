@@ -19,7 +19,7 @@ Bilingual (German/Croatian) marketing site for MINO Consulting KG, a tax adviser
 
 Browser tests and screenshots run against the built `dist/` and need a local Edge or Chrome, or `PLAYWRIGHT_EXECUTABLE_PATH`. Run `npm run build` first.
 
-Windows: run npm commands from a path with an uppercase drive letter (`C:\...`). A lowercase `c:\` working directory makes Vite fail on the inline CSS in `index.html`.
+Windows: Vite's HTML inline-CSS proxy compares file IDs case-sensitively. A lowercase `c:\` current directory can conflict with the canonical `C:\` path used for `index.html`, causing the `html-proxy&inline-css` module lookup to fail. `vite.config.js` resolves the project root to its canonical filesystem path, so npm commands work from either drive-letter casing.
 
 After each task, list the changed files and say how to test them.
 

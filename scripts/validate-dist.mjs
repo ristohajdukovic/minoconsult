@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { loadEnv } from 'vite';
 import { allPages, homeContentByLanguage } from '../src/config/routes.js';
-import { absoluteUrl, resolveSiteUrl, SOCIAL_IMAGE_PATH } from '../src/config/site.js';
+import { absoluteRouteUrl, absoluteUrl, resolveSiteUrl, SOCIAL_IMAGE_PATH } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
 import { schemaServices } from '../src/config/schemaServices.js';
 
@@ -45,13 +45,15 @@ for (const page of allPages) {
 
   const titleMatches = matches(html, /<title>([\s\S]*?)<\/title>/gi);
   const canonicalMatches = matches(html, /<link\s+rel="canonical"\s+href="([^"]+)"\s*\/>/gi);
+  const openGraphUrlMatches = matches(html, /<meta\s+property="og:url"\s+content="([^"]+)"\s*\/>/gi);
   const descriptionMatches = matches(html, /<meta\s+name="description"\s+content="([^"]+)"\s*\/>/gi);
-  const expectedCanonical = absoluteUrl(SITE_ORIGIN, page.path);
+  const expectedCanonical = absoluteRouteUrl(SITE_ORIGIN, page.path);
 
   const expectedHtmlLanguage = page.language === 'de' ? 'de-AT' : 'hr';
   if (!new RegExp(`<html\\s+lang="${expectedHtmlLanguage}"`, 'i').test(html)) failures.push(`${page.path}: incorrect html lang`);
   if (titleMatches.length !== 1 || titleMatches[0]?.[1] !== page.title) failures.push(`${page.path}: incorrect or duplicate title`);
   if (canonicalMatches.length !== 1 || canonicalMatches[0]?.[1] !== expectedCanonical) failures.push(`${page.path}: incorrect or duplicate canonical`);
+  if (openGraphUrlMatches.length !== 1 || openGraphUrlMatches[0]?.[1] !== expectedCanonical) failures.push(`${page.path}: og:url must match the trailing-slash canonical`);
   if (descriptionMatches.length !== 1) failures.push(`${page.path}: incorrect or duplicate meta description`);
   if (titles.has(page.title)) failures.push(`${page.path}: title is not unique`);
   if (descriptions.has(page.metaDescription)) failures.push(`${page.path}: meta description is not unique`);
@@ -59,9 +61,9 @@ for (const page of allPages) {
   descriptions.add(page.metaDescription);
 
   const expectedAlternates = {
-    'de-AT': absoluteUrl(SITE_ORIGIN, page.alternatePaths.de),
-    hr: absoluteUrl(SITE_ORIGIN, page.alternatePaths.hr),
-    'x-default': absoluteUrl(SITE_ORIGIN, page.alternatePaths.de),
+    'de-AT': absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.de),
+    hr: absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.hr),
+    'x-default': absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.de),
   };
   for (const [hreflang, href] of Object.entries(expectedAlternates)) {
     const escapedLang = hreflang.replace('-', '\\-');
@@ -99,6 +101,8 @@ for (const page of allPages) {
         const idSet = new Set(ids);
         if (ids.length !== graph.length) failures.push(`${page.path}: every graph node must have an @id`);
         if (idSet.size !== ids.length) failures.push(`${page.path}: JSON-LD graph has duplicate @id values`);
+        const routeNodes = graph.filter((node) => ['WebPage', 'Service', 'FAQPage', 'BreadcrumbList'].some((type) => (Array.isArray(node['@type']) ? node['@type'] : [node['@type']]).includes(type)));
+        if (routeNodes.some((node) => !node['@id']?.split('#')[0].endsWith('/') || (node.url && !node.url.endsWith('/')))) failures.push(`${page.path}: route JSON-LD IDs and URLs must keep trailing slashes`);
         const inspectRefs = (value) => {
           if (!value || typeof value !== 'object') return;
           if (typeof value['@id'] === 'string' && !idSet.has(value['@id'])) {
@@ -122,6 +126,7 @@ for (const page of allPages) {
         if (website?.['@id'] !== `${SITE_ORIGIN}/#website`) failures.push(`${page.path}: website structured data has an inconsistent @id`);
         const currentPage = nodesByType('WebPage').find((node) => node['@id'] === `${expectedCanonical}#webpage`);
         if (currentPage?.inLanguage !== expectedHtmlLanguage) failures.push(`${page.path}: current WebPage has incorrect inLanguage`);
+        if (currentPage?.url !== expectedCanonical) failures.push(`${page.path}: current WebPage URL does not match its trailing-slash canonical`);
 
         const visibleFaq = page.faq?.items ?? page.faq ?? [];
         const faqNodes = nodesByType('FAQPage');
@@ -162,7 +167,7 @@ for (const page of allPages) {
   if (/\[TODO\]|\bTODO\b/i.test(html)) failures.push(`${page.path}: TODO text leaked into HTML`);
   if (/<iframe\b[^>]*(?:google\.com\/maps|google\.at\/maps)/i.test(html)) failures.push(`${page.path}: Google Maps iframe exists in initial HTML`);
   if (!usesProjectPages && /\/minoconsult\//i.test(html)) failures.push(`${page.path}: project preview base leaked into production HTML`);
-  if (page.language === 'hr' && canonicalMatches[0]?.[1] === absoluteUrl(SITE_ORIGIN, page.alternatePaths.de)) {
+  if (page.language === 'hr' && canonicalMatches[0]?.[1] === absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.de)) {
     failures.push(`${page.path}: Croatian page canonicalizes to German`);
   }
 }
@@ -170,7 +175,7 @@ for (const page of allPages) {
 const sitemap = await readFile(resolve(distDir, 'sitemap.xml'), 'utf8');
 const sitemapLocs = matches(sitemap, /<loc>([^<]+)<\/loc>/g).map((match) => match[1]);
 const sitemapUrls = new Set(sitemapLocs);
-const expectedUrls = new Set(allPages.map((page) => absoluteUrl(SITE_ORIGIN, page.path)));
+const expectedUrls = new Set(allPages.map((page) => absoluteRouteUrl(SITE_ORIGIN, page.path)));
 if (sitemapLocs.length !== allPages.length || sitemapUrls.size !== expectedUrls.size || [...expectedUrls].some((url) => !sitemapUrls.has(url))) {
   failures.push('sitemap.xml URLs do not match generated routes');
 }

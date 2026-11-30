@@ -14,7 +14,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function getRouteHref(path) {
   if (path === '/') return `${basePath}/` || '/';
-  return `${basePath}${path}`;
+  return `${basePath}${path.replace(/\/+$/, '')}/`;
 }
 
 export default function BookingModal({ t, language, isOpen, onClose }) {

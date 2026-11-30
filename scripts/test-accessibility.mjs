@@ -11,6 +11,11 @@ const baseUrl = 'http://127.0.0.1:4173';
 const deploymentBase = '/minoconsult';
 const screenshotDir = process.env.A11Y_SCREENSHOT_DIR || join(tmpdir(), 'mino-a11y-after');
 
+function expectedRouteHref(path) {
+  if (path === '/') return `${deploymentBase}/`;
+  return `${deploymentBase}${path.replace(/\/+$/, '')}/`;
+}
+
 function check(condition, message) {
   checks.push(message);
   if (!condition) failures.push(message);
@@ -166,8 +171,8 @@ try {
     check(unnamedNavigationCount === 0, `${route.path} gives every navigation landmark an accessible name`);
     const links = page.locator('.site-header .language-switcher a');
     check(await links.count() === 2, `${route.path} language switcher uses two real links`);
-    check(await page.locator('.site-header .language-switcher a[lang="de"]').getAttribute('href') === `${deploymentBase}${route.alternatePaths.de}`, `${route.path} links to its German counterpart`);
-    check(await page.locator('.site-header .language-switcher a[lang="hr"]').getAttribute('href') === `${deploymentBase}${route.alternatePaths.hr}`, `${route.path} links to its Croatian counterpart`);
+    check(await page.locator('.site-header .language-switcher a[lang="de"]').getAttribute('href') === expectedRouteHref(route.alternatePaths.de), `${route.path} links to its German counterpart`);
+    check(await page.locator('.site-header .language-switcher a[lang="hr"]').getAttribute('href') === expectedRouteHref(route.alternatePaths.hr), `${route.path} links to its Croatian counterpart`);
     const imagesWithoutAlt = await page.locator('img').evaluateAll((images) => images.filter((image) => !image.hasAttribute('alt')).length);
     check(imagesWithoutAlt === 0, `${route.path} gives every image an alt attribute`);
   }

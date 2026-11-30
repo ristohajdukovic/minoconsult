@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { chromium } from 'playwright-core';
 import { allPages, getPageByPath, routePairs } from '../src/config/routes.js';
 import {
+  absoluteRouteUrl,
   absoluteUrl,
   CONTACT_EMAIL,
   formatMeetingHours,
@@ -47,7 +48,13 @@ function routeFile(path) {
 
 function expectedHref(path) {
   if (path === '/') return `${deploymentBase}/` || '/';
-  return `${deploymentBase}${path}`;
+  return `${deploymentBase}${path.replace(/\/+$/, '')}/`;
+}
+
+function routeRequestPath(path, trailingSlash = true) {
+  if (path === '/') return '/';
+  const withoutTrailingSlash = path.replace(/\/+$/, '');
+  return trailingSlash ? `${withoutTrailingSlash}/` : withoutTrailingSlash;
 }
 
 function faqItemsFor(page) {
@@ -81,7 +88,7 @@ function findBrowser() {
   });
 }
 
-function createStaticServer(rootDirectory, { fallbackDirectory, injectHydrationMismatch = false } = {}) {
+function createStaticServer(rootDirectory, { fallbackDirectory, injectHydrationMismatch = false, use404Fallback = false } = {}) {
   const root = resolve(rootDirectory);
   const fallback = fallbackDirectory ? resolve(fallbackDirectory) : null;
   const resolveFile = async (directory, routePath) => {
@@ -89,10 +96,20 @@ function createStaticServer(rootDirectory, { fallbackDirectory, injectHydrationM
     if (file !== directory && !file.startsWith(`${directory}${sep}`)) return null;
     try {
       if ((await stat(file)).isDirectory()) file = resolve(file, 'index.html');
+      await stat(file);
+      return file;
     } catch {
-      if (!extname(file)) file = resolve(file, 'index.html');
+      if (!extname(file)) {
+        file = resolve(file, 'index.html');
+        try {
+          await stat(file);
+          return file;
+        } catch {
+          return null;
+        }
+      }
+      return null;
     }
-    return file;
   };
 
   return createHttpServer(async (request, response) => {
@@ -103,12 +120,11 @@ function createStaticServer(rootDirectory, { fallbackDirectory, injectHydrationM
         ? requestPath.slice(deploymentBase.length)
         : (requestPath === deploymentBase ? '/' : requestPath);
       let file = await resolveFile(root, routePath);
-      if (file) {
-        try {
-          await stat(file);
-        } catch {
-          file = fallback ? await resolveFile(fallback, routePath) : null;
-        }
+      if (!file && fallback) file = await resolveFile(fallback, routePath);
+      let statusCode = 200;
+      if (!file && use404Fallback) {
+        file = await resolveFile(fallback ?? root, '/404.html');
+        statusCode = 404;
       }
       if (!file) {
         response.writeHead(404).end('Not found');
@@ -132,7 +148,7 @@ function createStaticServer(rootDirectory, { fallbackDirectory, injectHydrationM
         '.xml': 'application/xml; charset=utf-8',
         '.txt': 'text/plain; charset=utf-8',
       };
-      response.writeHead(200, { 'content-type': contentTypes[extname(file)] ?? 'application/octet-stream' });
+      response.writeHead(statusCode, { 'content-type': contentTypes[extname(file)] ?? 'application/octet-stream' });
       response.end(content);
     } catch {
       response.writeHead(404).end('Not found');
@@ -206,7 +222,8 @@ for (const page of allPages) {
   const html = await readFile(routeFile(page.path), 'utf8');
   const size = (await stat(routeFile(page.path))).size;
   const lang = page.language === 'de' ? 'de-AT' : 'hr';
-  const canonical = absoluteUrl(SITE_ORIGIN, page.path);
+  const canonical = absoluteRouteUrl(SITE_ORIGIN, page.path);
+  const openGraphUrl = html.match(/<meta\s+property="og:url"\s+content="([^"]+)"\s*\/>/i)?.[1];
 
   check((html.match(/<h1\b/gi) ?? []).length === 1, `${page.path} has exactly one prerendered H1`);
   check(!/<div id="root"[^>]*><\/div>/i.test(html), `${page.path} has rendered content inside #root`);
@@ -220,8 +237,9 @@ for (const page of allPages) {
   check(title === page.title, `${page.path} title still matches the route content source`);
   check(description === page.metaDescription, `${page.path} description still matches the route content source`);
   check((html.match(/<link\s+rel="canonical"/gi) ?? []).length === 1 && html.includes(`href="${canonical}"`), `${page.path} canonical matches SITE_ORIGIN and the route`);
-  check(html.includes(`hreflang="de-AT" href="${absoluteUrl(SITE_ORIGIN, page.alternatePaths.de)}"`), `${page.path} has the German alternate`);
-  check(html.includes(`hreflang="hr" href="${absoluteUrl(SITE_ORIGIN, page.alternatePaths.hr)}"`), `${page.path} has the Croatian alternate`);
+  check(openGraphUrl === canonical, `${page.path} og:url matches its trailing-slash canonical`);
+  check(html.includes(`hreflang="de-AT" href="${absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.de)}"`), `${page.path} has the German alternate`);
+  check(html.includes(`hreflang="hr" href="${absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.hr)}"`), `${page.path} has the Croatian alternate`);
 
   const ldBlocks = [...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
   check(ldBlocks.length === 1, `${page.path} has one JSON-LD script`);
@@ -237,9 +255,12 @@ for (const page of allPages) {
         const references = collectIdsAndReferences(graph, idSet);
         check(references.every((id) => idSet.has(id)), `${page.path} graph @id references resolve locally`);
         const nodesOfType = (type) => graph.filter((node) => typeNames(node).includes(type));
+        const routeNodes = graph.filter((node) => ['WebPage', 'Service', 'FAQPage', 'BreadcrumbList'].some((type) => typeNames(node).includes(type)));
+        check(routeNodes.every((node) => node['@id'].split('#')[0].endsWith('/') && (!node.url || node.url.endsWith('/'))), `${page.path} route JSON-LD IDs and URLs keep trailing slashes`);
         const organization = nodesOfType('AccountingService')[0];
         const website = nodesOfType('WebSite')[0];
         const currentPage = nodesOfType('WebPage').find((node) => node['@id'] === `${canonical}#webpage`);
+        check(currentPage?.url === canonical, `${page.path} WebPage URL matches its trailing-slash canonical`);
         check(nodesOfType('AccountingService').length === 1 && nodesOfType('Organization').length === 1, `${page.path} has one Organization/AccountingService`);
         check(organization?.['@id'] === `${SITE_ORIGIN}/#organization`, `${page.path} organization uses the stable SITE_ORIGIN id`);
         check(organization?.name === verifiedBusinessFacts.companyName, `${page.path} organization name matches verified facts`);
@@ -252,7 +273,7 @@ for (const page of allPages) {
         check(currentPage?.inLanguage === lang && currentPage?.isPartOf?.['@id'] === website?.['@id'] && currentPage?.about?.['@id'] === organization?.['@id'], `${page.path} WebPage is linked to site and organization`);
         check(currentPage?.description === page.metaDescription, `${page.path} WebPage description matches its route metadata`);
         const alternatePath = page.language === 'de' ? page.alternatePaths.hr : page.alternatePaths.de;
-        const alternatePageId = `${absoluteUrl(SITE_ORIGIN, alternatePath)}#webpage`;
+        const alternatePageId = `${absoluteRouteUrl(SITE_ORIGIN, alternatePath)}#webpage`;
         check(currentPage?.workTranslation?.['@id'] === alternatePageId || currentPage?.translationOfWork?.['@id'] === alternatePageId, `${page.path} WebPage links to its language counterpart`);
 
         const person = nodesOfType('Person')[0];
@@ -290,10 +311,10 @@ const sitemapLocs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)].map((match) =
 check(sitemapEntries.length === allPages.length && sitemapLocs.length === allPages.length, 'sitemap lists all 18 routes exactly once');
 check(new Set(sitemapLocs).size === allPages.length, 'sitemap contains no duplicate route URLs');
 for (const pair of routePairs) {
-  const deUrl = absoluteUrl(SITE_ORIGIN, pair.de.path);
-  const hrUrl = absoluteUrl(SITE_ORIGIN, pair.hr.path);
+  const deUrl = absoluteRouteUrl(SITE_ORIGIN, pair.de.path);
+  const hrUrl = absoluteRouteUrl(SITE_ORIGIN, pair.hr.path);
   for (const page of [pair.de, pair.hr]) {
-    const routeUrl = absoluteUrl(SITE_ORIGIN, page.path);
+    const routeUrl = absoluteRouteUrl(SITE_ORIGIN, page.path);
     const entry = sitemapEntries.find((candidate) => candidate.includes(`<loc>${routeUrl}</loc>`));
     check(Boolean(entry), `${page.path} has a sitemap entry`);
     check(entry?.includes(`hreflang="de-AT" href="${deUrl}"`) && entry?.includes(`hreflang="hr" href="${hrUrl}"`), `${page.path} sitemap entry has reciprocal language links`);
@@ -303,7 +324,7 @@ const robots = await readFile(resolve(distDir, 'robots.txt'), 'utf8');
 check(/User-agent:\s*\*\s*\nAllow:\s*\//i.test(robots), 'robots.txt does not block crawlers');
 check(robots.includes(`Sitemap: ${absoluteUrl(SITE_ORIGIN, '/sitemap.xml')}`), 'robots.txt points to the generated sitemap');
 
-const previewServer = createStaticServer(distDir);
+const previewServer = createStaticServer(distDir, { use404Fallback: true });
 await new Promise((resolveListen) => previewServer.listen(0, '127.0.0.1', resolveListen));
 const baseUrl = `http://127.0.0.1:${previewServer.address().port}`;
 const browser = await chromium.launch({ executablePath: await findBrowser(), headless: true });
@@ -323,7 +344,7 @@ try {
   });
 
   for (const page of allPages) {
-    const url = `${baseUrl}${deploymentBase}${page.path}`;
+    const url = `${baseUrl}${deploymentBase}${routeRequestPath(page.path)}`;
     const response = await staticPage.goto(url, { waitUntil: 'domcontentloaded' });
     check(Boolean(response?.ok()), `${page.path} returns HTML without executing JavaScript`);
     check(await staticPage.locator('.site-header').count() === 1, `${page.path} prerenders the header and navigation`);
@@ -380,6 +401,14 @@ try {
     check(await staticPage.locator('#contact').count() === 1, `${page.path} has a contact anchor for no-JavaScript booking links`);
   }
 
+  for (const missingPath of ['/no-such-route', '/no-such-route/']) {
+    const response = await staticPage.goto(`${baseUrl}${deploymentBase}${missingPath}`, { waitUntil: 'domcontentloaded' });
+    check(response?.status() === 404, `${missingPath} uses the static 404 fallback`);
+    check(await staticPage.locator('h1').textContent() === 'Seite nicht gefunden', `${missingPath} keeps the 404 recovery heading`);
+    check(await staticPage.getByRole('link', { name: 'Deutsche Startseite' }).getAttribute('href') === expectedHref('/'), `${missingPath} recovery links to the German home route`);
+    check(await staticPage.getByRole('link', { name: 'Hrvatska početna stranica' }).getAttribute('href') === expectedHref('/hr/'), `${missingPath} recovery links to the Croatian home route`);
+  }
+
   await staticPage.setViewportSize({ width: 390, height: 844 });
   await staticPage.goto(`${baseUrl}${deploymentBase}/`, { waitUntil: 'domcontentloaded' });
   check(!await staticPage.locator('.site-header .hamburger-button').isVisible(), 'No-JavaScript mobile view hides the inactive hamburger button');
@@ -388,7 +417,7 @@ try {
   await staticContext.close();
 
   hydrationFixtureDirectory = await createDevelopmentHydrationFixture();
-  hydrationServer = createStaticServer(hydrationFixtureDirectory, { fallbackDirectory: distDir, injectHydrationMismatch: true });
+  hydrationServer = createStaticServer(hydrationFixtureDirectory, { fallbackDirectory: distDir, injectHydrationMismatch: true, use404Fallback: true });
   await new Promise((resolveListen) => hydrationServer.listen(0, '127.0.0.1', resolveListen));
   const hydrationBaseUrl = `http://127.0.0.1:${hydrationServer.address().port}`;
   const hydrationSetups = [
@@ -422,7 +451,7 @@ try {
     });
 
     for (const route of allPages) {
-      const response = await hydrationPage.goto(`${hydrationBaseUrl}${deploymentBase}${route.path}`, { waitUntil: 'networkidle' });
+      const response = await hydrationPage.goto(`${hydrationBaseUrl}${deploymentBase}${routeRequestPath(route.path)}`, { waitUntil: 'networkidle' });
       check(Boolean(response?.ok()), `${setup.label} ${route.path} loads the development React bundle`);
       if (setup.storedConsent) {
         check(await hydrationPage.locator('iframe').count() === 1, `${setup.label} ${route.path} restores stored map consent after hydration`);
@@ -465,10 +494,14 @@ try {
   });
 
   for (const route of allPages) {
-    const response = await pageView.goto(`${baseUrl}${deploymentBase}${route.path}`, { waitUntil: 'networkidle' });
+    const response = await pageView.goto(`${baseUrl}${deploymentBase}${routeRequestPath(route.path)}`, { waitUntil: 'networkidle' });
     check(Boolean(response?.ok()), `${route.path} hydrates after a successful route response`);
     check(await pageView.locator('main h1').count() === 1, `${route.path} retains the prerendered H1 after hydration`);
     check(await pageView.locator('iframe').count() === 0, `${route.path} leaves the consent-gated map unloaded`);
+    const currentLanguage = route.language === 'de' ? 'de' : 'hr';
+    const oppositeLanguage = route.language === 'de' ? 'hr' : 'de';
+    check(await pageView.locator(`.language-switcher a[lang="${currentLanguage}"]`).getAttribute('aria-current') === 'page', `${route.path} marks the active language after path normalization`);
+    check(await pageView.locator(`.language-switcher a[lang="${oppositeLanguage}"]`).getAttribute('aria-current') === null, `${route.path} leaves the alternate language inactive`);
 
     const accordion = pageView.locator('.faq-trigger').first();
     if (await accordion.count()) {
@@ -485,15 +518,24 @@ try {
     await pageView.locator('#booking-title').waitFor({ state: 'detached' });
 
     const counterpartPath = route.language === 'de' ? route.alternatePaths.hr : route.alternatePaths.de;
-    const oppositeLanguage = route.language === 'de' ? 'hr' : 'de';
     const switchLink = pageView.locator(`.language-switcher a[lang="${oppositeLanguage}"]`);
     await Promise.all([
-      pageView.waitForURL((target) => target.pathname === `${deploymentBase}${counterpartPath}`),
+      pageView.waitForURL((target) => target.pathname === `${deploymentBase}${routeRequestPath(counterpartPath)}`),
       switchLink.click(),
     ]);
     const counterpart = getPageByPath(counterpartPath);
     check(await pageView.locator('html').getAttribute('lang') === (counterpart.language === 'de' ? 'de-AT' : 'hr'), `${route.path} language switch navigates to the paired route`);
     check(normalizeText(await pageView.locator('main h1').textContent()) === normalizeText(counterpart.h1 ?? counterpart.hero?.title), `${route.path} language switch displays the counterpart content`);
+    check(await pageView.locator(`.language-switcher a[lang="${oppositeLanguage}"]`).getAttribute('aria-current') === 'page', `${route.path} language switch updates the active language`);
+
+    const nonTrailingPath = routeRequestPath(route.path, false);
+    if (nonTrailingPath !== routeRequestPath(route.path)) {
+      const noSlashResponse = await pageView.goto(`${baseUrl}${deploymentBase}${nonTrailingPath}`, { waitUntil: 'networkidle' });
+      check(Boolean(noSlashResponse?.ok()), `${nonTrailingPath} still serves its folder index`);
+      check(normalizeText(await pageView.locator('main h1').textContent()) === normalizeText(route.h1 ?? route.hero?.title), `${nonTrailingPath} normalizes to the same route content`);
+      check(await pageView.locator('html').getAttribute('lang') === (route.language === 'de' ? 'de-AT' : 'hr'), `${nonTrailingPath} keeps its route language`);
+      check(await pageView.locator(`.language-switcher a[lang="${currentLanguage}"]`).getAttribute('aria-current') === 'page', `${nonTrailingPath} keeps the correct active language`);
+    }
   }
 
   check(consoleWarnings.length === 0, `Hydration has no browser console warnings${consoleWarnings.length ? `: ${consoleWarnings.join(' | ')}` : ''}`);

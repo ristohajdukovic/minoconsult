@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { loadEnv } from 'vite';
 import { allPages, getPageByPath, routePairs } from '../src/config/routes.js';
 import {
+  absoluteRouteUrl,
   absoluteUrl,
   CONTACT_EMAIL,
   MEETING_HOURS,
@@ -28,11 +29,6 @@ const outputBasePath = isPreviewBuild || usesProjectPages ? '/minoconsult' : '';
 const organizationId = `${SITE_ORIGIN}/#organization`;
 const websiteId = `${SITE_ORIGIN}/#website`;
 const personId = `${SITE_ORIGIN}/#person-tomislav-siketic`;
-
-function outputHref(path) {
-  if (path === '/') return `${outputBasePath}/` || '/';
-  return `${outputBasePath}${path}`;
-}
 
 function routeFile(path) {
   return path === '/'
@@ -69,9 +65,9 @@ function upsertCanonical(html, href) {
 }
 
 function webPageNode(page) {
-  const canonical = absoluteUrl(SITE_ORIGIN, page.path);
+  const canonical = absoluteRouteUrl(SITE_ORIGIN, page.path);
   const alternatePath = page.language === 'de' ? page.alternatePaths.hr : page.alternatePaths.de;
-  const alternateId = `${absoluteUrl(SITE_ORIGIN, alternatePath)}#webpage`;
+  const alternateId = `${absoluteRouteUrl(SITE_ORIGIN, alternatePath)}#webpage`;
   const localizedRelation = page.language === 'de' ? 'workTranslation' : 'translationOfWork';
 
   return {
@@ -88,7 +84,7 @@ function webPageNode(page) {
 }
 
 function linkedPageNode(page) {
-  const url = absoluteUrl(SITE_ORIGIN, page.path);
+  const url = absoluteRouteUrl(SITE_ORIGIN, page.path);
   return {
     '@type': 'WebPage',
     '@id': `${url}#webpage`,
@@ -107,7 +103,7 @@ function openingHoursSpecification() {
 }
 
 function structuredDataForPage(page) {
-  const canonical = absoluteUrl(SITE_ORIGIN, page.path);
+  const canonical = absoluteRouteUrl(SITE_ORIGIN, page.path);
   const alternatePath = page.language === 'de' ? page.alternatePaths.hr : page.alternatePaths.de;
   const homePath = page.language === 'hr' ? '/hr/' : '/';
   const currentWebPageId = `${canonical}#webpage`;
@@ -201,7 +197,7 @@ function structuredDataForPage(page) {
           '@type': 'ListItem',
           position: 1,
           name: verifiedBusinessFacts.companyName,
-          item: { '@id': `${absoluteUrl(SITE_ORIGIN, homePath)}#webpage` },
+          item: { '@id': `${absoluteRouteUrl(SITE_ORIGIN, homePath)}#webpage` },
         },
         {
           '@type': 'ListItem',
@@ -218,9 +214,9 @@ function structuredDataForPage(page) {
 }
 
 function applyPageMetadata(baseHtml, page, copyrightYear) {
-  const canonical = absoluteUrl(SITE_ORIGIN, page.path);
-  const deUrl = absoluteUrl(SITE_ORIGIN, page.alternatePaths.de);
-  const hrUrl = absoluteUrl(SITE_ORIGIN, page.alternatePaths.hr);
+  const canonical = absoluteRouteUrl(SITE_ORIGIN, page.path);
+  const deUrl = absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.de);
+  const hrUrl = absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.hr);
   const locale = page.language === 'de' ? 'de_AT' : 'hr_HR';
   const alternateLocale = page.language === 'de' ? 'hr_HR' : 'de_AT';
   let html = baseHtml
@@ -272,11 +268,11 @@ function applyPageMetadata(baseHtml, page, copyrightYear) {
 
 function sitemapXml() {
   const entries = routePairs.flatMap((pair) => [pair.de, pair.hr].map((page) => {
-    const deUrl = absoluteUrl(SITE_ORIGIN, pair.de.path);
-    const hrUrl = absoluteUrl(SITE_ORIGIN, pair.hr.path);
+    const deUrl = absoluteRouteUrl(SITE_ORIGIN, pair.de.path);
+    const hrUrl = absoluteRouteUrl(SITE_ORIGIN, pair.hr.path);
     return [
       '  <url>',
-      `    <loc>${escapeXml(absoluteUrl(SITE_ORIGIN, page.path))}</loc>`,
+      `    <loc>${escapeXml(absoluteRouteUrl(SITE_ORIGIN, page.path))}</loc>`,
       `    <xhtml:link rel="alternate" hreflang="de-AT" href="${escapeXml(deUrl)}" />`,
       `    <xhtml:link rel="alternate" hreflang="hr" href="${escapeXml(hrUrl)}" />`,
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(deUrl)}" />`,
@@ -304,6 +300,10 @@ for (const page of allPages) {
 }
 
 await writeFile(resolve(distDir, 'sitemap.xml'), sitemapXml());
+const rootPrefix = outputBasePath ? `${outputBasePath}/` : '/';
+const notFoundFile = resolve(distDir, '404.html');
+const notFoundHtml = await readFile(notFoundFile, 'utf8');
+await writeFile(notFoundFile, notFoundHtml.replace(/(href|src)="\.\/([^"]*)"/g, (_match, attribute, path) => `${attribute}="${rootPrefix}${path}"`));
 await writeFile(
   resolve(distDir, 'robots.txt'),
   isPreviewBuild

@@ -10,6 +10,7 @@ import {
   servicePagesByLanguage,
 } from './config/routes.js';
 import {
+  absoluteRouteUrl,
   absoluteUrl,
   CONSULTATION_LANGUAGE_LABELS,
   CONTACT_EMAIL,
@@ -57,7 +58,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function getRouteHref(path) {
   if (path === '/') return `${basePath}/` || '/';
-  return `${basePath}${path}`;
+  return `${basePath}${path.replace(/\/+$/, '')}/`;
 }
 
 function BookingLink({ onBook, trigger, className, children, onActivate }) {
@@ -91,7 +92,7 @@ function normalizeRoutePath(pathname) {
 }
 
 function getCanonicalUrl(path) {
-  return absoluteUrl(SITE_ORIGIN, path);
+  return absoluteRouteUrl(SITE_ORIGIN, path);
 }
 
 function setMetaContent(selector, contentValue) {

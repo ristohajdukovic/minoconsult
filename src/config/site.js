@@ -98,4 +98,9 @@ export function absoluteUrl(siteUrl, path) {
   return `${siteUrl}${path === '/' ? '/' : path}`;
 }
 
+export function absoluteRouteUrl(siteUrl, path) {
+  const routePath = path === '/' ? '/' : `${path.replace(/\/+$/, '')}/`;
+  return `${siteUrl}${routePath}`;
+}
+
 export const SITE_ORIGIN = resolveSiteUrl(import.meta.env);

@@ -217,7 +217,7 @@ try {
     await keyboardDialog.locator(selector).focus();
     await page.keyboard.type(value);
   }
-  check(await keyboardDialog.locator('.booking-trust-item').getAttribute('href') === '/minoconsult/datenschutzerklaerung', 'Keyboard flow retains the direct privacy link');
+  check(await keyboardDialog.locator('.booking-trust-item').getAttribute('href') === '/minoconsult/datenschutzerklaerung/', 'Keyboard flow retains the direct privacy link');
   await keyboardDialog.getByRole('button', { name: 'Anfrage prüfen' }).focus();
   await page.keyboard.press('Enter');
   await keyboardDialog.getByRole('heading', { name: 'Ihr Anfrageentwurf ist bereit' }).waitFor();

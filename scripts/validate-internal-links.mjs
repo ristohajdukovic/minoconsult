@@ -51,6 +51,9 @@ for (const page of allPages) {
       continue;
     }
     if (href.startsWith('#')) continue;
+    const rawPath = href.split('#')[0].split('?')[0] || '/';
+    const sitePath = rawPath === deploymentBase ? '/' : rawPath.startsWith(`${deploymentBase}/`) ? rawPath.slice(deploymentBase.length) : rawPath;
+    if (sitePath !== '/' && !sitePath.endsWith('/')) failures.push(`${page.path}: internal route URL is missing its trailing slash: ${href}`);
     const targetPath = normalizePath(href);
     if (!routePaths.has(targetPath)) failures.push(`${page.path}: local link does not resolve: ${href}`);
     else inboundRoutes.add(targetPath);

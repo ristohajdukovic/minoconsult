@@ -62,7 +62,7 @@ try {
       heroBody: 'Wir übernehmen Ihre Arbeitnehmerveranlagung, Steuererklärung und Buchhaltung. Für Privatpersonen, Kleinunternehmer und kleine Unternehmen in Wien. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).',
       role: 'Steuerberater',
       aboutSummary: 'Er berät Privatpersonen und Unternehmen zu Buchhaltung und Steuerfragen.',
-      legalPath: '/minoconsult/impressum',
+      legalPath: '/minoconsult/impressum/',
       hours: 'Montag, Mittwoch und Freitag, 09:00–18:00 Uhr',
       languages: 'Deutsch und Kroatisch (BKS)',
     },
@@ -72,7 +72,7 @@ try {
       heroBody: 'Pripremamo Arbeitnehmerveranlagung (ponovni obračun poreza na plaću za zaposlene u Austriji za kalendarsku godinu), porezne prijave i vodimo knjigovodstvo. Za zaposlene i druge privatne osobe, male poduzetnike (Kleinunternehmer) i mala poduzeća u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).',
       role: 'Porezni savjetnik',
       aboutSummary: 'Savjetuje privatne osobe i poduzeća o knjigovodstvu i poreznim pitanjima.',
-      legalPath: '/minoconsult/hr/impressum',
+      legalPath: '/minoconsult/hr/impressum/',
       hours: 'ponedjeljak, srijeda i petak, 09:00–18:00',
       languages: 'njemački i hrvatski (BKS)',
     },
@@ -309,8 +309,8 @@ try {
   await legalContext.close();
 
   for (const language of [
-    { path: '/', imprint: '/minoconsult/impressum', privacy: '/minoconsult/datenschutzerklaerung' },
-    { path: '/hr/', imprint: '/minoconsult/hr/impressum', privacy: '/minoconsult/hr/pravila-privatnosti' },
+    { path: '/', imprint: '/minoconsult/impressum/', privacy: '/minoconsult/datenschutzerklaerung/' },
+    { path: '/hr/', imprint: '/minoconsult/hr/impressum/', privacy: '/minoconsult/hr/pravila-privatnosti/' },
   ]) {
     const context = await browser.newContext({ viewport: { width: 768, height: 1024 }, reducedMotion: 'reduce' });
     const page = await context.newPage();

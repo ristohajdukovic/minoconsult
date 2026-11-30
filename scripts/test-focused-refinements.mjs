@@ -60,6 +60,7 @@ try {
   for (const language of [
     {
       path: '/',
+      language: 'de',
       heroTitle: 'Steuerberatung und Buchhaltung in Wien',
       heroBody: 'Wir übernehmen Ihre Arbeitnehmerveranlagung, Steuererklärung und Buchhaltung. Für Privatpersonen, Kleinunternehmer und kleine Unternehmen in Wien. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).',
       role: 'Steuerberater',
@@ -70,6 +71,7 @@ try {
     },
     {
       path: '/hr/',
+      language: 'hr',
       heroTitle: 'Porezno savjetovanje i knjigovodstvo u Beču',
       heroBody: 'Pripremamo Arbeitnehmerveranlagung (ponovni obračun poreza na plaću za zaposlene u Austriji za kalendarsku godinu), porezne prijave i vodimo knjigovodstvo. Za zaposlene i druge privatne osobe, male poduzetnike (Kleinunternehmer) i mala poduzeća u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).',
       role: 'Porezni savjetnik',
@@ -105,11 +107,12 @@ try {
     const stacked = await mobilePage.evaluate(() => document.querySelector('.hero-contact-card').getBoundingClientRect().top >= document.querySelector('.hero-copy').getBoundingClientRect().bottom - 1);
     check(stacked, `${language.path} contact card stacks below the hero text at 390px`);
 
-    const services = mobilePage.locator('#services');
-    check(await services.locator('.service-row').count() === 5, `${language.path} renders five primary service rows`);
-    check(await services.locator('.service-number-rail, .service-editorial-mobile-number').count() === 0, `${language.path} renders no giant service numbers`);
-    check(await services.locator('.service-secondary-nav').count() === 0, `${language.path} has no extra secondary services row`);
-    check(await services.locator('.service-row small').evaluateAll((labels) => labels.every((label) => {
+    const servicesSection = mobilePage.locator('#services');
+    const expectedServiceCardCount = filterPublishedServices(services).filter((service) => service[language.language].homeCardTextKey).length;
+    check(await servicesSection.locator('.service-row').count() === expectedServiceCardCount, `${language.path} renders registry-published primary service rows`);
+    check(await servicesSection.locator('.service-number-rail, .service-editorial-mobile-number').count() === 0, `${language.path} renders no giant service numbers`);
+    check(await servicesSection.locator('.service-secondary-nav').count() === 0, `${language.path} has no extra secondary services row`);
+    check(await servicesSection.locator('.service-row small').evaluateAll((labels) => labels.every((label) => {
       const style = getComputedStyle(label);
       return style.textTransform === 'none' && (style.letterSpacing === 'normal' || Number.parseFloat(style.letterSpacing) === 0);
     })), `${language.path} service labels are sentence case without letter-spacing`);

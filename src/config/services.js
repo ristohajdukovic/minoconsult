@@ -72,11 +72,31 @@ export function filterPublishedServices(serviceList = services) {
 
 export const publishedServices = filterPublishedServices();
 
-export const schemaServices = Object.freeze(Object.fromEntries(
-  publishedServices
-    .filter((service) => service.schemaService)
-    .flatMap((service) => [
-      [service.de.route, Object.freeze({ name: service.de.shortName })],
-      [service.hr.route, Object.freeze({ name: service.hr.shortName })],
-    ]),
-));
+export function getSchemaServices(serviceList = services) {
+  const publishedServiceList = filterPublishedServices(serviceList);
+  return Object.freeze(Object.fromEntries(
+    publishedServiceList
+      .filter((service) => service.schemaService)
+      .flatMap((service) => [
+        [service.de.route, Object.freeze({ name: service.de.shortName })],
+        [service.hr.route, Object.freeze({ name: service.hr.shortName })],
+      ]),
+  ));
+}
+
+export const schemaServices = getSchemaServices();
+
+export function createServiceSchemaNode(page, serviceSchemaMap, { serviceId, providerId, areaServedName }) {
+  const serviceConfig = page.kind === 'service' ? serviceSchemaMap[page.path] : null;
+  if (!serviceConfig) return null;
+
+  return {
+    '@type': 'Service',
+    '@id': serviceId,
+    name: serviceConfig.name,
+    serviceType: serviceConfig.name,
+    description: page.intro,
+    provider: { '@id': providerId },
+    areaServed: { '@type': 'City', name: areaServedName },
+  };
+}

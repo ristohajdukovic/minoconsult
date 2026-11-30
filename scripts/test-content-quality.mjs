@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { allPages, homeContentByLanguage } from '../src/config/routes.js';
 import { filterTodoClientContent } from '../src/config/content.js';
-import { filterPublishedServices, services } from '../src/config/services.js';
+import { createServiceSchemaNode, filterPublishedServices, getSchemaServices, services } from '../src/config/services.js';
 import {
   ADVISER_PORTRAIT_PATH,
   CONSULTATION_LANGUAGE_LABELS,
@@ -112,8 +112,13 @@ for (const language of ['de', 'hr']) {
   check(home.services.length === expectedHomeServices.length
     && new Set(home.services.map((service) => service.path)).size === expectedHomeServices.length
     && home.services.every((card) => expectedHomeServices.some((service) => service[language].route === card.path)), `${language} homepage cards match published registry services`);
+  check(home.services[0]?.path === expectedHomeServices[0]?.[language].route, `${language} first homepage card matches the first published registry service with card content`);
   check(home.services.every((service) => service.body.split(/[.!?]+/).filter(Boolean).length === 1), `${language} homepage service descriptions use one sentence each`);
-  const bookkeepingCopy = stringsIn(home.services[0]).join(' ');
+  const bookkeepingService = expectedHomeServices.find((service) => service.id === 'bookkeeping');
+  const bookkeepingCard = bookkeepingService
+    ? home.services.find((card) => card.path === bookkeepingService[language].route)
+    : null;
+  const bookkeepingCopy = bookkeepingCard ? stringsIn(bookkeepingCard).join(' ') : '';
   check(language === 'de' ? !/Lohnverrechnung/i.test(bookkeepingCopy) : !/obračun plaća/i.test(bookkeepingCopy), `${language} bookkeeping card does not duplicate payroll`);
 }
 
@@ -134,6 +139,24 @@ const publishedServiceFixture = filterPublishedServices([
   { id: 'hidden', published: false },
 ]);
 check(JSON.stringify(publishedServiceFixture.map((service) => service.id)) === JSON.stringify(['shown']), 'Shared service filter excludes unpublished services');
+const unpublishedSchemaServiceFixture = [{
+  id: 'unpublished-schema-service',
+  published: false,
+  schemaService: true,
+  de: { route: '/fixture-unpublished-service', shortName: 'Fixture service' },
+  hr: { route: '/hr/fixture-unpublished-service', shortName: 'Fixture service' },
+}];
+const unpublishedSchemaFixture = getSchemaServices(unpublishedSchemaServiceFixture);
+const unpublishedServiceNodes = [unpublishedSchemaServiceFixture[0].de.route, unpublishedSchemaServiceFixture[0].hr.route]
+  .map((path) => createServiceSchemaNode(
+    { kind: 'service', path, intro: 'Fixture page' },
+    unpublishedSchemaFixture,
+    { serviceId: `${path}#service`, providerId: '#fixture-organization', areaServedName: 'Wien' },
+  ))
+  .filter(Boolean);
+check(Object.keys(unpublishedSchemaFixture).length === 0
+  && unpublishedServiceNodes.length === 0,
+  'Unpublished schema-service fixture emits no Service node');
 const publishedServices = filterPublishedServices(services);
 const publishedServiceRoutes = new Set(allPages.filter((page) => page.kind === 'service').map((page) => page.path));
 check(publishedServices.every((service) => publishedServiceRoutes.has(service.de.route) && publishedServiceRoutes.has(service.hr.route))

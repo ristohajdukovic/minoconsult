@@ -241,10 +241,17 @@ try {
     await goto(page, path);
     await page.keyboard.press('Tab');
     const focusFailures = await page.locator('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])').evaluateAll((elements) => elements.filter((element) => {
-      if (element.closest('[inert], details:not([open])') || element.getClientRects().length === 0 || getComputedStyle(element).visibility === 'hidden') return false;
+      const closedDisclosure = element.closest('details:not([open])');
+      const visibleDisclosureSummary = element.matches('summary')
+        && element.parentElement === closedDisclosure
+        && !closedDisclosure?.parentElement?.closest('details:not([open])');
+      if (element.closest('[inert]')
+        || (closedDisclosure && !visibleDisclosureSummary)
+        || element.getClientRects().length === 0
+        || getComputedStyle(element).visibility === 'hidden') return false;
       element.focus({ preventScroll: true });
       const style = getComputedStyle(element);
-      return style.outlineStyle === 'none' || parseFloat(style.outlineWidth) < 2;
+      return document.activeElement !== element || style.outlineStyle === 'none' || parseFloat(style.outlineWidth) < 2;
     }).map((element) => element.outerHTML.slice(0, 120)));
     check(focusFailures.length === 0, `${path} gives every available interactive surface a visible focus indicator${focusFailures.length ? `: ${focusFailures.join(' | ')}` : ''}`);
   }

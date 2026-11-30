@@ -1,632 +1,658 @@
+import { CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
+import { formatRegisteredSince, verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
+
+const bookkeepingIntro = verifiedBusinessFacts.confirmedServiceScope.bookkeepingPreparesUva
+  ? 'Wir buchen Ihre Belege, gleichen Bankbewegungen ab und bereiten die Umsatzsteuervoranmeldung (UVA) vor.'
+  : 'Wir buchen Ihre Belege und gleichen Bankbewegungen ab.';
+const taxAdviceIntro = verifiedBusinessFacts.confirmedServiceScope.taxDeclarationsIncludeFinanzamtContact
+  ? 'Wir beraten Sie zu Einkommensteuererklärungen und Arbeitnehmerveranlagungen.'
+  : 'Wir beraten Sie zu Einkommensteuererklärungen.';
+
 export const seoPages = [
   {
-    path: '/buchhaltung-wien',
-    title: 'Buchhaltung Wien | MINO Consulting KG',
-    metaDescription:
-      'Laufende Buchhaltung in Wien: Belege, Bankbewegungen, UVA und offene Posten. Erstgespräch bei MINO Consulting KG anfragen.',
-    eyebrow: 'Buchhaltung Wien',
-    h1: 'Laufende Buchhaltung für Unternehmen in Wien',
-    intro:
-      'Die laufende Buchhaltung verarbeitet Geschäftsfälle auf Grundlage der übermittelten Belege und Bankdaten. Im Erstgespräch klären wir vorhandene Unterlagen, offene Perioden und den möglichen Bearbeitungsrhythmus.',
-    whoForTitle: 'Typische Ausgangslagen',
-    whoFor: [
-      'Laufende Eingangs- und Ausgangsrechnungen müssen verbucht werden',
-      'Bankbewegungen, Kassa und offene Posten sollen abgestimmt werden',
-      'Belege werden bisher uneinheitlich oder verspätet übermittelt',
-      'Für eine neue Tätigkeit muss ein Buchhaltungsablauf festgelegt werden',
+    "path": "/buchhaltung-wien",
+    "title": "Buchhaltung Wien | MINO Consulting KG",
+    "metaDescription": "Buchhaltung in Wien: Belege buchen, Bankbewegungen abgleichen und die UVA vorbereiten. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).",
+    "eyebrow": "Buchhaltung Wien",
+    "h1": "Laufende Buchhaltung für Unternehmen in Wien",
+    "intro": bookkeepingIntro,
+    "whoForTitle": "Passt Ihre Situation?",
+    "whoFor": [
+      "Sie haben gerade gegründet",
+      "Ihre Belege liegen verstreut in Mappen und E-Mails",
+      "Sie wollen die Buchhaltung nicht mehr selbst machen",
+      "Ihre bisherige Buchhaltung endet"
     ],
-    includedTitle: 'Was in der Buchhaltung enthalten sein kann',
-    included: [
-      'Laufende Verbuchung von Belegen und Bankbewegungen',
-      'Vorbereitung der Umsatzsteuervoranmeldung und Fristenüberblick',
-      'Abstimmung offener Posten und strukturierte Belegorganisation',
-      'Auswertungen im vereinbarten Umfang und Hinweise zu offenen Buchhaltungspunkten',
+    "includedTitle": "Das erledigen wir",
+    "included": [
+      "Ein- und Ausgangsrechnungen verbuchen",
+      "Bankbewegungen abgleichen",
+      "Die UVA vorbereiten",
+      "Offene Buchhaltungspunkte anhand Ihrer Unterlagen klären"
     ],
-    clientProvides: ['Ausgangs- und Eingangsrechnungen sowie Bank- und Kassadaten', 'Relevante Verträge, Nachweise und fristgerechte Antworten auf Rückfragen'],
-    limitations: ['Umfang und Rhythmus werden erst nach Sichtung der Ausgangslage vereinbart', 'Vollständige, rechtzeitig übermittelte Unterlagen bleiben Voraussetzung'],
-    processTitle: 'So läuft die Zusammenarbeit ab',
-    process: [
-      {
-        title: 'Unterlagen klären',
-        body: 'Wir besprechen, welche Belege, Konten und Zugänge für Ihre Situation relevant sind.',
-      },
-      {
-        title: 'Abläufe strukturieren',
-        body: 'Gemeinsam legen wir fest, wie Belege digital oder geordnet übergeben werden.',
-      },
-      {
-        title: 'Laufend auswerten',
-        body: 'Sie erhalten eine nachvollziehbare Buchhaltung und klare Hinweise zu offenen Punkten.',
-      },
+    "clientProvides": [
+      "Ein- und Ausgangsrechnungen",
+      "Kontoauszüge",
+      "Kassabuch (falls vorhanden)",
+      "Verträge"
     ],
-    faq: [
-      {
-        question: 'Welche Unterlagen brauche ich für die laufende Buchhaltung?',
-        answer:
-          'Typischerweise werden Ausgangsrechnungen, Eingangsrechnungen, Bankunterlagen, Kassa-Daten, Verträge und relevante Belege benötigt. Im Erstgespräch klären wir, welche Unterlagen für Ihr Unternehmen konkret notwendig sind.',
-      },
-      {
-        question: 'Kann die Buchhaltung digital abgewickelt werden?',
-        answer:
-          'Ja. Eine digitale Abwicklung ist in vielen Fällen sinnvoll, weil Belege schneller verfügbar sind und Rückfragen besser nachvollzogen werden können. Die konkrete Umsetzung hängt von Ihren bestehenden Prozessen ab.',
-      },
-      {
-        question: 'Betreuen Sie auch kleine Unternehmen und Einzelunternehmer?',
-        answer:
-          'Ob ein konkretes Mandat übernommen werden kann, hängt von Umfang, Ausgangslage und freien Kapazitäten ab. Das wird nach Ihrer Anfrage gesondert geklärt.',
-      },
-      {
-        question: 'Wie oft sollte die Buchhaltung aktualisiert werden?',
-        answer:
-          'Für viele Unternehmen ist ein monatlicher Rhythmus sinnvoll. So bleiben Umsatzsteuer, offene Posten und Auswertungen aktuell und Entscheidungen müssen nicht auf alten Zahlen basieren.',
-      },
+    "limitations": [
+      "Die Buchhaltung basiert auf den Unterlagen, die Sie bereitstellen",
+      "Fehlende Angaben klären wir mit Ihnen"
     ],
-    ctaTitle: 'Leistungsumfang der Buchhaltung klären',
-    ctaBody:
-      'Im Erstgespräch klären wir, welche Unterlagen vorhanden sind, welche Fristen relevant sind und wie Ihre laufende Buchhaltung sinnvoll organisiert werden kann.',
-    relatedLinkLabel: 'Buchhaltung und Belegablauf prüfen',
-    related: ['/lohnverrechnung-wien', '/steuerberatung-wien', '/jahresabschluss-wien'],
+    "processTitle": "So gehen wir vor",
+    "process": [
+      {
+        "title": "Unterlagen sichten",
+        "body": "Wir sehen uns Ihre Belege, Kontoauszüge, Ihr Kassabuch und Ihre Verträge an."
+      },
+      {
+        "title": "Bankbewegungen abgleichen",
+        "body": "Wir gleichen Ihre Bankbewegungen mit den Belegen ab."
+      },
+      {
+        "title": "Offene Punkte klären",
+        "body": "Wir klären offene Buchhaltungspunkte anhand Ihrer Unterlagen."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Kann die Buchhaltung digital abgewickelt werden?",
+        "answer": "TODO_CLIENT"
+      },
+      {
+        "question": "Wie oft werden Belege verbucht?",
+        "answer": "TODO_CLIENT"
+      },
+      {
+        "question": "Nehmen Sie neue Buchhaltungsmandate an?",
+        "answer": "TODO_CLIENT"
+      }
+    ],
+    "ctaTitle": "Buchhaltung besprechen",
+    "ctaBody": "Beschreiben Sie Ihr Anliegen in der Terminanfrage.",
+    "relatedLinkLabel": "Buchhaltung in Wien",
+    "related": [
+      "/lohnverrechnung-wien",
+      "/steuerberatung-wien",
+      "/jahresabschluss-wien"
+    ]
   },
   {
-    path: '/steuerberatung-wien',
-    title: 'Steuerberatung Wien | MINO Consulting KG',
-    metaDescription:
-      'Steuerberatung in Wien für betriebliche Fragen, Erklärungen und Kommunikation mit dem österreichischen Finanzamt.',
-    eyebrow: 'Steuerberatung Wien',
-    h1: 'Steuerberatung für betriebliche Fragen in Wien',
-    intro:
-      'Bei Steuererklärungen, Umsatzsteuerfragen, Vorauszahlungen oder Schreiben des Finanzamts kommt es auf den konkreten Sachverhalt und vollständige Unterlagen an. MINO klärt mit Ihnen den Beratungsbedarf und den möglichen Umfang.',
-    whoForTitle: 'Typische Anlässe für eine Anfrage',
-    whoFor: [
-      'Offene Fragen zu Einkommensteuer, Körperschaftsteuer oder Umsatzsteuer',
-      'Eine Steuererklärung oder ein Finanzamt-Schreiben muss eingeordnet werden',
-      'Geplante betriebliche Änderungen haben mögliche steuerliche Folgen',
-      'Vor einer Gründung sollen die ersten steuerlichen Pflichten geklärt werden',
+    "path": "/steuerberatung-wien",
+    "title": "Steuerberatung Wien | MINO Consulting KG",
+    "metaDescription": "Steuererklärungen und Arbeitnehmerveranlagung in Wien. Mag. Tomislav Siketic übernimmt den Kontakt mit dem Finanzamt. Beratung auf Deutsch und Kroatisch (BKS).",
+    "eyebrow": "Steuerberatung Wien",
+    "h1": "Steuerberatung für Ihre Fragen in Wien",
+    "intro": taxAdviceIntro,
+    "whoForTitle": "Wobei wir helfen",
+    "whoFor": [
+      "Sie möchten eine Einkommensteuererklärung einreichen",
+      "Ein Schreiben vom Finanzamt wirft Fragen auf",
+      "Sie möchten eine Arbeitnehmerveranlagung durchführen lassen",
+      "Für Ihr Unternehmen brauchen Sie eine Steuererklärung"
     ],
-    includedTitle: 'Mögliche Schwerpunkte der Steuerberatung',
-    included: [
-      'Besprechung laufender Steuerfragen und Fristen',
-      'Vorbereitung und Begleitung von Steuererklärungen',
-      'Steuerliche Planung für Investitionen, Wachstum oder Umstrukturierungen',
-      'Korrespondenz und strukturierte Vorbereitung bei Finanzamt-Rückfragen',
+    "includedTitle": "Steuererklärungen und Beratung",
+    "included": [
+      "Einkommensteuererklärungen erstellen",
+      "Arbeitnehmerveranlagungen erstellen",
+      "Fragen zu Steuererklärungen beantworten",
+      "Den Kontakt mit dem Finanzamt übernehmen"
     ],
-    clientProvides: ['Beschreibung des Sachverhalts, der Frage und bekannter Fristen', 'Relevante Bescheide, Schreiben, Verträge, Belege und Berechnungen'],
-    limitations: ['Die Beurteilung hängt von vollständigen und richtigen Angaben ab', 'Ein bestimmtes Steuerergebnis oder eine behördliche Anerkennung wird nicht versprochen'],
-    processTitle: 'Unser Beratungsprozess',
-    process: [
-      {
-        title: 'Situation verstehen',
-        body: 'Wir prüfen Geschäftsmodell, aktuelle Unterlagen und die dringendsten steuerlichen Fragen.',
-      },
-      {
-        title: 'Optionen einordnen',
-        body: 'Sie erhalten nachvollziehbare Empfehlungen mit Blick auf Fristen, Risiken und nächste Schritte.',
-      },
-      {
-        title: 'Umsetzung begleiten',
-        body: 'Wir unterstützen bei Erklärungen, Kommunikation und laufender steuerlicher Struktur.',
-      },
+    "clientProvides": [
+      "Ihre Frage und den gewünschten nächsten Schritt",
+      "Schreiben und Bescheide vom Finanzamt",
+      "Unterlagen zu Einkünften und Ausgaben"
     ],
-    faq: [
-      {
-        question: 'Wann brauche ich einen Steuerberater in Wien?',
-        answer:
-          'Spätestens wenn laufende Steuerfragen, Umsatzsteuer, Gründung, Wachstum oder Finanzamt-Kommunikation Zeit kosten oder Unsicherheit erzeugen, ist steuerliche Beratung sinnvoll.',
-      },
-      {
-        question: 'Unterstützen Sie bei steuerlicher Planung?',
-        answer:
-          'Die steuerlichen Folgen geplanter Änderungen können im vereinbarten Beratungsumfang eingeordnet werden. Welche Prüfung möglich ist, hängt vom Sachverhalt und den vorliegenden Unterlagen ab.',
-      },
-      {
-        question: 'Kann ich von meinem bisherigen Steuerberater wechseln?',
-        answer:
-          'Sie können einen geplanten Wechsel anfragen. Ob und wann MINO das Mandat übernehmen kann und welche Unterlagen für die Übergabe erforderlich sind, wird gesondert geklärt.',
-      },
-      {
-        question: 'Vertreten Sie auch bei Rückfragen vom Finanzamt?',
-        answer:
-          'Wir unterstützen bei der Vorbereitung, Einordnung und Kommunikation rund um steuerliche Rückfragen. Welche Schritte sinnvoll sind, hängt vom konkreten Fall ab.',
-      },
+    "limitations": [
+      "Die Steuererklärung stützt sich auf Ihre Angaben und Unterlagen",
+      "Fragen zu einem Bescheid klären wir anhand des konkreten Schreibens"
     ],
-    ctaTitle: 'Steuerfragen frühzeitig klären',
-    ctaBody:
-      'Bringen Sie Ihre wichtigsten Fragen mit. Wir ordnen Prioritäten, Fristen und mögliche nächste Schritte in einem Erstgespräch.',
-    relatedLinkLabel: 'Steuerfragen und Finanzamt-Kommunikation klären',
-    related: ['/buchhaltung-wien', '/steuerberatung-gruender-wien', '/jahresabschluss-wien'],
+    "processTitle": "Von der Frage zur Erklärung",
+    "process": [
+      {
+        "title": "Anliegen schildern",
+        "body": "Sie nennen Ihre Frage und zeigen uns vorhandene Schreiben vom Finanzamt."
+      },
+      {
+        "title": "Unterlagen ordnen",
+        "body": "Wir sichten die Unterlagen zu Ihrer Einkommensteuererklärung oder Arbeitnehmerveranlagung."
+      },
+      {
+        "title": "Erklärung vorbereiten",
+        "body": "Wir erstellen die Erklärung und übernehmen den Kontakt mit dem Finanzamt."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Was ist eine Arbeitnehmerveranlagung?",
+        "answer": "Bei der Arbeitnehmerveranlagung berechnet das Finanzamt die Lohnsteuer für das Kalenderjahr neu."
+      },
+      {
+        "question": "Helfen Sie bei Schreiben vom Finanzamt?",
+        "answer": "Wir übernehmen den Kontakt mit dem Finanzamt und ordnen Ihre Frage zum Schreiben ein."
+      },
+      {
+        "question": "Nehmen Sie neue Steuerberatungsmandate an?",
+        "answer": "TODO_CLIENT"
+      }
+    ],
+    "ctaTitle": "Steuerfrage besprechen",
+    "ctaBody": "Schildern Sie Ihre Frage und halten Sie Schreiben oder Bescheide vom Finanzamt bereit.",
+    "relatedLinkLabel": "Steuerberatung in Wien",
+    "related": [
+      "/buchhaltung-wien",
+      "/steuerberatung-gruender-wien",
+      "/jahresabschluss-wien"
+    ]
   },
   {
-    path: '/jahresabschluss-wien',
-    title: 'Jahresabschluss Wien | MINO Consulting KG',
-    metaDescription:
-      'Jahresabschluss in Wien: Abschlussunterlagen, Kontenabstimmung, Steuererklärungen und Besprechung der Ergebnisse.',
-    eyebrow: 'Jahresabschluss Wien',
-    h1: 'Jahresabschluss in Wien vorbereiten und besprechen',
-    intro:
-      'Für den Jahresabschluss müssen Buchhaltung, Konten und ergänzende Nachweise vollständig abgestimmt werden. Welche Abschlussarbeiten und Erklärungen erforderlich sind, hängt von Rechtsform und Geschäftsjahr ab.',
-    whoForTitle: 'Typische Ausgangslagen',
-    whoFor: [
-      'Ein Geschäftsjahr ist abgeschlossen und die Abschlussunterlagen sind vorzubereiten',
-      'Konten, offene Rechnungen oder Anlagen müssen noch abgestimmt werden',
-      'Für Steuererklärungen werden die Abschlussdaten benötigt',
-      'Ergebnisse und daraus folgende Pflichten sollen besprochen werden',
+    "path": "/jahresabschluss-wien",
+    "title": "Jahresabschluss Wien | MINO Consulting KG",
+    "metaDescription": "Jahresabschluss in Wien. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
+    "eyebrow": "Jahresabschluss Wien",
+    "h1": "Jahresabschluss für Unternehmen in Wien",
+    "intro": "Wir ordnen Buchhaltungsbelege und Konten für den Jahresabschluss. Sie stellen offene Rechnungen, Bankunterlagen und ergänzende Nachweise bereit.",
+    "whoForTitle": "Passt Ihre Situation?",
+    "whoFor": [
+      "Das Geschäftsjahr ist abgeschlossen",
+      "Konten und offene Rechnungen sind noch nicht abgestimmt",
+      "Sie brauchen Abschlussdaten für Ihre Steuererklärung",
+      "Fragen zu den Ergebnissen möchten Sie besprechen"
     ],
-    includedTitle: 'Was beim Jahresabschluss wichtig ist',
-    included: [
-      'Prüfung und Ordnung der relevanten Buchhaltungsunterlagen',
-      'Abstimmung von offenen Posten, Konten und Belegen',
-      'Aufbereitung von Auswertungen und Abschlussinformationen',
-      'Begleitung bei Rückfragen und nächsten steuerlichen Schritten',
+    "includedTitle": "Unterlagen für den Jahresabschluss",
+    "included": [
+      "Buchhaltungsbelege ordnen",
+      "Konten und offene Posten abstimmen",
+      "Abschlussunterlagen vorbereiten",
+      "Offene Fragen zu den Ergebnissen besprechen"
     ],
-    clientProvides: ['Vollständige Buchhaltungs-, Bank-, Kassa-, Anlagen- und offene-Posten-Daten', 'Verträge, Inventur, weitere Nachweise und zeitnahe Antworten auf Rückfragen'],
-    limitations: ['Unterlagen und Fristen unterscheiden sich nach Rechtsform und Einzelfall', 'Der Jahresabschluss ist keine Abschlussprüfung und wird nicht als solche beschrieben'],
-    processTitle: 'Ablauf des Jahresabschlusses',
-    process: [
-      {
-        title: 'Unterlagen sammeln',
-        body: 'Wir definieren, welche Belege, Saldenlisten, Verträge und Nachweise benötigt werden.',
-      },
-      {
-        title: 'Abstimmungen durchführen',
-        body: 'Offene Punkte werden strukturiert geprüft und nachvollziehbar dokumentiert.',
-      },
-      {
-        title: 'Ergebnisse besprechen',
-        body: 'Sie erhalten eine verständliche Einordnung der Zahlen und der nächsten Pflichten.',
-      },
+    "clientProvides": [
+      "Buchhaltungsunterlagen und Kontoauszüge",
+      "Offene Rechnungen und Kassabuch",
+      "Anlagenverzeichnis, Verträge und Inventurunterlagen"
     ],
-    faq: [
-      {
-        question: 'Welche Unterlagen werden für den Jahresabschluss benötigt?',
-        answer:
-          'Je nach Unternehmen können Buchhaltungsdaten, Bankunterlagen, offene Rechnungen, Anlagenverzeichnis, Verträge, Lohnunterlagen und weitere Nachweise relevant sein.',
-      },
-      {
-        question: 'Wie läuft der Jahresabschluss ab?',
-        answer:
-          'Zuerst werden Unterlagen gesammelt und abgestimmt. Danach werden offene Punkte geklärt, Abschlussinformationen vorbereitet und die Ergebnisse besprochen.',
-      },
-      {
-        question: 'Unterstützen Sie auch bei Rückfragen vom Finanzamt?',
-        answer:
-          'Ja. Wir helfen bei der Einordnung von Rückfragen und bei der strukturierten Vorbereitung der notwendigen Informationen.',
-      },
-      {
-        question: 'Wann sollte ich mit der Vorbereitung beginnen?',
-        answer:
-          'Sinnvoll ist eine laufende Vorbereitung während des Jahres. Spätestens vor Abschluss der Periode sollten offene Belege, Konten und Rückfragen gesammelt werden.',
-      },
+    "limitations": [
+      "Der Jahresabschluss stützt sich auf Ihre Buchhaltungsunterlagen",
+      "Eine Abschlussprüfung gehört nicht zum Jahresabschluss"
     ],
-    ctaTitle: 'Unterlagen für den Jahresabschluss klären',
-    ctaBody:
-      'Wir klären, wo Ihre Unterlagen stehen, welche Punkte offen sind und wie der Abschluss sinnvoll vorbereitet werden kann.',
-    relatedLinkLabel: 'Jahresabschluss und Abschlussunterlagen vorbereiten',
-    related: ['/buchhaltung-wien', '/steuerberatung-wien', '/lohnverrechnung-wien'],
+    "processTitle": "So gehen wir vor",
+    "process": [
+      {
+        "title": "Unterlagen sammeln",
+        "body": "Sie stellen Belege, Kontenunterlagen, Verträge und Nachweise bereit."
+      },
+      {
+        "title": "Konten abstimmen",
+        "body": "Wir gleichen Konten und offene Posten mit den Unterlagen ab."
+      },
+      {
+        "title": "Ergebnisse besprechen",
+        "body": "Wir gehen die Abschlussunterlagen und offene Fragen mit Ihnen durch."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Wann soll ich mit den Unterlagen beginnen?",
+        "answer": "TODO_CLIENT"
+      },
+      {
+        "question": "Erstellen Sie auch die Steuererklärung?",
+        "answer": "MINO erstellt Einkommensteuererklärungen und übernimmt den Kontakt mit dem Finanzamt."
+      },
+      {
+        "question": "Nehmen Sie neue Jahresabschlussmandate an?",
+        "answer": "TODO_CLIENT"
+      }
+    ],
+    "ctaTitle": "Jahresabschluss besprechen",
+    "ctaBody": "Nennen Sie uns das Geschäftsjahr und halten Sie Buchhaltungsunterlagen, Kontoauszüge und offene Rechnungen bereit.",
+    "relatedLinkLabel": "Jahresabschluss in Wien",
+    "related": [
+      "/buchhaltung-wien",
+      "/steuerberatung-wien",
+      "/lohnverrechnung-wien"
+    ]
   },
   {
-    path: '/lohnverrechnung-wien',
-    title: 'Lohnverrechnung Wien | MINO Consulting KG',
-    metaDescription:
-      'Lohnverrechnung in Wien: Stammdaten, monatliche Änderungen, Abrechnungen und Meldungen im vereinbarten Umfang.',
-    eyebrow: 'Lohnverrechnung Wien',
-    h1: 'Lohnverrechnung für Arbeitgeber in Wien',
-    intro:
-      'Für die laufende Lohnverrechnung müssen Stammdaten und monatliche Änderungen vollständig und rechtzeitig vorliegen. Im Erstgespräch klären wir Beschäftigtenzahl, vorhandene Daten und den möglichen Übergabeablauf.',
-    whoForTitle: 'Typische Ausgangslagen',
-    whoFor: [
-      'Ein Betrieb beschäftigt bereits Mitarbeiterinnen und Mitarbeiter',
-      'Die erste Beschäftigung soll abgerechnet und organisatorisch vorbereitet werden',
-      'Monatliche Änderungen und Abwesenheiten müssen geordnet übermittelt werden',
-      'Lohnbuchungen sollen mit der laufenden Buchhaltung abgestimmt werden',
+    "path": "/lohnverrechnung-wien",
+    "title": "Lohnverrechnung Wien | MINO Consulting KG",
+    "metaDescription": "Lohnverrechnung in Wien. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
+    "eyebrow": "Lohnverrechnung Wien",
+    "h1": "Lohnverrechnung für Arbeitgeber in Wien",
+    "intro": "Wir bereiten Lohn- und Gehaltsabrechnungen anhand der Stammdaten und der Änderungen im jeweiligen Abrechnungszeitraum vor.",
+    "whoForTitle": "Passt Ihre Situation?",
+    "whoFor": [
+      "Sie beschäftigen Mitarbeiterinnen oder Mitarbeiter",
+      "Eine erste Anstellung bereiten Sie vor",
+      "Arbeitszeit oder Abwesenheiten ändern sich",
+      "Lohnverrechnung und Buchhaltung möchten Sie abstimmen"
     ],
-    includedTitle: 'Was unterstützt werden kann',
-    included: [
-      'Vorbereitung laufender Lohn- und Gehaltsabrechnungen',
-      'An- und Abmeldungen sowie relevante monatliche Meldungen',
-      'Strukturierung von Stammdaten, Fristen und Änderungsmeldungen',
-      'Abstimmung mit Buchhaltung und Jahresabschluss',
+    "includedTitle": "Daten für die Abrechnung",
+    "included": [
+      "Stammdaten der Beschäftigten erfassen",
+      "Änderungen bei Arbeitszeit und Abwesenheiten berücksichtigen",
+      "Lohn- und Gehaltsabrechnungen vorbereiten",
+      "Abrechnungsdaten mit der Buchhaltung abstimmen"
     ],
-    clientProvides: ['Personalstamm-, Entgelt-, Arbeitszeit- und Eintrittsdaten', 'Monatliche Änderungen rechtzeitig vor dem vereinbarten Abrechnungstermin'],
-    limitations: ['Verspätete oder unvollständige Angaben können die Abrechnung verhindern', 'Arbeitsrechtliche Beratung ist nicht automatisch Teil der Lohnverrechnung'],
-    processTitle: 'So wird die Lohnverrechnung organisiert',
-    process: [
-      {
-        title: 'Stammdaten aufnehmen',
-        body: 'Wir klären Mitarbeiterdaten, Beschäftigungsform, Eintrittsdaten und vorhandene Unterlagen.',
-      },
-      {
-        title: 'Monatliche Änderungen erfassen',
-        body: 'Arbeitszeiten, Abwesenheiten und Änderungen werden rechtzeitig gesammelt.',
-      },
-      {
-        title: 'Abrechnung abstimmen',
-        body: 'Die laufenden Abrechnungen werden mit Buchhaltung und relevanten Fristen verbunden.',
-      },
+    "clientProvides": [
+      "Stammdaten der Beschäftigten",
+      "Angaben zu Arbeitszeit und vereinbartem Entgelt",
+      "Änderungen bei Arbeitszeit und Abwesenheiten"
     ],
-    faq: [
-      {
-        question: 'Welche Daten werden für die Lohnverrechnung benötigt?',
-        answer:
-          'Benötigt werden unter anderem Mitarbeiterstammdaten, Beschäftigungsbeginn, Arbeitszeit, Entgeltvereinbarung, Bankdaten und monatliche Änderungen wie Abwesenheiten.',
-      },
-      {
-        question: 'Können Sie An- und Abmeldungen unterstützen?',
-        answer:
-          'Ja. Wir unterstützen bei der Vorbereitung der notwendigen Informationen und bei der geordneten Abwicklung relevanter Meldungen.',
-      },
-      {
-        question: 'Ist Lohnverrechnung auch für kleine Arbeitgeber sinnvoll auszulagern?',
-        answer:
-          'Auch kleine Arbeitgeber können eine Anfrage stellen. Ob MINO den konkreten Umfang übernehmen kann, wird anhand der Beschäftigtenzahl, Datenlage und Kapazität geprüft.',
-      },
-      {
-        question: 'Wie hängen Lohnverrechnung und Buchhaltung zusammen?',
-        answer:
-          'Lohnaufwand, Abgaben und Zahlungen müssen sauber in der Buchhaltung abgebildet werden. Deshalb ist eine abgestimmte Organisation wichtig.',
-      },
+    "limitations": [
+      "Die Abrechnung stützt sich auf die Angaben des Arbeitgebers",
+      "Arbeitsrechtliche Beratung ist eine eigene Leistung"
     ],
-    ctaTitle: 'Ablauf der Lohnverrechnung klären',
-    ctaBody:
-      'Im Erstgespräch klären wir, wie viele Mitarbeitende betroffen sind, welche Unterlagen vorliegen und welche monatlichen Abläufe gebraucht werden.',
-    relatedLinkLabel: 'Lohnverrechnung und Monatsdaten abstimmen',
-    related: ['/buchhaltung-wien', '/jahresabschluss-wien', '/steuerberatung-gruender-wien'],
+    "processTitle": "So gehen wir vor",
+    "process": [
+      {
+        "title": "Stammdaten erfassen",
+        "body": "Sie stellen Angaben zu den Beschäftigten und ihrem Arbeitsverhältnis bereit."
+      },
+      {
+        "title": "Monatsänderungen melden",
+        "body": "Sie teilen Änderungen bei Arbeitszeit und Abwesenheiten mit."
+      },
+      {
+        "title": "Abrechnungsdaten abstimmen",
+        "body": "Wir stimmen die Abrechnungsdaten mit der Buchhaltung ab."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Melden Sie Beschäftigte beim Finanzamt an?",
+        "answer": "TODO_CLIENT"
+      },
+      {
+        "question": "Ist die Lohnverrechnung für kleine Arbeitgeber verfügbar?",
+        "answer": "TODO_CLIENT"
+      },
+      {
+        "question": "Wie hängen Lohnverrechnung und Buchhaltung zusammen?",
+        "answer": "Die Abrechnungsdaten fließen in die Buchhaltung ein."
+      }
+    ],
+    "ctaTitle": "Lohnverrechnung besprechen",
+    "ctaBody": "Nennen Sie die Zahl der Beschäftigten und halten Sie Stammdaten sowie Angaben zu Arbeitszeit und Änderungen bereit.",
+    "relatedLinkLabel": "Lohnverrechnung in Wien",
+    "related": [
+      "/buchhaltung-wien",
+      "/jahresabschluss-wien",
+      "/steuerberatung-gruender-wien"
+    ]
   },
   {
-    path: '/steuerberatung-gruender-wien',
-    title: 'Steuerberatung für Gründer in Wien | MINO Consulting KG',
-    metaDescription:
-      'Steuerliche und buchhalterische Fragen vor einer Gründung in Wien: Umsatzsteuer, FinanzOnline, Rechnungen und erste Fristen.',
-    eyebrow: 'Steuerberatung für Gründer',
-    h1: 'Steuerliche Fragen vor einer Gründung in Wien klären',
-    intro:
-      'Vor dem Start entstehen Fragen zu Rechtsform, Umsatzsteuer, Rechnungen, FinanzOnline und Buchhaltung. MINO ordnet die steuerlichen und buchhalterischen Punkte; rechtliche und notarielle Leistungen sind davon getrennt.',
-    whoForTitle: 'Typische Anlässe',
-    whoFor: [
-      'Eine selbstständige oder unternehmerische Tätigkeit ist geplant',
-      'Rechnungslegung, Umsatzsteuer und FinanzOnline sind noch ungeklärt',
-      'Für Belege und Buchhaltung fehlt ein Startprozess',
-      'Steuerliche Unterschiede möglicher Rechtsformen sollen eingeordnet werden',
+    "path": "/steuerberatung-gruender-wien",
+    "title": "Steuerberatung für Gründer in Wien | MINO Consulting KG",
+    "metaDescription": "Steuerberatung für Gründer in Wien. Mag. Tomislav Siketic berät zu Fragen vor dem Start auf Deutsch und Kroatisch (BKS).",
+    "eyebrow": "Steuerberatung für Gründer",
+    "h1": "Steuerfragen vor einer Gründung in Wien",
+    "intro": "Wir beraten zu Steuerfragen vor dem Start. Bringen Sie Ihre Fragen zu Rechnungen und Buchhaltung mit.",
+    "whoForTitle": "Passt Ihre Situation?",
+    "whoFor": [
+      "Eine selbstständige Tätigkeit ist geplant",
+      "Sie wollen für den Start eine Buchhaltung einrichten",
+      "Fragen zu Rechnungen und Umsatzsteuer sind noch offen",
+      "Sie wissen noch nicht, welche Unterlagen Sie sammeln sollen"
     ],
-    includedTitle: 'Typische Themen im Gründer-Erstgespräch',
-    included: [
-      'Einordnung von Rechtsform, Umsatzsteuer und ersten Fristen',
-      'Setup von Buchhaltung, Belegablage und laufenden Abläufen',
-      'Vorbereitung auf FinanzOnline und Kommunikation mit Behörden',
-      'Überblick über laufende Pflichten nach der Gründung',
+    "includedTitle": "Steuerfragen zum Start",
+    "included": [
+      "Steuerfragen zur geplanten Tätigkeit besprechen",
+      "Fragen zu Rechnungen und Umsatzsteuer einordnen",
+      "Die Nutzung von FinanzOnline besprechen",
     ],
-    clientProvides: ['Beschreibung von Tätigkeit, Beteiligten, Start sowie Umsatz- und Kostenannahmen', 'Relevante Vertragsentwürfe und konkrete Fragen zu Steuern und Buchhaltung'],
-    limitations: ['Beschrieben werden Steuer- und Buchhaltungsfragen, keine Rechts- oder Notariatsleistung', 'Förderungen, Eintragungen und Behördenentscheidungen werden nicht garantiert'],
-    processTitle: 'Vom Vorhaben zum klaren Setup',
-    process: [
-      {
-        title: 'Geschäftsmodell verstehen',
-        body: 'Wir besprechen Tätigkeit, erwartete Umsätze, Kostenstruktur und offene Fragen.',
-      },
-      {
-        title: 'Pflichten einordnen',
-        body: 'Sie erhalten einen Überblick über steuerliche und organisatorische Punkte, die jetzt wichtig sind.',
-      },
-      {
-        title: 'Startstruktur festlegen',
-        body: 'Wir definieren, wie Buchhaltung, Belege und Fristen nach der Gründung funktionieren sollen.',
-      },
+    "clientProvides": [
+      "Beschreibung Ihrer geplanten Tätigkeit",
+      "Ihre Fragen zu Steuern, Rechnungen und Buchhaltung",
+      "Vorhandene Unterlagen und Entwürfe"
     ],
-    faq: [
-      {
-        question: 'Welche Rechtsform passt zu meiner Gründung?',
-        answer:
-          'Das hängt von Tätigkeit, Risiko, erwarteten Umsätzen, Teamstruktur und langfristigen Plänen ab. Im Gespräch können die wichtigsten steuerlichen und organisatorischen Unterschiede eingeordnet werden.',
-      },
-      {
-        question: 'Wann sollte ich vor der Gründung steuerliche Beratung einholen?',
-        answer:
-          'Am besten bevor Verträge, Rechnungslegung und laufende Prozesse fixiert werden. Frühe Beratung hilft, typische Umwege bei Buchhaltung, Umsatzsteuer und Fristen zu vermeiden.',
-      },
-      {
-        question: 'Unterstützen Sie bei FinanzOnline und ersten steuerlichen Pflichten?',
-        answer:
-          'Ja. Wir helfen dabei, die ersten steuerlichen Pflichten zu verstehen und die notwendigen Abläufe für Erklärungen, Zahlungen und Unterlagen aufzusetzen.',
-      },
-      {
-        question: 'Brauche ich schon vor dem ersten Umsatz eine Buchhaltung?',
-        answer:
-          'Auch vor dem ersten Umsatz entstehen oft Kosten, Belege und Entscheidungen. Eine einfache Struktur von Beginn an verhindert spätere Nacharbeit.',
-      },
+    "limitations": [
+      "Rechtsberatung und notarielle Leistungen sind eigene Leistungen",
+      "Die Einkommensteuererklärung stützt sich auf Ihre Angaben und Unterlagen"
     ],
-    ctaTitle: 'Steuerliche Fragen zur Gründung besprechen',
-    ctaBody:
-      'Bringen Sie Ihre Idee, offene Fragen und vorhandene Unterlagen mit. Wir klären, welche nächsten Schritte steuerlich und organisatorisch sinnvoll sind.',
-    relatedLinkLabel: 'Steuerlichen Start und erste Pflichten einordnen',
-    related: ['/unternehmensgruendung-wien', '/buchhaltung-wien', '/lohnverrechnung-wien'],
+    "processTitle": "So gehen wir vor",
+    "process": [
+      {
+        "title": "Vorhaben schildern",
+        "body": "Sie beschreiben die geplante Tätigkeit und Ihre offenen Fragen."
+      },
+      {
+        "title": "Steuerthemen ordnen",
+        "body": "Wir gehen Ihre Fragen zu Rechnungen und Umsatzsteuer durch."
+      },
+      {
+        "title": "FinanzOnline besprechen",
+        "body": "Wir besprechen die Nutzung von FinanzOnline."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Wann soll ich Steuerfragen zur Gründung besprechen?",
+        "answer": "Besprechen Sie Ihre Fragen, bevor Sie die Tätigkeit aufnehmen."
+      },
+      {
+        "question": "Was ist FinanzOnline?",
+        "answer": "FinanzOnline ist das Online-Portal des österreichischen Finanzamts."
+      },
+      {
+        "question": "Übernehmen Sie rechtliche Schritte bei der Gründung?",
+        "answer": "Rechtsberatung und notarielle Leistungen sind eigene Leistungen."
+      },
+      {
+        "question": "Nehmen Sie neue Beratungsmandate an?",
+        "answer": "TODO_CLIENT"
+      }
+    ],
+    "ctaTitle": "Steuerfragen vor dem Start besprechen",
+    "ctaBody": "Schildern Sie Ihre geplante Tätigkeit und halten Sie Ihre Fragen zu Rechnungen, Umsatzsteuer und FinanzOnline bereit.",
+    "relatedLinkLabel": "Steuerberatung für Gründer",
+    "related": [
+      "/unternehmensgruendung-wien",
+      "/buchhaltung-wien",
+      "/lohnverrechnung-wien"
+    ]
   },
   {
-    path: '/unternehmensgruendung-wien',
-    title: 'Unternehmensgründung Wien | MINO Consulting KG',
-    metaDescription:
-      'Steuerfragen und Buchhaltungssetup bei einer Unternehmensgründung in Wien, klar abgegrenzt von Rechts- und Notariatsleistungen.',
-    eyebrow: 'Unternehmensgründung Wien',
-    h1: 'Buchhaltung und Steuern bei einer Gründung in Wien',
-    intro:
-      'Diese Leistung betrifft die steuerliche Einordnung und den Aufbau der Buchhaltung rund um den Start. Gesellschaftsrechtliche, notarielle und sonstige rechtliche Schritte werden von den jeweils befugten externen Stellen erbracht.',
-    whoForTitle: 'Typische Ausgangslagen',
-    whoFor: [
-      'Die steuerlichen Folgen einer geplanten Gründung sind noch offen',
-      'Rechnungen, Belegablage und laufende Buchhaltung müssen eingerichtet werden',
-      'Die ersten Steuer- und Meldefristen sollen eingeordnet werden',
-      'Bei geplanten Beschäftigten muss die Lohnverrechnung vorbereitet werden',
+    "path": "/unternehmensgruendung-wien",
+    "title": "Unternehmensgründung Wien | MINO Consulting KG",
+    "metaDescription": "Unternehmensgründung in Wien. Mag. Tomislav Siketic berät auf Deutsch und Kroatisch (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
+    "eyebrow": "Unternehmensgründung Wien",
+    "h1": "Steuern und Buchhaltung bei einer Gründung in Wien",
+    "intro": "Wir besprechen Steuerfragen und Buchhaltung rund um Ihre Unternehmensgründung. Rechtliche und notarielle Schritte erledigen die dafür zuständigen Fachleute.",
+    "whoForTitle": "Passt Ihre Situation?",
+    "whoFor": [
+      "Eine Gründung ist geplant",
+      "Sie wollen für den Start eine Buchhaltung einrichten",
+      "Fragen zu Steuern und Rechnungen sind noch offen",
+      "Sie wissen noch nicht, welche Unterlagen Sie sammeln sollen"
     ],
-    includedTitle: 'Was bei der Gründung begleitet werden kann',
-    included: [
-      'Finanzielle Planung vor dem Start und nach den ersten Monaten',
-      'Einordnung von Rechtsform, Buchhaltung und Steuerpflichten',
-      'Struktur für Belege, Fristen, Rechnungen und Auswertungen',
-      'Vorbereitung der laufenden Zusammenarbeit nach der Gründung',
+    "includedTitle": "Steuerfragen und Buchhaltung",
+    "included": [
+      "Steuerliche Fragen zur geplanten Gründung besprechen",
+      "Fragen zu Rechnungen und Umsatzsteuer einordnen",
+      "Die Ablage Ihrer Belege einrichten",
     ],
-    clientProvides: ['Beschreibung von Vorhaben, Beteiligten, Umsätzen, Kosten und Finanzierung', 'Stand externer Gründungsschritte und Fragen zu Steuern und Buchhaltung'],
-    limitations: ['Keine Gesellschaftsrechtsberatung oder notariellen Leistungen', 'Leistungsumfang und weitere Betreuung werden erst nach Prüfung vereinbart'],
-    processTitle: 'Schritte in der Gründungsbegleitung',
-    process: [
-      {
-        title: 'Ausgangslage klären',
-        body: 'Wir prüfen Idee, geplante Tätigkeit, Kosten, Umsatzannahmen und organisatorische Fragen.',
-      },
-      {
-        title: 'Struktur festlegen',
-        body: 'Rechtsform, Rechnungslegung, Buchhaltung und erste Pflichten werden nachvollziehbar eingeordnet.',
-      },
-      {
-        title: 'Laufende Prozesse starten',
-        body: 'Nach der Gründung werden Belegfluss, Fristen und Auswertungen so eingerichtet, dass sie tragfähig bleiben.',
-      },
+    "clientProvides": [
+      "Beschreibung Ihrer Gründung und geplanten Tätigkeit",
+      "Ihre Fragen zu Steuern und Buchhaltung",
+      "Vorhandene Unterlagen und Vertragsentwürfe"
     ],
-    faq: [
-      {
-        question: 'Welche steuerlichen Themen sind bei einer Unternehmensgründung in Wien wichtig?',
-        answer:
-          'Wichtig sind unter anderem Rechtsform, Umsatzsteuer, Einkommen- oder Körperschaftsteuer, Belegorganisation, Rechnungslegung und laufende Fristen.',
-      },
-      {
-        question: 'Kann ich Buchhaltung und Gründungsberatung gemeinsam planen?',
-        answer:
-          'Ja. Das ist oft sinnvoll, weil die spätere Buchhaltung direkt davon profitiert, wenn Belege, Rechnungen und Fristen von Beginn an strukturiert sind.',
-      },
-      {
-        question: 'Unterstützen Sie auch nach der Gründung weiter?',
-        answer:
-          'Eine laufende Betreuung kann angefragt werden. Ob und in welchem Umfang sie übernommen werden kann, wird nach Prüfung der Ausgangslage gesondert vereinbart.',
-      },
-      {
-        question: 'Welche Fehler passieren in der Startphase häufig?',
-        answer:
-          'Häufig fehlen klare Belegprozesse, realistische Planung, Fristenüberblick oder eine frühe Einordnung steuerlicher Pflichten. Genau hier hilft ein strukturiertes Setup.',
-      },
+    "limitations": [
+      "Rechtsberatung und notarielle Leistungen sind eigene Leistungen",
+      "Die steuerliche Beratung stützt sich auf Ihre Angaben und Unterlagen"
     ],
-    ctaTitle: 'Steuerlichen und buchhalterischen Start klären',
-    ctaBody:
-      'Wir klären gemeinsam, welche steuerlichen und finanziellen Grundlagen für Ihren Start in Wien jetzt Priorität haben.',
-    relatedLinkLabel: 'Buchhaltung und Steuern bei der Gründung vorbereiten',
-    related: ['/steuerberatung-gruender-wien', '/buchhaltung-wien', '/steuerberatung-wien'],
-  },
+    "processTitle": "So gehen wir vor",
+    "process": [
+      {
+        "title": "Vorhaben schildern",
+        "body": "Sie beschreiben Ihr Unternehmen, den geplanten Start und Ihre Fragen."
+      },
+      {
+        "title": "Steuerthemen ordnen",
+        "body": "Wir besprechen Steuerfragen und Rechnungen."
+      },
+      {
+        "title": "Belegablage einrichten",
+        "body": "Wir richten die Ablage für Ihre Belege ein."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Welche Steuerfragen sollte ich vor der Gründung klären?",
+        "answer": "Klären Sie Fragen zu Steuern, Rechnungen, Umsatzsteuer und Buchhaltung vor dem Start."
+      },
+      {
+        "question": "Unterstützen Sie bei FinanzOnline?",
+        "answer": "TODO_CLIENT"
+      },
+      {
+        "question": "Übernehmen Sie rechtliche Schritte bei der Gründung?",
+        "answer": "Rechtsberatung und notarielle Leistungen sind eigene Leistungen."
+      },
+      {
+        "question": "Nehmen Sie neue Gründungsmandate an?",
+        "answer": "TODO_CLIENT"
+      }
+    ],
+    "ctaTitle": "Gründung und Buchhaltung besprechen",
+    "ctaBody": "Schildern Sie Ihre geplante Gründung und halten Sie Ihre Fragen zu Steuern, Rechnungen und Buchhaltung bereit.",
+    "relatedLinkLabel": "Unternehmensgründung in Wien",
+    "related": [
+      "/steuerberatung-gruender-wien",
+      "/buchhaltung-wien",
+      "/steuerberatung-wien"
+    ]
+  }
 ];
 
 export const legalPages = [
   {
-    path: '/impressum',
-    title: 'Impressum | MINO Consulting KG',
-    metaDescription:
-      'Impressum von MINO Consulting KG in Wien mit Kontakt, Unternehmensdaten und rechtlichen Pflichtangaben.',
-    h1: 'Impressum',
-    intro:
-      'Offenlegung gemäß § 5 E-Commerce-Gesetz (ECG), § 14 UGB und § 25 Mediengesetz.',
-    sections: [
+    "path": "/impressum",
+    "title": "Impressum | MINO Consulting KG",
+    "metaDescription": "Impressum in Wien: Unternehmens- und Berufsangaben der MINO Consulting KG. Mag. Tomislav Siketic berät auf Deutsch und Kroatisch (BKS).",
+    "h1": "Impressum",
+    "intro": "Offenlegung gemäß § 5 E-Commerce-Gesetz (ECG), § 14 UGB und § 25 Mediengesetz.",
+    "sections": [
       {
-        title: 'Diensteanbieter / Medieninhaber',
-        items: [
-          'MINO Consulting KG',
-          'Geblergasse 95/8',
-          '1170 Wien',
-          'Österreich',
-        ],
+        "title": "Diensteanbieter / Medieninhaber",
+        "items": [
+          SITE_NAME,
+          OFFICE_ADDRESS,
+          "Österreich"
+        ]
       },
       {
-        title: 'Kontakt',
-        items: [
-          'Telefon: +43 1 90 680 200',
-          'Mobil: +43 660 21 99 444',
-          'E-Mail: office@mino-consulting.at',
-          'Web: www.mino-consulting.at',
-        ],
+        "title": "Kontakt",
+        "items": [
+          "Telefon: " + OFFICE_PHONE,
+          "Mobil: " + MOBILE_PHONE,
+          "E-Mail: " + CONTACT_EMAIL,
+          "Domain: www.mino-consulting.at"
+        ]
       },
       {
-        title: 'Firmenbuch',
-        items: [
-          'Firmenbuchnummer: FN 157894y',
-          'Firmenbuchgericht: Handelsgericht Wien',
-          'Rechtsform: Kommanditgesellschaft',
-          'Sitz: Wien',
-          'Eingetragen seit: 14. Juni 1997',
-        ],
+        "title": "Firmenbuch",
+        "items": [
+          "Firmenbuchnummer: " + verifiedBusinessFacts.commercialRegisterNumber,
+          "Firmenbuchgericht: " + verifiedBusinessFacts.commercialRegisterCourt,
+          "Rechtsform: " + verifiedBusinessFacts.legalForm,
+          "Sitz: " + verifiedBusinessFacts.registeredOffice,
+          "Eingetragen seit: " + formatRegisteredSince('de')
+        ]
       },
       {
-        title: 'Umsatzsteuer-Identifikationsnummer',
-        items: ['UID-Nr.: ATU10543606'],
+        "title": "Umsatzsteuer-Identifikationsnummer",
+        "items": [
+          "UID-Nr.: ATU10543606"
+        ]
       },
       {
-        title: 'Unbeschränkt haftende Gesellschafter',
-        items: ['Rulas GmbH (eingetragen am 28.04.2022)', 'Mag. Tomislav Siketic'],
+        "title": "Unbeschränkt haftende Gesellschafter",
+        "items": [
+          "Rulas GmbH (eingetragen am 28.04.2022)",
+          "Mag. Tomislav Siketic"
+        ]
       },
       {
-        title: 'Berufsrechtliche Angaben',
-        items: [
-          'Berufsbezeichnung: Steuerberater',
-          'Verleihungsstaat: Österreich',
-          'Berufsgruppe: Steuerberater:in nach dem Wirtschaftstreuhandberufsgesetz 2017 (WTBG 2017)',
-        ],
+        "title": "Berufsrechtliche Angaben",
+        "items": [
+          "Berufsbezeichnung: " + verifiedBusinessFacts.professionalTitle,
+          "Verleihungsstaat: Österreich",
+          "Berufsgruppe: " + verifiedBusinessFacts.professionalTitle + ":in nach dem Wirtschaftstreuhandberufsgesetz 2017 (WTBG 2017)"
+        ]
       },
       {
-        title: 'Mitgliedschaft',
-        items: [
-          'Kammer der Steuerberater:innen und Wirtschaftsprüfer:innen (KSW)',
-          'Schönbrunner Straße 222-228 / Stiege 1 / 6. OG',
-          '1120 Wien',
-          'www.ksw.or.at',
-        ],
+        "title": "Mitgliedschaft",
+        "items": [
+          verifiedBusinessFacts.professionalBody,
+          "Schönbrunner Straße 222-228 / Stiege 1 / 6. OG",
+          "1120 Wien",
+          "www.ksw.or.at"
+        ]
       },
       {
-        title: 'Aufsichtsbehörde',
-        items: ['Kammer der Steuerberater:innen und Wirtschaftsprüfer:innen (KSW)'],
+        "title": "Aufsichtsbehörde",
+        "items": [
+          verifiedBusinessFacts.professionalBody
+        ]
       },
       {
-        title: 'Anwendbare berufsrechtliche Vorschriften',
-        items: [
-          'Wirtschaftstreuhandberufsgesetz 2017 (WTBG 2017)',
-          'Wirtschaftstreuhandberufs-Ausübungsrichtlinie (WT-ARL)',
-          'Berufsordnung der KSW',
-          'Abrufbar unter: www.ksw.or.at',
-        ],
+        "title": "Anwendbare berufsrechtliche Vorschriften",
+        "items": [
+          "Wirtschaftstreuhandberufsgesetz 2017 (WTBG 2017)",
+          "Wirtschaftstreuhandberufs-Ausübungsrichtlinie (WT-ARL)",
+          "Berufsordnung der KSW",
+          "Abrufbar unter: www.ksw.or.at"
+        ]
       },
       {
-        title: 'Verbraucherstreitbeilegung',
-        items: [
-          'Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
-        ],
+        "title": "Verbraucherstreitbeilegung",
+        "items": [
+          "Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
+        ]
       },
       {
-        title: 'Urheberrecht',
-        items: [
-          'Inhalte und Gestaltung dieser Website sind urheberrechtlich geschützt. Eine Verwendung außerhalb der Grenzen des Urheberrechtsgesetzes bedarf der vorherigen schriftlichen Zustimmung der MINO Consulting KG.',
-        ],
+        "title": "Urheberrecht",
+        "items": [
+          "Das Urheberrecht schützt Inhalte und Gestaltung. Eine Nutzung außerhalb der gesetzlichen Grenzen braucht die schriftliche Zustimmung von MINO Consulting KG."
+        ]
       },
       {
-        title: 'Haftungsausschluss',
-        items: [
-          'Trotz sorgfältiger inhaltlicher Kontrolle übernehmen wir keine Haftung für die Inhalte externer Links. Für den Inhalt verlinkter Seiten sind ausschließlich deren Betreiber verantwortlich.',
-        ],
+        "title": "Haftungsausschluss",
+        "items": [
+          "Trotz sorgfältiger inhaltlicher Kontrolle übernehmen wir keine Haftung für die Inhalte externer Links. Für den Inhalt verlinkter Seiten sind ausschließlich deren Betreiber verantwortlich."
+        ]
       },
       {
-        title: 'Stand',
-        items: ['Mai 2026'],
-      },
-    ],
+        "title": "Stand",
+        "items": [
+          formatLegalVersion('de')
+        ]
+      }
+    ]
   },
   {
-    path: '/datenschutzerklaerung',
-    title: 'Datenschutzerklärung | MINO Consulting KG',
-    metaDescription:
-      'Datenschutzerklärung von MINO Consulting KG zu Websitezugriff, Kontaktaufnahme, Terminanfragen, Google Maps und lokalen Präferenzen.',
-    h1: 'Datenschutzerklärung',
-    intro:
-      'Diese Informationen beschreiben die technische Datenverarbeitung beim Besuch dieser Website und bei der Kontaktaufnahme mit MINO Consulting KG.',
-    tableOfContentsTitle: 'Inhalt',
-    tableOfContentsLabel: 'Inhaltsverzeichnis der Datenschutzerklärung',
-    sections: [
+    "path": "/datenschutzerklaerung",
+    "title": "Datenschutzerklärung | MINO Consulting KG",
+    "metaDescription": "Datenschutz bei MINO Consulting KG in Wien: Kontakt und Datenschutzeinstellungen. Mag. Tomislav Siketic berät auf Deutsch und Kroatisch (BKS).",
+    "h1": "Datenschutzerklärung",
+    "intro": "Diese Informationen beschreiben die technische Datenverarbeitung beim Zugriff und bei der Kontaktaufnahme mit MINO Consulting KG.",
+    "tableOfContentsTitle": "Inhalt",
+    "tableOfContentsLabel": "Inhaltsverzeichnis der Datenschutzerklärung",
+    "sections": [
       {
-        title: '1. Verantwortlicher',
-        paragraphs: [
-          'Verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Website ist die MINO Consulting KG, Geblergasse 95/8, 1170 Wien, Österreich.',
-        ],
+        "title": "1. Verantwortlicher",
+        "paragraphs": [
+          "Für personenbezogene Daten verantwortlich ist MINO Consulting KG.",
+          "Anschrift: " + OFFICE_ADDRESS
+        ]
       },
       {
-        title: '2. Kontaktinformationen',
-        paragraphs: [
-          'Datenschutzanfragen können Sie an office@mino-consulting.at oder telefonisch an +43 1 90 680 200 richten.',
-        ],
+        "title": "2. Kontakt",
+        "paragraphs": [
+          "Datenschutzanfragen richten Sie an die oben genannten Kontaktdaten."
+        ]
       },
       {
-        title: '3. Allgemeiner Websitezugriff und Serverprotokolle',
-        paragraphs: [
-          'Beim Aufruf der Website werden technisch erforderliche Verbindungsdaten übertragen. Dazu können insbesondere IP-Adresse, Zeitpunkt, aufgerufene Ressource, Referrer sowie Browser- und Geräteinformationen gehören.',
-          'Der Hosting-Anbieter kann solche Zugriffsdaten für die Auslieferung, Stabilität und Sicherheit der Website in Serverprotokollen verarbeiten. Die konkrete Speicherdauer richtet sich nach den technisch und rechtlich erforderlichen Vorgaben des Anbieters.',
-        ],
+        "title": "3. Verbindung und Serverprotokolle",
+        "paragraphs": [
+          "Beim Aufruf werden technisch erforderliche Verbindungsdaten übertragen. Dazu können insbesondere IP-Adresse, Zeitpunkt, aufgerufene Ressource, Referrer sowie Browser- und Geräteinformationen gehören.",
+          "Der Hosting-Anbieter kann solche Zugriffsdaten für Auslieferung, Stabilität und Sicherheit in Serverprotokollen verarbeiten. Die konkrete Speicherdauer richtet sich nach den technisch und rechtlich erforderlichen Vorgaben des Anbieters.",
+          "TODO_CLIENT"
+        ]
       },
       {
-        title: '4. Hosting',
-        paragraphs: [
-          'Die Website wird über GitHub Pages unter ristohajdukovic.github.io/minoconsult bereitgestellt. Der Hosting-Anbieter kann Verbindungs- und Zugriffsdaten verarbeiten.',
-          'Einzelheiten zu Anbieterbezeichnung, Vertragsgrundlagen und Protokollaufbewahrung werden vor der endgültigen rechtlichen Freigabe geprüft.',
-        ],
+        "title": "4. Hosting",
+        "paragraphs": [
+          "GitHub Pages stellt die Dateien unter ristohajdukovic.github.io/minoconsult bereit. Der Hosting-Anbieter kann Verbindungs- und Zugriffsdaten verarbeiten.",
+          "TODO_CLIENT"
+        ]
       },
       {
-        title: '5. Kontakt per Telefon',
-        paragraphs: [
-          'Wenn Sie telefonisch Kontakt aufnehmen, werden die von Ihnen mitgeteilten Angaben zur Bearbeitung Ihrer Anfrage und für erforderliche Anschlusskommunikation verwendet. Welche Angaben verarbeitet werden, hängt vom Inhalt des Gesprächs ab.',
-        ],
+        "title": "5. Kontakt per Telefon",
+        "paragraphs": [
+          "Wenn Sie telefonisch Kontakt aufnehmen, werden die von Ihnen mitgeteilten Angaben zur Bearbeitung Ihrer Anfrage und für erforderliche Anschlusskommunikation verwendet. Welche Angaben verarbeitet werden, hängt vom Inhalt des Gesprächs ab."
+        ]
       },
       {
-        title: '6. Kontakt per E-Mail',
-        paragraphs: [
-          'Wenn Sie eine E-Mail senden, werden Ihre Absenderadresse, der Nachrichteninhalt und weitere von Ihnen übermittelte Angaben zur Bearbeitung der Anfrage und für erforderliche Anschlusskommunikation verarbeitet.',
-          'Der Anbieter, über den office@mino-consulting.at betrieben wird, und die konkrete Aufbewahrungsdauer sind noch rechtlich und organisatorisch zu bestätigen.',
-        ],
+        "title": "6. Kontakt per E-Mail",
+        "paragraphs": [
+          "Wenn Sie eine E-Mail senden, werden Ihre Absenderadresse, der Nachrichteninhalt und weitere von Ihnen übermittelte Angaben zur Bearbeitung der Anfrage und für erforderliche Anschlusskommunikation verarbeitet.",
+          "TODO_CLIENT"
+        ]
       },
       {
-        title: '7. Vorbereitung einer Terminanfrage über die Website',
-        paragraphs: [
-          'Das Formular bereitet aus Ihren Angaben eine E-Mail-Anfrage vor. Sie entscheiden selbst, ob Sie diese in Ihrer E-Mail-Anwendung öffnen und absenden. Die Website stellt die Anfrage nicht als bestätigten Termin dar und übermittelt die Formulardaten nicht an eine Website-Datenbank.',
-          'Während das Formular geöffnet ist, liegen die Angaben vorübergehend im Browserzustand. Sie werden nicht im lokalen Speicher abgelegt. Erst wenn Sie die vorbereitete Nachricht absenden, wird die E-Mail über die von Ihnen und MINO Consulting KG verwendeten E-Mail-Systeme verarbeitet.',
-        ],
+        "title": "7. Terminanfrage",
+        "paragraphs": [
+          "Das Formular bereitet aus Ihren Angaben eine E-Mail-Anfrage vor. Sie entscheiden selbst, ob Sie diese in Ihrer E-Mail-Anwendung öffnen und absenden. Die Formulardaten werden nicht an eine Datenbank übermittelt.",
+          "Während das Formular geöffnet ist, liegen die Angaben vorübergehend im Browserzustand. Sie werden nicht im lokalen Speicher abgelegt. Erst wenn Sie die vorbereitete Nachricht absenden, wird die E-Mail über die von Ihnen und MINO Consulting KG verwendeten E-Mail-Systeme verarbeitet."
+        ]
       },
       {
-        title: '8. Google Maps nach ausdrücklicher Einwilligung',
-        paragraphs: [
-          'Die eingebettete Karte von Google Maps bleibt zunächst blockiert. Sie wird erst geladen, wenn Sie „Google Maps laden“ wählen oder Google Maps in den Datenschutzeinstellungen aktivieren.',
-          'Beim Laden wird eine Verbindung zu Google hergestellt. Dabei können technische Daten wie Ihre IP-Adresse an Google übertragen werden. Die Einwilligung kann jederzeit in den Datenschutzeinstellungen widerrufen werden; die Karte wird dann unmittelbar entfernt und bleibt bei künftigen Aufrufen blockiert.',
-        ],
+        "title": "8. Google Maps nach Ihrer Zustimmung",
+        "paragraphs": [
+          "Google Maps bleibt zunächst gesperrt. Die Karte wird geladen, wenn Sie „Google Maps laden“ wählen oder Google Maps in den Datenschutzeinstellungen aktivieren.",
+          "Beim Laden wird eine Verbindung zu Google hergestellt. Dabei können technische Daten wie Ihre IP-Adresse an Google übertragen werden. Sie können Ihre Einwilligung jederzeit in den Datenschutzeinstellungen widerrufen; die Karte wird dann unmittelbar entfernt und bleibt bei künftigen Besuchen gesperrt."
+        ]
       },
       {
-        title: '9. Lokaler Speicher für Datenschutzeinstellungen',
-        paragraphs: [
-          'Für eine aktivierte Google-Maps-Karte speichert die Website im lokalen Speicher des Browsers unter dem Schlüssel mino_privacy_preferences_v1 ausschließlich die Einstellung googleMaps: true. Die Einstellung enthält keine persönlichen Formulardaten, Kennung oder Zeitangabe.',
-          'Wenn Sie Google Maps deaktivieren, wird diese gespeicherte Erlaubnis entfernt.',
-        ],
+        "title": "9. Lokale Datenschutzeinstellungen",
+        "paragraphs": [
+          "Für eine aktivierte Google-Maps-Karte wird im lokalen Speicher des Browsers unter dem Schlüssel mino_privacy_preferences_v1 ausschließlich die Einstellung googleMaps: true gespeichert. Die Einstellung enthält keine persönlichen Formulardaten, Kennung oder Zeitangabe.",
+          "Wenn Sie Google Maps deaktivieren, wird diese gespeicherte Erlaubnis entfernt."
+        ]
       },
       {
-        title: '10. Lokal bereitgestellte Schriftarten',
-        paragraphs: [
-          'Die verwendeten Schriftarten Source Serif 4 und Figtree werden von dieser Website selbst bereitgestellt. Für die Darstellung der Schrift wird keine Verbindung zu Google Fonts oder einem anderen Schrift-CDN hergestellt.',
-        ],
+        "title": "10. Schriftarten",
+        "paragraphs": [
+          "Source Serif 4 und Figtree werden lokal geladen. Dabei wird keine Verbindung zu Google Fonts oder einem anderen Schrift-CDN hergestellt."
+        ]
       },
       {
-        title: '11. Lokal bereitgestellte Bilder',
-        paragraphs: [
-          'Die auf der Website angezeigten Bilddateien werden lokal mit der Website ausgeliefert. Beim Laden dieser Dateien wird keine Verbindung zu Unsplash oder einem externen Bild-CDN hergestellt.',
-        ],
+        "title": "11. Bilder",
+        "paragraphs": [
+          "Bilddateien werden lokal geladen. Dabei wird keine Verbindung zu Unsplash oder einem externen Bild-CDN hergestellt."
+        ]
       },
       {
-        title: '12. Externe Links',
-        paragraphs: [
-          'Die Website enthält Links zu externen Angeboten, etwa Google Maps oder der KSW. Eine Verbindung zum externen Anbieter entsteht erst, wenn Sie einen solchen Link aktivieren. Nach dem Verlassen dieser Website gelten die Datenschutzinformationen des jeweiligen Anbieters.',
-        ],
+        "title": "12. Externe Links",
+        "paragraphs": [
+          "Externe Links führen etwa zu Google Maps oder zur KSW. Eine Verbindung zum jeweiligen Anbieter entsteht, wenn Sie den Link öffnen. Danach gelten die Datenschutzinformationen des Anbieters."
+        ]
       },
       {
-        title: '13. Rechte betroffener Personen',
-        paragraphs: [
-          'Im Rahmen der gesetzlichen Voraussetzungen können Sie Auskunft, Berichtigung, Löschung oder Einschränkung der Verarbeitung verlangen. Soweit anwendbar, können Sie außerdem Datenübertragbarkeit verlangen oder einer Verarbeitung widersprechen.',
-          'Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt davon unberührt. Anfragen richten Sie bitte an office@mino-consulting.at.',
-        ],
+        "title": "13. Ihre Rechte",
+        "paragraphs": [
+          "Im Rahmen der gesetzlichen Voraussetzungen können Sie Auskunft, Berichtigung, Löschung oder Einschränkung der Verarbeitung verlangen. Soweit anwendbar, können Sie außerdem Datenübertragbarkeit verlangen oder einer Verarbeitung widersprechen.",
+          "Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt davon unberührt.",
+          "Datenschutzanfragen richten Sie an die oben genannten Kontaktdaten."
+        ]
       },
       {
-        title: '14. Beschwerde bei der österreichischen Datenschutzbehörde',
-        paragraphs: [
-          'Wenn Sie der Ansicht sind, dass die Verarbeitung Ihrer personenbezogenen Daten gegen Datenschutzrecht verstößt, können Sie Beschwerde bei der österreichischen Datenschutzbehörde erheben. Aktuelle Kontaktinformationen finden Sie auf der Website der Datenschutzbehörde.',
-        ],
+        "title": "14. Beschwerde bei der Datenschutzbehörde",
+        "paragraphs": [
+          "Wenn Sie der Ansicht sind, dass die Verarbeitung Ihrer personenbezogenen Daten gegen Datenschutzrecht verstößt, können Sie Beschwerde bei der österreichischen Datenschutzbehörde erheben. Aktuelle Kontaktinformationen veröffentlicht die Behörde."
+        ]
       },
       {
-        title: '15. Sicherheit',
-        paragraphs: [
-          'Für die Website werden angemessene technische und organisatorische Maßnahmen eingesetzt, um Daten im Rahmen der technischen Möglichkeiten vor Verlust, unbefugtem Zugriff und Veränderung zu schützen. Eine vollständig risikofreie Datenübertragung kann nicht zugesichert werden.',
-        ],
+        "title": "15. Sicherheit",
+        "paragraphs": [
+          "Wir setzen angemessene technische und organisatorische Maßnahmen ein, um Daten im Rahmen der technischen Möglichkeiten vor Verlust, unbefugtem Zugriff und Veränderung zu schützen. Eine vollständig risikofreie Datenübertragung können wir nicht zusichern."
+        ]
       },
       {
-        title: '16. Änderungen dieser Datenschutzerklärung',
-        paragraphs: [
-          'Diese Datenschutzerklärung wird angepasst, wenn sich technische Funktionen, eingesetzte Anbieter oder rechtliche Anforderungen ändern. Die jeweils aktuelle Fassung ist auf dieser Seite abrufbar.',
-        ],
+        "title": "16. Änderungen der Datenschutzhinweise",
+        "paragraphs": [
+          "Bei Änderungen der Funktionen, Anbieter oder Rechtslage aktualisieren wir diese Hinweise. Es gilt die zuletzt veröffentlichte Fassung."
+        ]
       },
       {
-        title: '17. Versionsstand',
-        paragraphs: ['Juli 2026'],
-      },
-    ],
-  },
+        "title": "17. Versionsstand",
+        "paragraphs": [
+          formatLegalVersion('de')
+        ]
+      }
+    ]
+  }
 ];

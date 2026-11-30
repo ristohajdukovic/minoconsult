@@ -1,9 +1,11 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { allPages, homeContentByLanguage } from '../src/config/routes.js';
+import { filterTodoClientContent } from '../src/config/content.js';
 import {
   ADVISER_PORTRAIT_PATH,
   CONSULTATION_LANGUAGE_LABELS,
+  CONSULTATION_LANGUAGE_PHRASES,
   CONTACT_EMAIL,
   formatMeetingHours,
   HERO_IMAGE_PATH,
@@ -34,21 +36,34 @@ function stringsIn(value) {
   return [];
 }
 
+function stringsForKeys(value, keyPattern, matches = []) {
+  if (!value || typeof value !== 'object') return matches;
+  for (const [key, item] of Object.entries(value)) {
+    if (typeof item === 'string' && keyPattern.test(key)) matches.push(item);
+    else stringsForKeys(item, keyPattern, matches);
+  }
+  return matches;
+}
+
 const marketingPages = allPages.filter((page) => page.kind !== 'legal');
 const marketingText = marketingPages.flatMap(stringsIn).join('\n');
+const allContentText = allPages.flatMap(stringsIn).join('\n');
 const prohibitedGenericPhrases = [
   /maßgeschneiderte lösungen/i,
   /individuelle lösungen/i,
   /ganzheitliche beratung/i,
   /ihr verlässlicher partner/i,
   /höchste qualität/i,
+  /im vereinbarten umfang/i,
   /maximale sicherheit/i,
   /individualna rješenja/i,
+  /(?:u )?dogovorenom opsegu/i,
   /profesionalno knjigovodstvo/i,
   /spremni za sljedeći korak/i,
 ];
 
 check(!/\b(?:TODO|TBD|Lorem ipsum|PLACEHOLDER)\b/i.test(marketingText), 'Public marketing content has no visible placeholder or TODO text');
+check(!/\bTODO_CLIENT\b/.test(allContentText), 'Unconfirmed client content is filtered from all route data');
 check(!/\[(?:ZIELGRUPPE|CILJNA SKUPINA|[A-Z_]{3,})\]/.test(marketingText), 'Public marketing content has no bracketed content variables');
 for (const pattern of prohibitedGenericPhrases) {
   check(!pattern.test(marketingText), `Prohibited generic phrase is absent: ${pattern}`);
@@ -56,6 +71,11 @@ for (const pattern of prohibitedGenericPhrases) {
 
 for (const language of ['de', 'hr']) {
   const home = homeContentByLanguage[language];
+  const languageCopy = allPages.filter((page) => page.language === language).flatMap(stringsIn).join('\n');
+  const selfReferencePatterns = language === 'de'
+    ? [/\bwebsite\b/i, /\bwebseite\b/i, /\bdiese\s+seite\b/i, /\bdie\s+übersichten\b/i, /\bdiese\s+beschreibung\b/i]
+    : [/\bweb[\s-]?stranica\b/i, /\bstranica\b/i];
+  check(selfReferencePatterns.every((pattern) => !pattern.test(languageCopy)), `${language} content has no website or page self-reference`);
   check(home.hero.eyebrow == null && typeof home.hero.title === 'string' && Boolean(home.hero.body) && home.hero.note == null, `${language} hero has a plain H1 and no duplicate booking caveat`);
   check(!HERO_IMAGE_PATH || Boolean(getApprovedImage('heroImage', language)?.alt), `${language} approved hero photography requires localized alt text`);
   check(home.about.eyebrow == null && Boolean(home.about.principalName && home.about.principalRole && home.about.summary), `${language} About section uses the adviser hierarchy without an eyebrow label`);
@@ -67,6 +87,7 @@ for (const language of ['de', 'hr']) {
   check(home.booking.responseBadge == null, `${language} booking dialog has no badge copy`);
   check(/09:00–18:00/.test(formatMeetingHours(language)), `${language} meeting hours format from MEETING_HOURS`);
   check(Boolean(CONSULTATION_LANGUAGE_LABELS[language]), `${language} consultation languages have a localized display label`);
+  check(Boolean(CONSULTATION_LANGUAGE_PHRASES[language]), `${language} consultation languages have a localized sentence form`);
   check(!ADVISER_PORTRAIT_PATH || Boolean(getApprovedImage('adviserPortrait', language)?.alt), `${language} approved adviser photography requires localized alt text`);
   check(home.contact.cards.some((item) => item.value === CONTACT_EMAIL), `${language} home reads email from shared configuration`);
   check(home.contact.cards.some((item) => item.value === OFFICE_PHONE), `${language} home reads office phone from shared configuration`);
@@ -76,7 +97,8 @@ for (const language of ['de', 'hr']) {
   check(!/website|web-stranica/i.test(`${home.contact.body} ${home.faq.items.map((item) => item.answer).join(' ')}`), `${language} marketing copy does not refer to the website`);
   check(home.booking.preferenceNote == null && !/bestätig|potvr/i.test(home.booking.successBody), `${language} confirmation caveat appears once in the booking form`);
   check((/unverbindliche Wünsche/i.test(home.booking.disclaimer) && /bestätig/i.test(home.booking.disclaimer))
-    || (/neobvezujuće želje/i.test(home.booking.disclaimer) && /potvr/i.test(home.booking.disclaimer)), `${language} appointment dialog states its preference and confirmation caveat once`);
+    || (/neobvezujuće(?: su)? želje/i.test(home.booking.disclaimer) && /potvr/i.test(home.booking.disclaimer)), `${language} appointment dialog states its preference and confirmation caveat once`);
+  check(home.faq.items.length >= 4, `${language} home FAQ keeps at least four confirmed answers visible`);
   check(language === 'de'
     ? home.booking.intro === 'Nennen Sie uns kurz Ihr Anliegen. Wir bereiten eine E-Mail vor, die Sie vor dem Senden prüfen können.'
     : home.booking.intro === 'Ukratko nam opišite svoj upit. Pripremit ćemo e-poruku koju možete provjeriti prije slanja.', `${language} appointment dialog uses the approved concise introduction`);
@@ -86,10 +108,35 @@ for (const language of ['de', 'hr']) {
   check(!/(Termin jetzt buchen|Jetzt buchen)/i.test(stringsIn(home.cta).join(' ')), `${language} CTA does not imply a confirmed booking`);
   check(home.value == null, `${language} home no longer contains the duplicated intro/value section`);
   check(home.services.length === 5 && new Set(home.services.map((service) => service.path)).size === 5, `${language} homepage has five distinct primary service destinations`);
-  check(home.services.every((service) => service.body.split(/[.!?]+/).filter(Boolean).length <= 2), `${language} homepage service descriptions use no more than two sentences`);
+  check(home.services.every((service) => service.body.split(/[.!?]+/).filter(Boolean).length === 1), `${language} homepage service descriptions use one sentence each`);
   const bookkeepingCopy = stringsIn(home.services[0]).join(' ');
   check(language === 'de' ? !/Lohnverrechnung/i.test(bookkeepingCopy) : !/obračun plaća/i.test(bookkeepingCopy), `${language} bookkeeping card does not duplicate payroll`);
 }
+
+const filteredFixture = filterTodoClientContent({
+  list: ['Freigegeben', 'TODO_CLIENT'],
+  faq: [
+    { question: 'Offene Frage?', answer: 'TODO_CLIENT' },
+    { question: 'Beantwortete Frage?', answer: 'Freigegebene Antwort' },
+  ],
+});
+check(JSON.stringify(filteredFixture) === JSON.stringify({
+  list: ['Freigegeben'],
+  faq: [{ question: 'Beantwortete Frage?', answer: 'Freigegebene Antwort' }],
+}), 'Shared content filter removes unknown list entries and FAQ items');
+
+function htmlFilesUnder(directory) {
+  if (!existsSync(directory)) return [];
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const entryPath = resolve(directory, entry.name);
+    if (entry.isDirectory()) return htmlFilesUnder(entryPath);
+    return entry.isFile() && entry.name.endsWith('.html') ? [entryPath] : [];
+  });
+}
+
+const builtHtml = htmlFilesUnder(resolve('dist'));
+check(builtHtml.length > 0, 'Generated route HTML exists before checking for unconfirmed client content');
+check(builtHtml.every((path) => !/\bTODO_CLIENT\b/.test(readFileSync(path, 'utf8'))), 'TODO_CLIENT never reaches generated route HTML');
 
 for (const [label, path] of [
   ['hero image', HERO_IMAGE_PATH],
@@ -127,14 +174,24 @@ check(!/(Antwort (?:innerhalb|in) \d|odgovor (?:u|unutar) \d)/i.test(marketingTe
 check(!/(poreski savetnik|savetnik|preduzeće|izveštaj)/i.test(marketingPages.filter((page) => page.language === 'hr').flatMap(stringsIn).join(' ')), 'Croatian content contains no prohibited Serbian ekavian forms');
 
 const servicePages = allPages.filter((page) => page.kind === 'service');
+check(allPages.every((page) => page.kind !== 'service' || page.faq == null || page.faq.length >= 2), 'Service routes omit FAQ data when fewer than two confirmed answers remain');
+check(allPages.every((page) => page.metaDescription.length >= 120 && page.metaDescription.length <= 160), 'Every route meta description is 120 to 160 characters');
 const normalizedIntros = servicePages.map((page) => page.intro.toLocaleLowerCase(page.language).replace(/\s+/g, ' ').trim());
 check(new Set(normalizedIntros).size === normalizedIntros.length, 'No service page duplicates another service introduction');
+
+const headings = allPages.flatMap((page) => stringsForKeys(page, /(?:title|h1)$/i));
+check(headings.every((heading) => !/\.$/.test(heading.trim())), 'Headings do not end with full stops');
 
 for (const page of servicePages) {
   check(Boolean(page.h1 && page.ctaTitle && page.ctaBody), `${page.path} has an H1 and contextual primary CTA`);
   check(page.related.length > 0 && page.relatedLinkLabel, `${page.path} has meaningful related-service linking`);
   check(page.clientProvides?.length > 0 && page.limitations?.length > 0, `${page.path} explains client inputs and limitations`);
   check(page.related.every((path) => page.language === 'hr' ? path.startsWith('/hr/') : !path.startsWith('/hr/')), `${page.path} related links stay in the same language`);
+  for (const key of ['whoFor', 'included', 'clientProvides', 'limitations']) {
+    const entries = page[key] ?? [];
+    const firstWords = entries.map((entry) => entry.toLocaleLowerCase(page.language).match(/[\p{L}\p{N}]+/u)?.[0]);
+    check(firstWords.every((word, index) => index === 0 || word !== firstWords[index - 1]), `${page.path} ${key} avoids repeated list openings`);
+  }
 }
 
 const legalPages = allPages.filter((page) => page.kind === 'legal');

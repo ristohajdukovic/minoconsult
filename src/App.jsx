@@ -53,23 +53,6 @@ const languages = [
   { code: 'hr', label: 'HR' },
 ];
 
-const pageUi = {
-  de: {
-    book: 'Erstgespräch anfragen', contact: 'Kontakt aufnehmen',
-    faq: 'Häufige Fragen zu', faqBody: 'Antworten zu Unterlagen, Zuständigkeiten und dem möglichen Leistungsumfang.',
-    related: 'Im Zusammenhang relevant', home: 'Zur Startseite',
-    relatedLabel: 'Sachlich verwandte Leistungen', legal: 'Rechtliches',
-    provides: 'Was Sie üblicherweise bereitstellen', limits: 'Wichtige Abgrenzung',
-  },
-  hr: {
-    book: 'Zatražite prvi razgovor', contact: 'Obratite nam se',
-    faq: 'Česta pitanja:', faqBody: 'Odgovori o dokumentaciji, odgovornostima i mogućem opsegu usluge.',
-    related: 'Povezano s ovom uslugom', home: 'Na početnu stranicu',
-    relatedLabel: 'Sadržajno povezane usluge', legal: 'Pravne informacije',
-    provides: 'Što obično trebate dostaviti', limits: 'Važno razgraničenje',
-  },
-};
-
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function getRouteHref(path) {
@@ -349,7 +332,7 @@ function LanguageSwitcher({ page, label }) {
 function BrandLogo({ routePath, language, onClick }) {
   const homePath = language === 'hr' ? '/hr/' : '/';
   return (
-    <a href={routePath === homePath ? '#top' : getRouteHref(homePath)} className="brand-logo" onClick={onClick} aria-label="MINO Consulting KG">
+    <a href={routePath === homePath ? '#top' : getRouteHref(homePath)} className="brand-logo" onClick={onClick} aria-label={verifiedBusinessFacts.companyName}>
       <img src={`${import.meta.env.BASE_URL}brand/mino-logo.svg`} alt="" width="344" height="143" />
     </a>
   );
@@ -694,7 +677,6 @@ function Services({ t, language }) {
       <div className="section-shell services-shell">
         <div className="services-intro">
           <h2>{t.servicesIntro.title}</h2>
-          <p>{t.servicesIntro.body}</p>
         </div>
 
         <div className="service-list">
@@ -850,7 +832,7 @@ function SeoCheckBlock({ title, items, language }) {
 
 function SeoLandingPage({ page, onBook }) {
   const relatedPages = page.related.map((path) => getPageByPath(path)).filter(Boolean);
-  const ui = pageUi[page.language];
+  const ui = homeContentByLanguage[page.language].servicePageUi;
   const homePath = page.language === 'hr' ? '/hr/' : '/';
 
   return (
@@ -918,14 +900,15 @@ function SeoLandingPage({ page, onBook }) {
 
       <section className="section-spacious">
         <div className="section-shell">
-          <div className="faq-layout">
-            <div className="faq-intro">
-              <h2>{ui.faq} {page.eyebrow}</h2>
-              <p className="mt-5 text-forest/70">{ui.faqBody}</p>
-            </div>
+          {page.faq?.length >= 2 && (
+            <div className="faq-layout">
+              <div className="faq-intro">
+                <h2>{ui.faq}</h2>
+              </div>
 
-            <FaqAccordion items={page.faq} language={page.language} idPrefix={`seo-${page.path.slice(1).replaceAll('/', '-')}`} />
-          </div>
+              <FaqAccordion items={page.faq} language={page.language} idPrefix={`seo-${page.path.slice(1).replaceAll('/', '-')}`} />
+            </div>
+          )}
 
           <nav className="seo-related-links" aria-label={ui.relatedLabel}>
             <h3 className="seo-related-heading">{ui.related}</h3>
@@ -1039,7 +1022,7 @@ function SiteFooter({ t, onPrivacySettings }) {
   const labels = getContactLabels(t);
   const legalHrefs = getLegalHrefs(t.language);
   const servicePages = servicePagesByLanguage[t.language];
-  const legalLabel = pageUi[t.language].legal;
+  const legalLabel = homeContentByLanguage[t.language].servicePageUi.legal;
 
   return (
     <footer className="site-footer">

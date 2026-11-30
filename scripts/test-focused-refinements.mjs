@@ -59,22 +59,22 @@ try {
     {
       path: '/',
       heroTitle: 'Steuerberatung und Buchhaltung in Wien',
-      heroBody: 'MINO Consulting KG unterstützt Unternehmen bei laufender Buchhaltung, Lohnverrechnung, Jahresabschluss und konkreten Steuerfragen. Im Erstgespräch klären wir den Bedarf und die benötigten Unterlagen.',
+      heroBody: 'Wir übernehmen Ihre Arbeitnehmerveranlagung, Steuererklärung und Buchhaltung. Für Privatpersonen, Kleinunternehmer und kleine Unternehmen in Wien. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).',
       role: 'Steuerberater',
-      aboutSummary: 'MINO Consulting KG unterstützt bei Buchhaltung, Lohnverrechnung, Jahresabschluss und konkreten Steuer- oder Gründungsfragen.',
+      aboutSummary: 'Er berät Privatpersonen und Unternehmen zu Buchhaltung und Steuerfragen.',
       legalPath: '/minoconsult/impressum',
       hours: 'Montag, Mittwoch und Freitag, 09:00–18:00 Uhr',
-      languages: 'Deutsch · Kroatisch (BKS)',
+      languages: 'Deutsch und Kroatisch (BKS)',
     },
     {
       path: '/hr/',
       heroTitle: 'Porezno savjetovanje i knjigovodstvo u Beču',
-      heroBody: 'MINO Consulting KG pruža podršku poduzećima pri tekućem knjigovodstvu, obračunu plaća, godišnjem obračunu i konkretnim poreznim pitanjima. Na prvom razgovoru utvrđujemo potrebe i potrebnu dokumentaciju.',
+      heroBody: 'Pripremamo Arbeitnehmerveranlagung (ponovni obračun poreza na plaću za zaposlene u Austriji za kalendarsku godinu), porezne prijave i vodimo knjigovodstvo. Za zaposlene i druge privatne osobe, male poduzetnike (Kleinunternehmer) i mala poduzeća u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).',
       role: 'Porezni savjetnik',
-      aboutSummary: 'MINO Consulting KG pruža podršku pri knjigovodstvu, obračunu plaća, godišnjem obračunu te konkretnim poreznim pitanjima ili pitanjima pri osnivanju.',
+      aboutSummary: 'Savjetuje privatne osobe i poduzeća o knjigovodstvu i poreznim pitanjima.',
       legalPath: '/minoconsult/hr/impressum',
       hours: 'ponedjeljak, srijeda i petak, 09:00–18:00',
-      languages: 'njemački · hrvatski (BHS)',
+      languages: 'njemački i hrvatski (BKS)',
     },
   ]) {
     await openPage(mobilePage, language.path);

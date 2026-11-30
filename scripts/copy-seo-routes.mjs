@@ -106,7 +106,7 @@ function structuredDataForPage(page) {
   ];
 
   const faqItems = page.faq?.items ?? page.faq;
-  if (Array.isArray(faqItems) && faqItems.length > 0) {
+  if (Array.isArray(faqItems) && faqItems.length >= 2) {
     schemas.push({
       '@context': 'https://schema.org',
       '@type': 'FAQPage',

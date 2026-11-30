@@ -14,6 +14,16 @@ export const OFFICE_POSTAL_CODE = '1170';
 export const OFFICE_CITY = 'Wien';
 export const OFFICE_COUNTRY = 'AT';
 export const SUPPORTED_LANGUAGES = Object.freeze(['de', 'hr']);
+export const LEGAL_VERSION_DATE = Object.freeze({ year: 2026, month: 11 });
+
+export function formatLegalVersion(language) {
+  const monthNames = {
+    de: { 11: 'November' },
+    hr: { 11: 'Studeni' },
+  };
+  const month = monthNames[language]?.[LEGAL_VERSION_DATE.month] ?? monthNames.de[LEGAL_VERSION_DATE.month];
+  return `${month} ${LEGAL_VERSION_DATE.year}`;
+}
 // Meeting hours confirmed by the client (docs/client-facts.md, 29 Nov 2026).
 // Days are schema.org DayOfWeek names, so each entry maps directly to an
 // openingHoursSpecification; formatMeetingHours localizes the day names.
@@ -49,8 +59,12 @@ export function formatMeetingHours(language) {
 
 // Display labels for verifiedBusinessFacts.consultationLanguages (language codes).
 export const CONSULTATION_LANGUAGE_LABELS = Object.freeze({
-  de: 'Deutsch · Kroatisch (BKS)',
-  hr: 'njemački · hrvatski (BHS)',
+  de: 'Deutsch und Kroatisch (BKS)',
+  hr: 'njemački i hrvatski (BKS)',
+});
+export const CONSULTATION_LANGUAGE_PHRASES = Object.freeze({
+  de: CONSULTATION_LANGUAGE_LABELS.de,
+  hr: 'njemačkom i hrvatskom (BKS)',
 });
 export const MAP_EXTERNAL_URL = 'https://www.google.com/maps/search/?api=1&query=Geblergasse%2095%2F8%2C%201170%20Wien';
 export const MAP_EMBED_URL = 'https://www.google.com/maps?q=Geblergasse%2095%2F8%2C%201170%20Wien&output=embed';

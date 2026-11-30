@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FOCUSABLE_SELECTOR, lockBodyScroll } from '../accessibility/dialog.js';
 import Icon from './Icon.jsx';
 import { CONTACT_EMAIL, OFFICE_PHONE_HREF } from '../config/site.js';
+import { verifiedBusinessFacts } from '../config/verifiedBusinessFacts.js';
 
 const X = (props) => <Icon name="x" {...props} />;
 const Mail = (props) => <Icon name="mail" {...props} />;
@@ -18,13 +19,19 @@ function getRouteHref(path) {
 
 export default function BookingModal({ t, language, isOpen, onClose }) {
   const today = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const modes = useMemo(() => {
+    if (!Array.isArray(verifiedBusinessFacts.consultationFormats)) return [];
+    return verifiedBusinessFacts.consultationFormats
+      .map((format) => t.booking.modeLabels[format])
+      .filter(Boolean);
+  }, [t.booking.modeLabels]);
   const dialogRef = useRef(null);
   const titleRef = useRef(null);
   const errorSummaryRef = useRef(null);
   const initialForm = useMemo(
     () => ({
       service: t.booking.services[0],
-      mode: t.booking.modes[0],
+      mode: modes[0] ?? '',
       date: '',
       time: '',
       name: '',
@@ -33,7 +40,7 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
       phone: '',
       message: '',
     }),
-    [t],
+    [modes, t],
   );
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
@@ -117,7 +124,7 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
 
   const emailBody = [
     `${t.booking.serviceLabel}: ${form.service}`,
-    `${t.booking.modeLabel}: ${form.mode}`,
+    ...(form.mode ? [`${t.booking.modeLabel}: ${form.mode}`] : []),
     `${t.booking.dateLabel}: ${form.date || '-'}`,
     `${t.booking.timeLabel}: ${form.time || '-'}`,
     `${t.booking.nameLabel}: ${form.name}`,
@@ -164,6 +171,17 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
     name: t.booking.nameLabel,
     email: t.booking.emailLabel,
   };
+  const bookingSummary = [
+    [t.booking.serviceLabel, form.service],
+    ...(form.mode ? [[t.booking.modeLabel, form.mode]] : []),
+    [t.booking.dateLabel, form.date || '-'],
+    [t.booking.timeLabel, form.time || '-'],
+    [t.booking.nameLabel, form.name],
+    [t.booking.companyLabel, form.company || '-'],
+    [t.booking.emailLabel, form.email],
+    [t.booking.phoneLabel, form.phone || '-'],
+    [t.booking.messageLabel, form.message || '-'],
+  ];
 
   return (
     <div className="booking-overlay">
@@ -193,17 +211,7 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
             <p className="mt-3 text-forest/70">{t.booking.successBody}</p>
             <p className="booking-disclaimer">{t.booking.disclaimer}</p>
             <dl className="mt-6 grid gap-3 rounded-md border border-forest/50 bg-cream p-4 text-sm sm:grid-cols-2">
-              {[
-                [t.booking.serviceLabel, form.service],
-                [t.booking.modeLabel, form.mode],
-                [t.booking.dateLabel, form.date || '-'],
-                [t.booking.timeLabel, form.time || '-'],
-                [t.booking.nameLabel, form.name],
-                [t.booking.companyLabel, form.company || '-'],
-                [t.booking.emailLabel, form.email],
-                [t.booking.phoneLabel, form.phone || '-'],
-                [t.booking.messageLabel, form.message || '-'],
-              ].map(([label, value]) => (
+              {bookingSummary.map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-xs font-bold uppercase tracking-[0.14em] text-forest/70">{label}</dt>
                   <dd className="mt-1 font-semibold text-forest">{value}</dd>
@@ -329,22 +337,24 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
               </label>
             </div>
 
-            <fieldset id="booking-mode">
-              <legend className="form-label">{t.booking.modeLabel}</legend>
-              <div className="grid gap-2 sm:grid-cols-3">
-                {t.booking.modes.map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    className={`choice-button ${form.mode === mode ? 'is-active' : ''}`}
-                    aria-pressed={form.mode === mode}
-                    onClick={() => updateField('mode', mode)}
-                  >
-                    {mode}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            {modes.length > 0 && (
+              <fieldset id="booking-mode">
+                <legend className="form-label">{t.booking.modeLabel}</legend>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {modes.map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      className={`choice-button ${form.mode === mode ? 'is-active' : ''}`}
+                      aria-pressed={form.mode === mode}
+                      onClick={() => updateField('mode', mode)}
+                    >
+                      {mode}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
 
             <div className="booking-preference-group">
               <div className="booking-field-pair">

@@ -255,6 +255,7 @@ for (const page of allPages) {
         check(organization?.areaServed?.name === 'Wien', `${page.path} service area is Wien`);
         check(website?.['@id'] === `${SITE_ORIGIN}/#website` && website?.publisher?.['@id'] === organization?.['@id'], `${page.path} WebSite points to the organization`);
         check(currentPage?.inLanguage === lang && currentPage?.isPartOf?.['@id'] === website?.['@id'] && currentPage?.about?.['@id'] === organization?.['@id'], `${page.path} WebPage is linked to site and organization`);
+        check(currentPage?.description === page.metaDescription, `${page.path} WebPage description matches its route metadata`);
         const alternatePath = page.language === 'de' ? page.alternatePaths.hr : page.alternatePaths.de;
         const alternatePageId = `${absoluteUrl(SITE_ORIGIN, alternatePath)}#webpage`;
         check(currentPage?.workTranslation?.['@id'] === alternatePageId || currentPage?.translationOfWork?.['@id'] === alternatePageId, `${page.path} WebPage links to its language counterpart`);

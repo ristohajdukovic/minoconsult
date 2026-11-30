@@ -77,6 +77,7 @@ function webPageNode(page) {
     '@type': 'WebPage',
     '@id': `${canonical}#webpage`,
     name: page.title ?? page.pageTitle,
+    description: page.metaDescription,
     url: canonical,
     inLanguage: page.language === 'de' ? 'de-AT' : 'hr',
     isPartOf: { '@id': websiteId },

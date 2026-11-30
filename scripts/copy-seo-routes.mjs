@@ -22,13 +22,13 @@ import { schemaServices } from '../src/config/schemaServices.js';
 
 const distDir = resolve('dist');
 const env = loadEnv('production', process.cwd(), '');
-const SITE_ORIGIN = resolveSiteUrl(env, { production: true });
+const SITE_BASE_URL = resolveSiteUrl(env, { production: true });
 const isPreviewBuild = process.argv.includes('--preview');
-const usesProjectPages = SITE_ORIGIN.includes('ristohajdukovic.github.io/minoconsult');
+const usesProjectPages = SITE_BASE_URL.includes('ristohajdukovic.github.io/minoconsult');
 const outputBasePath = isPreviewBuild || usesProjectPages ? '/minoconsult' : '';
-const organizationId = `${SITE_ORIGIN}/#organization`;
-const websiteId = `${SITE_ORIGIN}/#website`;
-const personId = `${SITE_ORIGIN}/#person-tomislav-siketic`;
+const organizationId = `${SITE_BASE_URL}/#organization`;
+const websiteId = `${SITE_BASE_URL}/#website`;
+const personId = `${SITE_BASE_URL}/#person-tomislav-siketic`;
 
 function routeFile(path) {
   return path === '/'
@@ -65,9 +65,9 @@ function upsertCanonical(html, href) {
 }
 
 function webPageNode(page) {
-  const canonical = absoluteRouteUrl(SITE_ORIGIN, page.path);
+  const canonical = absoluteRouteUrl(SITE_BASE_URL, page.path);
   const alternatePath = page.language === 'de' ? page.alternatePaths.hr : page.alternatePaths.de;
-  const alternateId = `${absoluteRouteUrl(SITE_ORIGIN, alternatePath)}#webpage`;
+  const alternateId = `${absoluteRouteUrl(SITE_BASE_URL, alternatePath)}#webpage`;
   const localizedRelation = page.language === 'de' ? 'workTranslation' : 'translationOfWork';
 
   return {
@@ -84,7 +84,7 @@ function webPageNode(page) {
 }
 
 function linkedPageNode(page) {
-  const url = absoluteRouteUrl(SITE_ORIGIN, page.path);
+  const url = absoluteRouteUrl(SITE_BASE_URL, page.path);
   return {
     '@type': 'WebPage',
     '@id': `${url}#webpage`,
@@ -103,7 +103,7 @@ function openingHoursSpecification() {
 }
 
 function structuredDataForPage(page) {
-  const canonical = absoluteRouteUrl(SITE_ORIGIN, page.path);
+  const canonical = absoluteRouteUrl(SITE_BASE_URL, page.path);
   const alternatePath = page.language === 'de' ? page.alternatePaths.hr : page.alternatePaths.de;
   const homePath = page.language === 'hr' ? '/hr/' : '/';
   const currentWebPageId = `${canonical}#webpage`;
@@ -120,7 +120,7 @@ function structuredDataForPage(page) {
     '@type': ['Organization', 'AccountingService'],
     '@id': organizationId,
     name: SITE_NAME,
-    url: absoluteUrl(SITE_ORIGIN, '/'),
+    url: absoluteUrl(SITE_BASE_URL, '/'),
     telephone: OFFICE_PHONE,
     email: CONTACT_EMAIL,
     address: {
@@ -139,7 +139,7 @@ function structuredDataForPage(page) {
     '@type': 'WebSite',
     '@id': websiteId,
     name: SITE_NAME,
-    url: absoluteUrl(SITE_ORIGIN, '/'),
+    url: absoluteUrl(SITE_BASE_URL, '/'),
     inLanguage: ['de-AT', 'hr'],
     publisher: { '@id': organizationId },
   };
@@ -159,6 +159,7 @@ function structuredDataForPage(page) {
   const currentPageNode = pageNodes.find((node) => node['@id'] === currentWebPageId);
   if (hasConfirmedService) currentPageNode.mainEntity = { '@id': serviceId };
   if (faqItems.length >= 2) currentPageNode.hasPart = { '@id': faqId };
+  if (page.kind === 'service') currentPageNode.breadcrumb = { '@id': breadcrumbId };
 
   const graph = [organization, website, ...(person ? [person] : []), ...pageNodes];
 
@@ -192,18 +193,19 @@ function structuredDataForPage(page) {
     graph.push({
       '@type': 'BreadcrumbList',
       '@id': breadcrumbId,
+      isPartOf: { '@id': currentWebPageId },
       itemListElement: [
         {
           '@type': 'ListItem',
           position: 1,
           name: verifiedBusinessFacts.companyName,
-          item: { '@id': `${absoluteRouteUrl(SITE_ORIGIN, homePath)}#webpage` },
+          item: absoluteRouteUrl(SITE_BASE_URL, homePath),
         },
         {
           '@type': 'ListItem',
           position: 2,
           name: page.h1,
-          item: { '@id': currentWebPageId },
+          item: canonical,
         },
       ],
     });
@@ -214,9 +216,9 @@ function structuredDataForPage(page) {
 }
 
 function applyPageMetadata(baseHtml, page, copyrightYear) {
-  const canonical = absoluteRouteUrl(SITE_ORIGIN, page.path);
-  const deUrl = absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.de);
-  const hrUrl = absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.hr);
+  const canonical = absoluteRouteUrl(SITE_BASE_URL, page.path);
+  const deUrl = absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.de);
+  const hrUrl = absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.hr);
   const locale = page.language === 'de' ? 'de_AT' : 'hr_HR';
   const alternateLocale = page.language === 'de' ? 'hr_HR' : 'de_AT';
   let html = baseHtml
@@ -236,7 +238,7 @@ function applyPageMetadata(baseHtml, page, copyrightYear) {
   html = upsertMeta(html, 'property', 'og:locale', locale);
   html = upsertMeta(html, 'property', 'og:locale:alternate', alternateLocale);
   if (SOCIAL_IMAGE_PATH) {
-    const socialImageUrl = absoluteUrl(SITE_ORIGIN, SOCIAL_IMAGE_PATH);
+    const socialImageUrl = absoluteUrl(SITE_BASE_URL, SOCIAL_IMAGE_PATH);
     html = upsertMeta(html, 'property', 'og:image', socialImageUrl);
     html = upsertMeta(html, 'name', 'twitter:image', socialImageUrl);
     html = upsertMeta(html, 'name', 'twitter:card', 'summary_large_image');
@@ -260,19 +262,17 @@ function applyPageMetadata(baseHtml, page, copyrightYear) {
   const note = page.language === 'de'
     ? 'Für Terminanfragen und das Laden der Karte ist JavaScript erforderlich.'
     : 'Za slanje upita za termin i učitavanje karte potreban je JavaScript.';
-  // Keep the visible copy intact while removing template indentation between tags.
-  return html
-    .replace(/<\/body>/i, `    <noscript><p lang="${page.language === 'de' ? 'de-AT' : 'hr'}">${note}</p></noscript>\n  </body>`)
-    .replace(/>\r?\n[ \t]+</g, '><');
+  const htmlWithNoscript = html.replace(/<\/body>/i, `    <noscript><p lang="${page.language === 'de' ? 'de-AT' : 'hr'}">${note}</p></noscript>\n  </body>`);
+  return htmlWithNoscript.replace(/<head>([\s\S]*?)<\/head>/i, (_match, head) => `<head>${head.replace(/>\r?\n[ \t]+</g, '><')}</head>`);
 }
 
 function sitemapXml() {
   const entries = routePairs.flatMap((pair) => [pair.de, pair.hr].map((page) => {
-    const deUrl = absoluteRouteUrl(SITE_ORIGIN, pair.de.path);
-    const hrUrl = absoluteRouteUrl(SITE_ORIGIN, pair.hr.path);
+    const deUrl = absoluteRouteUrl(SITE_BASE_URL, pair.de.path);
+    const hrUrl = absoluteRouteUrl(SITE_BASE_URL, pair.hr.path);
     return [
       '  <url>',
-      `    <loc>${escapeXml(absoluteRouteUrl(SITE_ORIGIN, page.path))}</loc>`,
+      `    <loc>${escapeXml(absoluteRouteUrl(SITE_BASE_URL, page.path))}</loc>`,
       `    <xhtml:link rel="alternate" hreflang="de-AT" href="${escapeXml(deUrl)}" />`,
       `    <xhtml:link rel="alternate" hreflang="hr" href="${escapeXml(hrUrl)}" />`,
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(deUrl)}" />`,
@@ -308,11 +308,11 @@ await writeFile(
   resolve(distDir, 'robots.txt'),
   isPreviewBuild
     ? 'User-agent: *\nDisallow: /\n'
-    : `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl(SITE_ORIGIN, '/sitemap.xml')}\n`,
+    : `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl(SITE_BASE_URL, '/sitemap.xml')}\n`,
 );
 
 if (isPreviewBuild || usesProjectPages) {
   await rm(resolve(distDir, 'CNAME'), { force: true });
 } else {
-  await writeFile(resolve(distDir, 'CNAME'), `${new URL(SITE_ORIGIN).hostname}\n`);
+  await writeFile(resolve(distDir, 'CNAME'), `${new URL(SITE_BASE_URL).hostname}\n`);
 }

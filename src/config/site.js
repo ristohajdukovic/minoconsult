@@ -103,4 +103,4 @@ export function absoluteRouteUrl(siteUrl, path) {
   return `${siteUrl}${routePath}`;
 }
 
-export const SITE_ORIGIN = resolveSiteUrl(import.meta.env);
+export const SITE_BASE_URL = resolveSiteUrl(import.meta.env);

@@ -2,14 +2,14 @@ import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { loadEnv } from 'vite';
 import { allPages, homeContentByLanguage } from '../src/config/routes.js';
-import { absoluteRouteUrl, absoluteUrl, resolveSiteUrl, SOCIAL_IMAGE_PATH } from '../src/config/site.js';
+import { absoluteRouteUrl, absoluteUrl, OFFICE_PHONE, resolveSiteUrl, SOCIAL_IMAGE_PATH } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
 import { schemaServices } from '../src/config/schemaServices.js';
 
 const distDir = resolve('dist');
 const env = loadEnv('production', process.cwd(), '');
-const SITE_ORIGIN = resolveSiteUrl(env, { production: true });
-const usesProjectPages = SITE_ORIGIN.includes('ristohajdukovic.github.io/minoconsult');
+const SITE_BASE_URL = resolveSiteUrl(env, { production: true });
+const usesProjectPages = SITE_BASE_URL.includes('ristohajdukovic.github.io/minoconsult');
 const failures = [];
 const titles = new Set();
 const descriptions = new Set();
@@ -47,7 +47,7 @@ for (const page of allPages) {
   const canonicalMatches = matches(html, /<link\s+rel="canonical"\s+href="([^"]+)"\s*\/>/gi);
   const openGraphUrlMatches = matches(html, /<meta\s+property="og:url"\s+content="([^"]+)"\s*\/>/gi);
   const descriptionMatches = matches(html, /<meta\s+name="description"\s+content="([^"]+)"\s*\/>/gi);
-  const expectedCanonical = absoluteRouteUrl(SITE_ORIGIN, page.path);
+  const expectedCanonical = absoluteRouteUrl(SITE_BASE_URL, page.path);
 
   const expectedHtmlLanguage = page.language === 'de' ? 'de-AT' : 'hr';
   if (!new RegExp(`<html\\s+lang="${expectedHtmlLanguage}"`, 'i').test(html)) failures.push(`${page.path}: incorrect html lang`);
@@ -61,9 +61,9 @@ for (const page of allPages) {
   descriptions.add(page.metaDescription);
 
   const expectedAlternates = {
-    'de-AT': absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.de),
-    hr: absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.hr),
-    'x-default': absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.de),
+    'de-AT': absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.de),
+    hr: absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.hr),
+    'x-default': absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.de),
   };
   for (const [hreflang, href] of Object.entries(expectedAlternates)) {
     const escapedLang = hreflang.replace('-', '\\-');
@@ -76,7 +76,7 @@ for (const page of allPages) {
   }
   const expectedTwitterCard = SOCIAL_IMAGE_PATH ? 'summary_large_image' : 'summary';
   if (!new RegExp(`<meta\\s+name="twitter:card"\\s+content="${expectedTwitterCard}"`, 'i').test(html)) failures.push(`${page.path}: incorrect twitter card type`);
-  const expectedSocialImage = SOCIAL_IMAGE_PATH ? absoluteUrl(SITE_ORIGIN, SOCIAL_IMAGE_PATH) : null;
+  const expectedSocialImage = SOCIAL_IMAGE_PATH ? absoluteUrl(SITE_BASE_URL, SOCIAL_IMAGE_PATH) : null;
   const openGraphImageMatches = matches(html, /<meta\s+property="og:image"\s+content="([^"]+)"\s*\/>/gi);
   const twitterImageMatches = matches(html, /<meta\s+name="twitter:image"\s+content="([^"]+)"\s*\/>/gi);
   if (expectedSocialImage) {
@@ -119,14 +119,25 @@ for (const page of allPages) {
           failures.push(`${page.path}: expected one WebSite and a WebPage node for the current route`);
         }
         const organization = nodesByType('AccountingService')[0];
-        if (organization?.['@id'] !== `${SITE_ORIGIN}/#organization`) failures.push(`${page.path}: organization structured data has an inconsistent @id`);
+        if (organization?.['@id'] !== `${SITE_BASE_URL}/#organization`) failures.push(`${page.path}: organization structured data has an inconsistent @id`);
         if (JSON.stringify(organization?.availableLanguage) !== JSON.stringify(['de', 'hr'])) failures.push(`${page.path}: availableLanguage must be [de, hr]`);
-        if (organization?.telephone !== '+43 1 90 680 200') failures.push(`${page.path}: organization telephone is incorrect`);
+        if (organization?.telephone !== OFFICE_PHONE) failures.push(`${page.path}: organization telephone is incorrect`);
         const website = nodesByType('WebSite')[0];
-        if (website?.['@id'] !== `${SITE_ORIGIN}/#website`) failures.push(`${page.path}: website structured data has an inconsistent @id`);
+        if (website?.['@id'] !== `${SITE_BASE_URL}/#website`) failures.push(`${page.path}: website structured data has an inconsistent @id`);
         const currentPage = nodesByType('WebPage').find((node) => node['@id'] === `${expectedCanonical}#webpage`);
         if (currentPage?.inLanguage !== expectedHtmlLanguage) failures.push(`${page.path}: current WebPage has incorrect inLanguage`);
         if (currentPage?.url !== expectedCanonical) failures.push(`${page.path}: current WebPage URL does not match its trailing-slash canonical`);
+        if (page.kind === 'service') {
+          const breadcrumb = nodesByType('BreadcrumbList')[0];
+          const expectedHome = absoluteRouteUrl(SITE_BASE_URL, page.language === 'hr' ? '/hr/' : '/');
+          const breadcrumbItems = breadcrumb?.itemListElement?.map((item) => item.item) ?? [];
+          if (currentPage?.breadcrumb?.['@id'] !== breadcrumb?.['@id'] || breadcrumb?.isPartOf?.['@id'] !== currentPage?.['@id']) {
+            failures.push(`${page.path}: WebPage and BreadcrumbList must link to each other`);
+          }
+          if (JSON.stringify(breadcrumbItems) !== JSON.stringify([expectedHome, expectedCanonical])) {
+            failures.push(`${page.path}: BreadcrumbList items must use plain route URLs`);
+          }
+        }
 
         const visibleFaq = page.faq?.items ?? page.faq ?? [];
         const faqNodes = nodesByType('FAQPage');
@@ -167,7 +178,7 @@ for (const page of allPages) {
   if (/\[TODO\]|\bTODO\b/i.test(html)) failures.push(`${page.path}: TODO text leaked into HTML`);
   if (/<iframe\b[^>]*(?:google\.com\/maps|google\.at\/maps)/i.test(html)) failures.push(`${page.path}: Google Maps iframe exists in initial HTML`);
   if (!usesProjectPages && /\/minoconsult\//i.test(html)) failures.push(`${page.path}: project preview base leaked into production HTML`);
-  if (page.language === 'hr' && canonicalMatches[0]?.[1] === absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.de)) {
+  if (page.language === 'hr' && canonicalMatches[0]?.[1] === absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.de)) {
     failures.push(`${page.path}: Croatian page canonicalizes to German`);
   }
 }
@@ -175,7 +186,7 @@ for (const page of allPages) {
 const sitemap = await readFile(resolve(distDir, 'sitemap.xml'), 'utf8');
 const sitemapLocs = matches(sitemap, /<loc>([^<]+)<\/loc>/g).map((match) => match[1]);
 const sitemapUrls = new Set(sitemapLocs);
-const expectedUrls = new Set(allPages.map((page) => absoluteRouteUrl(SITE_ORIGIN, page.path)));
+const expectedUrls = new Set(allPages.map((page) => absoluteRouteUrl(SITE_BASE_URL, page.path)));
 if (sitemapLocs.length !== allPages.length || sitemapUrls.size !== expectedUrls.size || [...expectedUrls].some((url) => !sitemapUrls.has(url))) {
   failures.push('sitemap.xml URLs do not match generated routes');
 }
@@ -183,7 +194,7 @@ if (!/xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/.test(sitemap)) failures.
 if (!usesProjectPages && /ristohajdukovic\.github\.io/i.test(sitemap)) failures.push('preview URL leaked into sitemap.xml');
 
 const robots = await readFile(resolve(distDir, 'robots.txt'), 'utf8');
-if (!robots.includes(`Sitemap: ${absoluteUrl(SITE_ORIGIN, '/sitemap.xml')}`)) failures.push('robots.txt references the wrong sitemap');
+if (!robots.includes(`Sitemap: ${absoluteUrl(SITE_BASE_URL, '/sitemap.xml')}`)) failures.push('robots.txt references the wrong sitemap');
 
 try {
   const notFoundHtml = await readFile(resolve(distDir, '404.html'), 'utf8');
@@ -220,7 +231,7 @@ if (usesProjectPages) {
 } else {
   try {
     const distCname = (await readFile(resolve(distDir, 'CNAME'), 'utf8')).trim();
-    const expectedCname = new URL(SITE_ORIGIN).hostname;
+    const expectedCname = new URL(SITE_BASE_URL).hostname;
     if (distCname !== expectedCname) failures.push(`dist/CNAME does not contain ${expectedCname}`);
   } catch {
     failures.push('dist/CNAME is missing or the configured production domain is invalid');

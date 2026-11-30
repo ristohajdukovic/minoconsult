@@ -11,7 +11,10 @@ import {
   formatMeetingHours,
   MAP_EMBED_URL,
   OFFICE_ADDRESS,
+  OFFICE_CITY,
   OFFICE_PHONE,
+  OFFICE_POSTAL_CODE,
+  OFFICE_STREET,
   MOBILE_PHONE,
   MEETING_HOURS,
   resolveSiteUrl,
@@ -26,8 +29,8 @@ const failures = [];
 const checks = [];
 const distDir = resolve('dist');
 const env = loadEnv('production', process.cwd(), '');
-const SITE_ORIGIN = resolveSiteUrl(env, { production: true });
-const usesProjectPages = SITE_ORIGIN.includes('ristohajdukovic.github.io/minoconsult');
+const SITE_BASE_URL = resolveSiteUrl(env, { production: true });
+const usesProjectPages = SITE_BASE_URL.includes('ristohajdukovic.github.io/minoconsult');
 const deploymentBase = usesProjectPages ? '/minoconsult' : '';
 const HYDRATION_WARNING = /hydration|did not match|server html|server-rendered|server rendered|mismatch/i;
 
@@ -222,7 +225,7 @@ for (const page of allPages) {
   const html = await readFile(routeFile(page.path), 'utf8');
   const size = (await stat(routeFile(page.path))).size;
   const lang = page.language === 'de' ? 'de-AT' : 'hr';
-  const canonical = absoluteRouteUrl(SITE_ORIGIN, page.path);
+  const canonical = absoluteRouteUrl(SITE_BASE_URL, page.path);
   const openGraphUrl = html.match(/<meta\s+property="og:url"\s+content="([^"]+)"\s*\/>/i)?.[1];
 
   check((html.match(/<h1\b/gi) ?? []).length === 1, `${page.path} has exactly one prerendered H1`);
@@ -236,10 +239,10 @@ for (const page of allPages) {
   const description = html.match(/<meta\s+name="description"\s+content="([^"]+)"\s*\/>/i)?.[1];
   check(title === page.title, `${page.path} title still matches the route content source`);
   check(description === page.metaDescription, `${page.path} description still matches the route content source`);
-  check((html.match(/<link\s+rel="canonical"/gi) ?? []).length === 1 && html.includes(`href="${canonical}"`), `${page.path} canonical matches SITE_ORIGIN and the route`);
+  check((html.match(/<link\s+rel="canonical"/gi) ?? []).length === 1 && html.includes(`href="${canonical}"`), `${page.path} canonical matches SITE_BASE_URL and the route`);
   check(openGraphUrl === canonical, `${page.path} og:url matches its trailing-slash canonical`);
-  check(html.includes(`hreflang="de-AT" href="${absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.de)}"`), `${page.path} has the German alternate`);
-  check(html.includes(`hreflang="hr" href="${absoluteRouteUrl(SITE_ORIGIN, page.alternatePaths.hr)}"`), `${page.path} has the Croatian alternate`);
+  check(html.includes(`hreflang="de-AT" href="${absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.de)}"`), `${page.path} has the German alternate`);
+  check(html.includes(`hreflang="hr" href="${absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.hr)}"`), `${page.path} has the Croatian alternate`);
 
   const ldBlocks = [...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
   check(ldBlocks.length === 1, `${page.path} has one JSON-LD script`);
@@ -262,18 +265,18 @@ for (const page of allPages) {
         const currentPage = nodesOfType('WebPage').find((node) => node['@id'] === `${canonical}#webpage`);
         check(currentPage?.url === canonical, `${page.path} WebPage URL matches its trailing-slash canonical`);
         check(nodesOfType('AccountingService').length === 1 && nodesOfType('Organization').length === 1, `${page.path} has one Organization/AccountingService`);
-        check(organization?.['@id'] === `${SITE_ORIGIN}/#organization`, `${page.path} organization uses the stable SITE_ORIGIN id`);
+        check(organization?.['@id'] === `${SITE_BASE_URL}/#organization`, `${page.path} organization uses the stable SITE_BASE_URL id`);
         check(organization?.name === verifiedBusinessFacts.companyName, `${page.path} organization name matches verified facts`);
         check(organization?.telephone === OFFICE_PHONE && organization?.email === CONTACT_EMAIL, `${page.path} organization contact matches config`);
-        check(organization?.address?.streetAddress === 'Geblergasse 95/8' && organization?.address?.postalCode === '1170' && organization?.address?.addressLocality === 'Wien', `${page.path} organization address matches config`);
+        check(organization?.address?.streetAddress === OFFICE_STREET && organization?.address?.postalCode === OFFICE_POSTAL_CODE && organization?.address?.addressLocality === OFFICE_CITY, `${page.path} organization address matches config`);
         check(JSON.stringify(organization?.availableLanguage) === JSON.stringify(['de', 'hr']), `${page.path} availableLanguage is [de, hr]`);
         check(JSON.stringify(organization?.openingHoursSpecification?.map(({ dayOfWeek, opens, closes }) => ({ dayOfWeek, opens, closes }))) === JSON.stringify(openHoursExpected), `${page.path} opening hours derive from MEETING_HOURS`);
-        check(organization?.areaServed?.name === 'Wien', `${page.path} service area is Wien`);
-        check(website?.['@id'] === `${SITE_ORIGIN}/#website` && website?.publisher?.['@id'] === organization?.['@id'], `${page.path} WebSite points to the organization`);
+        check(organization?.areaServed?.name === OFFICE_CITY, `${page.path} service area matches config`);
+        check(website?.['@id'] === `${SITE_BASE_URL}/#website` && website?.publisher?.['@id'] === organization?.['@id'], `${page.path} WebSite points to the organization`);
         check(currentPage?.inLanguage === lang && currentPage?.isPartOf?.['@id'] === website?.['@id'] && currentPage?.about?.['@id'] === organization?.['@id'], `${page.path} WebPage is linked to site and organization`);
         check(currentPage?.description === page.metaDescription, `${page.path} WebPage description matches its route metadata`);
         const alternatePath = page.language === 'de' ? page.alternatePaths.hr : page.alternatePaths.de;
-        const alternatePageId = `${absoluteRouteUrl(SITE_ORIGIN, alternatePath)}#webpage`;
+        const alternatePageId = `${absoluteRouteUrl(SITE_BASE_URL, alternatePath)}#webpage`;
         check(currentPage?.workTranslation?.['@id'] === alternatePageId || currentPage?.translationOfWork?.['@id'] === alternatePageId, `${page.path} WebPage links to its language counterpart`);
 
         const person = nodesOfType('Person')[0];
@@ -296,6 +299,13 @@ for (const page of allPages) {
           check(serviceNode.name === schemaServices[page.path].name && serviceNode.serviceType === schemaServices[page.path].name, `${page.path} Service uses its configured short name`);
         }
         check((page.kind === 'service' ? nodesOfType('BreadcrumbList').length === 1 : nodesOfType('BreadcrumbList').length === 0), `${page.path} BreadcrumbList is limited to service pages`);
+        if (page.kind === 'service') {
+          const breadcrumb = nodesOfType('BreadcrumbList')[0];
+          const currentUrl = absoluteRouteUrl(SITE_BASE_URL, page.path);
+          const homeUrl = absoluteRouteUrl(SITE_BASE_URL, page.language === 'hr' ? '/hr/' : '/');
+          check(currentPage?.breadcrumb?.['@id'] === breadcrumb?.['@id'] && breadcrumb?.isPartOf?.['@id'] === currentPage?.['@id'], `${page.path} WebPage and BreadcrumbList link to each other`);
+          check(JSON.stringify(breadcrumb?.itemListElement?.map((item) => item.item)) === JSON.stringify([homeUrl, currentUrl]), `${page.path} breadcrumb items use plain route URLs`);
+        }
       }
     } catch (error) {
       check(false, `${page.path} JSON-LD parses (${error.message})`);
@@ -311,10 +321,10 @@ const sitemapLocs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)].map((match) =
 check(sitemapEntries.length === allPages.length && sitemapLocs.length === allPages.length, 'sitemap lists all 18 routes exactly once');
 check(new Set(sitemapLocs).size === allPages.length, 'sitemap contains no duplicate route URLs');
 for (const pair of routePairs) {
-  const deUrl = absoluteRouteUrl(SITE_ORIGIN, pair.de.path);
-  const hrUrl = absoluteRouteUrl(SITE_ORIGIN, pair.hr.path);
+  const deUrl = absoluteRouteUrl(SITE_BASE_URL, pair.de.path);
+  const hrUrl = absoluteRouteUrl(SITE_BASE_URL, pair.hr.path);
   for (const page of [pair.de, pair.hr]) {
-    const routeUrl = absoluteRouteUrl(SITE_ORIGIN, page.path);
+    const routeUrl = absoluteRouteUrl(SITE_BASE_URL, page.path);
     const entry = sitemapEntries.find((candidate) => candidate.includes(`<loc>${routeUrl}</loc>`));
     check(Boolean(entry), `${page.path} has a sitemap entry`);
     check(entry?.includes(`hreflang="de-AT" href="${deUrl}"`) && entry?.includes(`hreflang="hr" href="${hrUrl}"`), `${page.path} sitemap entry has reciprocal language links`);
@@ -322,7 +332,7 @@ for (const pair of routePairs) {
 }
 const robots = await readFile(resolve(distDir, 'robots.txt'), 'utf8');
 check(/User-agent:\s*\*\s*\nAllow:\s*\//i.test(robots), 'robots.txt does not block crawlers');
-check(robots.includes(`Sitemap: ${absoluteUrl(SITE_ORIGIN, '/sitemap.xml')}`), 'robots.txt points to the generated sitemap');
+check(robots.includes(`Sitemap: ${absoluteUrl(SITE_BASE_URL, '/sitemap.xml')}`), 'robots.txt points to the generated sitemap');
 
 const previewServer = createStaticServer(distDir, { use404Fallback: true });
 await new Promise((resolveListen) => previewServer.listen(0, '127.0.0.1', resolveListen));
@@ -351,7 +361,7 @@ try {
     check(await staticPage.locator('main#main-content').count() === 1, `${page.path} prerenders the main landmark`);
     check(await staticPage.locator('main h1').count() === 1, `${page.path} prerenders exactly one main H1`);
     check(await staticPage.locator('.site-footer').count() === 1, `${page.path} prerenders the footer`);
-    check(await staticPage.locator('.language-switcher a').count() === 2, `${page.path} prerenders both language links`);
+    check(await staticPage.locator('.site-header .language-switcher a').count() === 2 && await staticPage.locator('.delayed-sticky-header .language-switcher a').count() === 2, `${page.path} prerenders both language links in each header`);
     check(await staticPage.locator('html').getAttribute('lang') === (page.language === 'de' ? 'de-AT' : 'hr'), `${page.path} static document language is correct`);
 
     const expectedHeading = page.h1 ?? page.hero?.title;
@@ -388,10 +398,10 @@ try {
       ['meeting hours', formatMeetingHours(page.language)],
     ]) check(bodyText.includes(normalizeText(value)), `${page.path} prerenders ${label}`);
 
-    const deHref = await staticPage.locator('.language-switcher a[lang="de"]').getAttribute('href');
-    const hrHref = await staticPage.locator('.language-switcher a[lang="hr"]').getAttribute('href');
-    check(deHref === expectedHref(page.alternatePaths.de), `${page.path} DE language-switch href is correct`);
-    check(hrHref === expectedHref(page.alternatePaths.hr), `${page.path} HR language-switch href is correct`);
+    const deHrefs = await staticPage.locator('.language-switcher a[lang="de"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    const hrHrefs = await staticPage.locator('.language-switcher a[lang="hr"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    check(deHrefs.length === 2 && deHrefs.every((href) => href === expectedHref(page.alternatePaths.de)), `${page.path} both DE language-switch links are correct`);
+    check(hrHrefs.length === 2 && hrHrefs.every((href) => href === expectedHref(page.alternatePaths.hr)), `${page.path} both HR language-switch links are correct`);
 
     const bookingLinks = staticPage.locator('[data-booking-trigger]');
     check(await bookingLinks.count() > 0, `${page.path} has a no-JavaScript booking link`);
@@ -500,8 +510,10 @@ try {
     check(await pageView.locator('iframe').count() === 0, `${route.path} leaves the consent-gated map unloaded`);
     const currentLanguage = route.language === 'de' ? 'de' : 'hr';
     const oppositeLanguage = route.language === 'de' ? 'hr' : 'de';
-    check(await pageView.locator(`.language-switcher a[lang="${currentLanguage}"]`).getAttribute('aria-current') === 'page', `${route.path} marks the active language after path normalization`);
-    check(await pageView.locator(`.language-switcher a[lang="${oppositeLanguage}"]`).getAttribute('aria-current') === null, `${route.path} leaves the alternate language inactive`);
+    const activeLanguageStates = await pageView.locator(`.language-switcher a[lang="${currentLanguage}"]`).evaluateAll((links) => links.map((link) => link.getAttribute('aria-current')));
+    const alternateLanguageStates = await pageView.locator(`.language-switcher a[lang="${oppositeLanguage}"]`).evaluateAll((links) => links.map((link) => link.getAttribute('aria-current')));
+    check(activeLanguageStates.length === 2 && activeLanguageStates.every((state) => state === 'page'), `${route.path} both headers mark the active language after path normalization`);
+    check(alternateLanguageStates.length === 2 && alternateLanguageStates.every((state) => state === null), `${route.path} both headers leave the alternate language inactive`);
 
     const accordion = pageView.locator('.faq-trigger').first();
     if (await accordion.count()) {
@@ -518,7 +530,7 @@ try {
     await pageView.locator('#booking-title').waitFor({ state: 'detached' });
 
     const counterpartPath = route.language === 'de' ? route.alternatePaths.hr : route.alternatePaths.de;
-    const switchLink = pageView.locator(`.language-switcher a[lang="${oppositeLanguage}"]`);
+    const switchLink = pageView.locator(`.site-header .language-switcher a[lang="${oppositeLanguage}"]`);
     await Promise.all([
       pageView.waitForURL((target) => target.pathname === `${deploymentBase}${routeRequestPath(counterpartPath)}`),
       switchLink.click(),
@@ -526,7 +538,8 @@ try {
     const counterpart = getPageByPath(counterpartPath);
     check(await pageView.locator('html').getAttribute('lang') === (counterpart.language === 'de' ? 'de-AT' : 'hr'), `${route.path} language switch navigates to the paired route`);
     check(normalizeText(await pageView.locator('main h1').textContent()) === normalizeText(counterpart.h1 ?? counterpart.hero?.title), `${route.path} language switch displays the counterpart content`);
-    check(await pageView.locator(`.language-switcher a[lang="${oppositeLanguage}"]`).getAttribute('aria-current') === 'page', `${route.path} language switch updates the active language`);
+    const switchedLanguageStates = await pageView.locator(`.language-switcher a[lang="${oppositeLanguage}"]`).evaluateAll((links) => links.map((link) => link.getAttribute('aria-current')));
+    check(switchedLanguageStates.length === 2 && switchedLanguageStates.every((state) => state === 'page'), `${route.path} language switch updates both active language links`);
 
     const nonTrailingPath = routeRequestPath(route.path, false);
     if (nonTrailingPath !== routeRequestPath(route.path)) {
@@ -534,7 +547,8 @@ try {
       check(Boolean(noSlashResponse?.ok()), `${nonTrailingPath} still serves its folder index`);
       check(normalizeText(await pageView.locator('main h1').textContent()) === normalizeText(route.h1 ?? route.hero?.title), `${nonTrailingPath} normalizes to the same route content`);
       check(await pageView.locator('html').getAttribute('lang') === (route.language === 'de' ? 'de-AT' : 'hr'), `${nonTrailingPath} keeps its route language`);
-      check(await pageView.locator(`.language-switcher a[lang="${currentLanguage}"]`).getAttribute('aria-current') === 'page', `${nonTrailingPath} keeps the correct active language`);
+      const normalizedLanguageStates = await pageView.locator(`.language-switcher a[lang="${currentLanguage}"]`).evaluateAll((links) => links.map((link) => link.getAttribute('aria-current')));
+      check(normalizedLanguageStates.length === 2 && normalizedLanguageStates.every((state) => state === 'page'), `${nonTrailingPath} keeps the correct active language in both headers`);
     }
   }
 

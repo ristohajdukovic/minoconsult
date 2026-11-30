@@ -78,7 +78,7 @@ try {
   check(await menuButton.evaluate((element) => document.activeElement === element), 'Closing mobile menu restores its button focus');
 
   const hiddenSticky = page.locator('.delayed-sticky-header');
-  check(await hiddenSticky.count() === 0, 'Sticky navigation is not rendered before it becomes visible');
+  check(await hiddenSticky.getAttribute('aria-hidden') === 'true' && await hiddenSticky.getAttribute('inert') !== null, 'Hidden sticky navigation is aria-hidden and inert');
   const primaryLanguageLink = page.locator('.site-header .language-switcher a[lang="de"]');
   await primaryLanguageLink.focus();
   await page.evaluate(() => window.scrollTo(0, document.querySelector('#services').offsetTop + 700));
@@ -92,7 +92,7 @@ try {
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.activeElement?.closest('#sticky-mobile-menu') !== null);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForFunction(() => document.querySelector('.delayed-sticky-header') === null);
+  await page.waitForFunction(() => document.querySelector('.delayed-sticky-header')?.getAttribute('aria-hidden') === 'true');
   check(await page.evaluate(() => document.activeElement === document.querySelector('.site-header .hamburger-button') && document.activeElement?.closest('[inert]') === null), 'Closing the sticky mobile-menu tree during handoff restores focus to the exposed primary menu button');
 
   for (const scrollPastHero of [true, false, true, false]) {

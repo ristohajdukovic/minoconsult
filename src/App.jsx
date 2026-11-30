@@ -3,7 +3,7 @@
    provided based on the principal's KSW credential. Consider
    updating the Firmenbuch entry to add Steuerberatung at next
    Notar appointment. Not blocking for website launch. */
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   getPageByPath,
   homeContentByLanguage,
@@ -23,7 +23,7 @@ import {
   OFFICE_PHONE_HREF,
   SOCIAL_IMAGE_PATH,
   SITE_NAME,
-  SITE_ORIGIN,
+  SITE_BASE_URL,
 } from './config/site.js';
 import {
   getApprovedAdviserBiography,
@@ -92,7 +92,7 @@ function normalizeRoutePath(pathname) {
 }
 
 function getCanonicalUrl(path) {
-  return absoluteRouteUrl(SITE_ORIGIN, path);
+  return absoluteRouteUrl(SITE_BASE_URL, path);
 }
 
 function setMetaContent(selector, contentValue) {
@@ -215,7 +215,7 @@ function useHeaderFocusHandoff(stickyVisible) {
     return () => document.removeEventListener('focusin', rememberHeaderFocus);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (previousStickyVisible.current === stickyVisible) return;
     previousStickyVisible.current = stickyVisible;
 
@@ -249,12 +249,10 @@ function useHeaderFocusHandoff(stickyVisible) {
 }
 
 function useDelayedStickyHeader() {
-  const [isMounted, setIsMounted] = useState(false);
   const [heroCtaScrolledOut, setHeroCtaScrolledOut] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
     const hero = document.querySelector('#top');
     const heroCta = document.querySelector('[data-hero-cta]');
 
@@ -291,7 +289,7 @@ function useDelayedStickyHeader() {
     };
   }, []);
 
-  return isMounted && heroCtaScrolledOut && scrolledPastHero;
+  return heroCtaScrolledOut && scrolledPastHero;
 }
 
 function useMobileMenu(isEnabled) {
@@ -1027,7 +1025,6 @@ function SiteFooter({ t, onPrivacySettings, copyrightYear }) {
               alt={verifiedBusinessFacts.companyName}
               width="344"
               height="143"
-              loading="lazy"
               decoding="async"
             />
             <p>{OFFICE_ADDRESS}</p>
@@ -1139,7 +1136,7 @@ export default function App({ initialPath, copyrightYear }) {
     setMetaContent('meta[property="og:site_name"]', SITE_NAME);
     setMetaContent('meta[property="og:locale"]', locale);
     if (SOCIAL_IMAGE_PATH) {
-      const socialImageUrl = absoluteUrl(SITE_ORIGIN, SOCIAL_IMAGE_PATH);
+      const socialImageUrl = absoluteUrl(SITE_BASE_URL, SOCIAL_IMAGE_PATH);
       setMetaContent('meta[property="og:image"]', socialImageUrl);
       setMetaContent('meta[name="twitter:image"]', socialImageUrl);
       setMetaContent('meta[name="twitter:card"]', 'summary_large_image');
@@ -1171,15 +1168,13 @@ export default function App({ initialPath, copyrightYear }) {
           routePath={routePath}
           isInert={showDelayedStickyHeader}
         />
-        {showDelayedStickyHeader && (
-          <DelayedStickyHeader
-            t={t}
-            page={page}
-            onBook={openBooking}
-            isVisible={showDelayedStickyHeader}
-            routePath={routePath}
-          />
-        )}
+        <DelayedStickyHeader
+          t={t}
+          page={page}
+          onBook={openBooking}
+          isVisible={showDelayedStickyHeader}
+          routePath={routePath}
+        />
         <main id="main-content" tabIndex="-1">
           {page.kind === 'legal' ? (
             <LegalPage page={page} onPrivacySettings={openPrivacySettings} />

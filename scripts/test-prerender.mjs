@@ -1,8 +1,8 @@
-import { access, readFile, stat } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer as createHttpServer } from 'node:http';
-import { extname, resolve } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
+import { tmpdir } from 'node:os';
 import { chromium } from 'playwright-core';
-import { loadEnv } from 'vite';
 import { allPages, getPageByPath, routePairs } from '../src/config/routes.js';
 import {
   absoluteUrl,
@@ -17,6 +17,9 @@ import {
 } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
 
+process.env.NODE_ENV = 'development';
+const { build, loadEnv } = await import('vite');
+
 const failures = [];
 const checks = [];
 const distDir = resolve('dist');
@@ -30,6 +33,7 @@ const confirmedServicePaths = new Set([
   '/steuerberatung-wien',
   '/hr/porezni-savjetnik-bec',
 ]);
+const HYDRATION_WARNING = /hydration|did not match|server html|server-rendered|server rendered|mismatch/i;
 
 function check(condition, message) {
   checks.push(message);
@@ -80,6 +84,113 @@ function findBrowser() {
     if (!executablePath) throw new Error('No Chromium browser found. Set PLAYWRIGHT_EXECUTABLE_PATH and rerun.');
     return executablePath;
   });
+}
+
+function createStaticServer(rootDirectory, { fallbackDirectory, injectHydrationMismatch = false } = {}) {
+  const root = resolve(rootDirectory);
+  const fallback = fallbackDirectory ? resolve(fallbackDirectory) : null;
+  const resolveFile = async (directory, routePath) => {
+    let file = resolve(directory, routePath.replace(/^\//, ''));
+    if (file !== directory && !file.startsWith(`${directory}${sep}`)) return null;
+    try {
+      if ((await stat(file)).isDirectory()) file = resolve(file, 'index.html');
+    } catch {
+      if (!extname(file)) file = resolve(file, 'index.html');
+    }
+    return file;
+  };
+
+  return createHttpServer(async (request, response) => {
+    try {
+      const requestUrl = new URL(request.url, 'http://localhost');
+      const requestPath = decodeURIComponent(requestUrl.pathname);
+      const routePath = deploymentBase && requestPath.startsWith(`${deploymentBase}/`)
+        ? requestPath.slice(deploymentBase.length)
+        : (requestPath === deploymentBase ? '/' : requestPath);
+      let file = await resolveFile(root, routePath);
+      if (file) {
+        try {
+          await stat(file);
+        } catch {
+          file = fallback ? await resolveFile(fallback, routePath) : null;
+        }
+      }
+      if (!file) {
+        response.writeHead(404).end('Not found');
+        return;
+      }
+
+      let content = await readFile(file);
+      if (injectHydrationMismatch && requestUrl.searchParams.get('hydration-mismatch') === '1' && extname(file) === '.html') {
+        const html = content.toString('utf8');
+        const mutatedHtml = html.replace('<a class="skip-link"', '<a class="skip-link" data-hydration-negative-control="server"');
+        if (mutatedHtml === html) throw new Error('Could not inject the hydration negative-control attribute.');
+        content = Buffer.from(mutatedHtml, 'utf8');
+      }
+
+      const contentTypes = {
+        '.css': 'text/css; charset=utf-8',
+        '.html': 'text/html; charset=utf-8',
+        '.js': 'text/javascript; charset=utf-8',
+        '.svg': 'image/svg+xml',
+        '.woff2': 'font/woff2',
+        '.xml': 'application/xml; charset=utf-8',
+        '.txt': 'text/plain; charset=utf-8',
+      };
+      response.writeHead(200, { 'content-type': contentTypes[extname(file)] ?? 'application/octet-stream' });
+      response.end(content);
+    } catch {
+      response.writeHead(404).end('Not found');
+    }
+  });
+}
+
+async function createDevelopmentHydrationFixture() {
+  const fixtureDirectory = await mkdtemp(join(tmpdir(), 'mino-hydration-dev-'));
+  try {
+    const base = deploymentBase ? `${deploymentBase}/` : '/';
+    await build({
+      root: process.cwd(),
+      mode: 'development',
+      base,
+      logLevel: 'error',
+      build: { outDir: fixtureDirectory, emptyOutDir: true, minify: false },
+    });
+
+    const devIndex = await readFile(resolve(fixtureDirectory, 'index.html'), 'utf8');
+    const scriptTag = devIndex.match(/<script\s+type="module"[^>]*><\/script>/i)?.[0];
+    const stylesheetTag = devIndex.match(/<link\s+rel="stylesheet"[^>]*>/i)?.[0];
+    if (!scriptTag || !stylesheetTag) throw new Error('Development hydration build did not emit its entry script and stylesheet.');
+    const assetDirectory = resolve(fixtureDirectory, 'assets');
+    const developmentScripts = await Promise.all((await readdir(assetDirectory)).filter((name) => name.endsWith('.js'))
+      .map((name) => readFile(resolve(assetDirectory, name), 'utf8')));
+    if (!developmentScripts.some((source) => /A tree hydrated|server-rendered HTML|server rendered HTML/i.test(source))) {
+      throw new Error('Hydration fixture does not contain the development React diagnostics.');
+    }
+
+    for (const page of allPages) {
+      const html = await readFile(routeFile(page.path), 'utf8');
+      const fixtureHtml = html
+        .replace(/<script\s+type="module"[^>]*><\/script>/i, scriptTag)
+        .replace(/<link\s+rel="stylesheet"[^>]*>/i, stylesheetTag);
+      const routeFilePath = page.path === '/'
+        ? resolve(fixtureDirectory, 'index.html')
+        : resolve(fixtureDirectory, page.path.replace(/^\//, '').replace(/\/$/, ''), 'index.html');
+      await mkdir(resolve(routeFilePath, '..'), { recursive: true });
+      await writeFile(routeFilePath, fixtureHtml);
+    }
+
+    const negativeControlPath = resolve(fixtureDirectory, '__hydration-negative-control', 'index.html');
+    await mkdir(resolve(negativeControlPath, '..'), { recursive: true });
+    const homeHtml = await readFile(routeFile('/'), 'utf8');
+    await writeFile(negativeControlPath, homeHtml
+      .replace(/<script\s+type="module"[^>]*><\/script>/i, scriptTag)
+      .replace(/<link\s+rel="stylesheet"[^>]*>/i, stylesheetTag));
+    return fixtureDirectory;
+  } catch (error) {
+    await rm(fixtureDirectory, { recursive: true, force: true });
+    throw error;
+  }
 }
 
 function collectIdsAndReferences(value, ids, references = []) {
@@ -192,38 +303,7 @@ const robots = await readFile(resolve(distDir, 'robots.txt'), 'utf8');
 check(/User-agent:\s*\*\s*\nAllow:\s*\//i.test(robots), 'robots.txt does not block crawlers');
 check(robots.includes(`Sitemap: ${absoluteUrl(SITE_ORIGIN, '/sitemap.xml')}`), 'robots.txt points to the generated sitemap');
 
-const previewServer = createHttpServer(async (request, response) => {
-  try {
-    const requestPath = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    const routePath = deploymentBase && requestPath.startsWith(`${deploymentBase}/`)
-      ? requestPath.slice(deploymentBase.length)
-      : (requestPath === deploymentBase ? '/' : requestPath);
-    let file = resolve(distDir, routePath.replace(/^\//, ''));
-    if (!file.startsWith(`${distDir}\\`) && file !== distDir) {
-      response.writeHead(403).end('Forbidden');
-      return;
-    }
-    try {
-      if ((await stat(file)).isDirectory()) file = resolve(file, 'index.html');
-    } catch {
-      if (!extname(file)) file = resolve(file, 'index.html');
-    }
-    const content = await readFile(file);
-    const contentTypes = {
-      '.css': 'text/css; charset=utf-8',
-      '.html': 'text/html; charset=utf-8',
-      '.js': 'text/javascript; charset=utf-8',
-      '.svg': 'image/svg+xml',
-      '.woff2': 'font/woff2',
-      '.xml': 'application/xml; charset=utf-8',
-      '.txt': 'text/plain; charset=utf-8',
-    };
-    response.writeHead(200, { 'content-type': contentTypes[extname(file)] ?? 'application/octet-stream' });
-    response.end(content);
-  } catch {
-    response.writeHead(404).end('Not found');
-  }
-});
+const previewServer = createStaticServer(distDir);
 await new Promise((resolveListen) => previewServer.listen(0, '127.0.0.1', resolveListen));
 const baseUrl = `http://127.0.0.1:${previewServer.address().port}`;
 const browser = await chromium.launch({ executablePath: await findBrowser(), headless: true });
@@ -231,6 +311,8 @@ const consoleWarnings = [];
 const consoleErrors = [];
 const pageErrors = [];
 const mapRequests = [];
+let hydrationFixtureDirectory;
+let hydrationServer;
 
 try {
   const staticContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
@@ -305,6 +387,72 @@ try {
   check(await staticPage.locator('.site-header .desktop-nav').evaluate((element) => getComputedStyle(element).flexWrap === 'wrap'), 'No-JavaScript mobile navigation wraps when needed');
   await staticContext.close();
 
+  hydrationFixtureDirectory = await createDevelopmentHydrationFixture();
+  hydrationServer = createStaticServer(hydrationFixtureDirectory, { fallbackDirectory: distDir, injectHydrationMismatch: true });
+  await new Promise((resolveListen) => hydrationServer.listen(0, '127.0.0.1', resolveListen));
+  const hydrationBaseUrl = `http://127.0.0.1:${hydrationServer.address().port}`;
+  const hydrationSetups = [
+    { label: 'fresh-1280', viewport: { width: 1280, height: 900 }, storedConsent: false },
+    { label: 'stored-consent-1280', viewport: { width: 1280, height: 900 }, storedConsent: true },
+    { label: 'stored-consent-390', viewport: { width: 390, height: 844 }, storedConsent: true },
+  ];
+  const hydrationErrors = [];
+  const hydrationWarnings = [];
+  const hydrationPageErrors = [];
+
+  for (const setup of hydrationSetups) {
+    const context = await browser.newContext({ viewport: setup.viewport });
+    if (setup.storedConsent) {
+      await context.addInitScript(() => localStorage.setItem('mino_privacy_preferences_v1', '{"googleMaps":true}'));
+    }
+    const hydrationPage = await context.newPage();
+    const mapsOnThisPage = [];
+    await hydrationPage.route(/google\.(?:com|at)\/maps/i, (route) => route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><title>Map test stub</title>',
+    }));
+    hydrationPage.on('console', (message) => {
+      if (message.type() === 'error') hydrationErrors.push(`${setup.label}: ${message.text()}`);
+      if (message.type() === 'warning' || message.type() === 'warn') hydrationWarnings.push(`${setup.label}: ${message.text()}`);
+    });
+    hydrationPage.on('pageerror', (error) => hydrationPageErrors.push(`${setup.label}: ${error.message}`));
+    hydrationPage.on('request', (request) => {
+      if (/google\.(?:com|at)\/maps/i.test(request.url())) mapsOnThisPage.push(request.url());
+    });
+
+    for (const route of allPages) {
+      const response = await hydrationPage.goto(`${hydrationBaseUrl}${deploymentBase}${route.path}`, { waitUntil: 'networkidle' });
+      check(Boolean(response?.ok()), `${setup.label} ${route.path} loads the development React bundle`);
+      if (setup.storedConsent) {
+        check(await hydrationPage.locator('iframe').count() === 1, `${setup.label} ${route.path} restores stored map consent after hydration`);
+      } else {
+        check(await hydrationPage.locator('iframe').count() === 0, `${setup.label} ${route.path} keeps the map unloaded for a new visitor`);
+        check(mapsOnThisPage.length === 0, `${setup.label} ${route.path} makes no Maps request before consent`);
+      }
+    }
+    await context.close();
+  }
+
+  const hydrationIsClean = (errors, warnings, pageErrorsForTest) => (
+    errors.length === 0
+    && ![...warnings, ...errors, ...pageErrorsForTest].some((message) => HYDRATION_WARNING.test(message))
+    && pageErrorsForTest.length === 0
+  );
+  check(hydrationIsClean(hydrationErrors, hydrationWarnings, hydrationPageErrors), `Development React hydration has no console errors, hydration warnings, or page errors${[...hydrationErrors, ...hydrationWarnings, ...hydrationPageErrors].length ? `: ${[...hydrationErrors, ...hydrationWarnings, ...hydrationPageErrors].join(' | ')}` : ''}`);
+
+  const negativeContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const negativePage = await negativeContext.newPage();
+  const negativeMessages = [];
+  negativePage.on('console', (message) => {
+    if (message.type() === 'warning' || message.type() === 'warn' || message.type() === 'error') negativeMessages.push(message.text());
+  });
+  negativePage.on('pageerror', (error) => negativeMessages.push(error.message));
+  await negativePage.goto(`${hydrationBaseUrl}${deploymentBase}/?hydration-mismatch=1`, { waitUntil: 'networkidle' });
+  const detectedNegativeMismatch = negativeMessages.some((message) => HYDRATION_WARNING.test(message));
+  check(detectedNegativeMismatch && !hydrationIsClean([], negativeMessages, []), 'Hydration mismatch detector rejects the deliberate server-attribute negative control');
+  await negativeContext.close();
+
   const browserContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const pageView = await browserContext.newPage();
   pageView.on('console', (message) => {
@@ -357,6 +505,8 @@ try {
 } finally {
   await browser.close();
   await new Promise((resolveClose, rejectClose) => previewServer.close((error) => (error ? rejectClose(error) : resolveClose())));
+  if (hydrationServer) await new Promise((resolveClose, rejectClose) => hydrationServer.close((error) => (error ? rejectClose(error) : resolveClose())));
+  if (hydrationFixtureDirectory) await rm(hydrationFixtureDirectory, { recursive: true, force: true });
 }
 
 if (failures.length) {

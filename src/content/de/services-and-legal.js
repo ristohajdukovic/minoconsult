@@ -12,7 +12,7 @@ export const seoPages = [
   {
     "path": "/buchhaltung-wien",
     "title": "Buchhaltung Wien | MINO Consulting KG",
-    "metaDescription": "Buchhaltung in Wien für Kleinunternehmer und kleine Unternehmen. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).",
+    "metaDescription": "Buchhaltung in Wien: Belege buchen, Bankbewegungen abgleichen und die UVA vorbereiten. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).",
     "eyebrow": "Buchhaltung Wien",
     "h1": "Laufende Buchhaltung für Unternehmen in Wien",
     "intro": bookkeepingIntro,
@@ -81,7 +81,7 @@ export const seoPages = [
   {
     "path": "/steuerberatung-wien",
     "title": "Steuerberatung Wien | MINO Consulting KG",
-    "metaDescription": "Steuererklärungen in Wien für Privatpersonen, Kleinunternehmer und kleine Unternehmen. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).",
+    "metaDescription": "Steuererklärungen und Arbeitnehmerveranlagung in Wien. Mag. Tomislav Siketic übernimmt den Kontakt mit dem Finanzamt. Beratung auf Deutsch und Kroatisch (BKS).",
     "eyebrow": "Steuerberatung Wien",
     "h1": "Steuerberatung für Ihre Fragen in Wien",
     "intro": taxAdviceIntro,
@@ -149,7 +149,7 @@ export const seoPages = [
   {
     "path": "/jahresabschluss-wien",
     "title": "Jahresabschluss Wien | MINO Consulting KG",
-    "metaDescription": "Jahresabschluss in Wien für Kleinunternehmer und kleine Unternehmen. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).",
+    "metaDescription": "Jahresabschluss in Wien. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
     "eyebrow": "Jahresabschluss Wien",
     "h1": "Jahresabschluss für Unternehmen in Wien",
     "intro": "Wir ordnen Buchhaltungsbelege und Konten für den Jahresabschluss. Sie stellen offene Rechnungen, Bankunterlagen und ergänzende Nachweise bereit.",
@@ -217,7 +217,7 @@ export const seoPages = [
   {
     "path": "/lohnverrechnung-wien",
     "title": "Lohnverrechnung Wien | MINO Consulting KG",
-    "metaDescription": "Lohnverrechnung in Wien für Kleinunternehmer und kleine Unternehmen. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).",
+    "metaDescription": "Lohnverrechnung in Wien. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
     "eyebrow": "Lohnverrechnung Wien",
     "h1": "Lohnverrechnung für Arbeitgeber in Wien",
     "intro": "Wir bereiten Lohn- und Gehaltsabrechnungen anhand der Stammdaten und der Änderungen im jeweiligen Abrechnungszeitraum vor.",
@@ -356,7 +356,7 @@ export const seoPages = [
   {
     "path": "/unternehmensgruendung-wien",
     "title": "Unternehmensgründung Wien | MINO Consulting KG",
-    "metaDescription": "Unternehmensgründung in Wien: Steuerberatung für Kleinunternehmer und kleine Unternehmen. Mag. Tomislav Siketic berät auf Deutsch und Kroatisch (BKS).",
+    "metaDescription": "Unternehmensgründung in Wien. Mag. Tomislav Siketic berät auf Deutsch und Kroatisch (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
     "eyebrow": "Unternehmensgründung Wien",
     "h1": "Steuern und Buchhaltung bei einer Gründung in Wien",
     "intro": "Wir besprechen Steuerfragen und Buchhaltung rund um Ihre Unternehmensgründung. Rechtliche und notarielle Schritte erledigen die dafür zuständigen Fachleute.",
@@ -585,7 +585,7 @@ export const legalPages = [
       {
         "title": "7. Terminanfrage",
         "paragraphs": [
-          "Das Formular bereitet aus Ihren Angaben eine E-Mail-Anfrage vor. Sie entscheiden selbst, ob Sie diese in Ihrer E-Mail-Anwendung öffnen und absenden. Es stellt die Anfrage nicht als bestätigten Termin dar und übermittelt die Formulardaten nicht an eine Datenbank.",
+          "Das Formular bereitet aus Ihren Angaben eine E-Mail-Anfrage vor. Sie entscheiden selbst, ob Sie diese in Ihrer E-Mail-Anwendung öffnen und absenden. Die Formulardaten werden nicht an eine Datenbank übermittelt.",
           "Während das Formular geöffnet ist, liegen die Angaben vorübergehend im Browserzustand. Sie werden nicht im lokalen Speicher abgelegt. Erst wenn Sie die vorbereitete Nachricht absenden, wird die E-Mail über die von Ihnen und MINO Consulting KG verwendeten E-Mail-Systeme verarbeitet."
         ]
       },

@@ -66,6 +66,7 @@ Render these services only after the client confirms them:
 - Published price or range for Arbeitnehmerveranlagung? Billing model for the rest?
 - Response time for enquiries? Are new mandates accepted?
 - Bio, KSW profile URL, photos, client portal, Google Business Profile access.
+- Confirm target audiences: private persons, small companies (hero text and metas).
 
 ## Carried over from original imprint — verify
 
@@ -79,3 +80,5 @@ These items were present in the original imprint or privacy text. They have not 
 - Booking-form data stays in browser state, is not stored in local storage or a site database, and is sent only if the visitor sends the prepared email.
 - Google Maps receives or may receive technical data such as an IP address after consent; the consent preference is stored as `googleMaps: true` under `mino_privacy_preferences_v1`.
 - Source Serif 4, Figtree and images load locally without Google Fonts, Unsplash or another external asset CDN.
+- Website URL: www.mino-consulting.at.
+- KSW URL: www.ksw.or.at.

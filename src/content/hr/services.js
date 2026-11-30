@@ -2,7 +2,7 @@ export const seoPages = [
   {
     "path": "/hr/knjigovodstvo-bec",
     "title": "Knjigovodstvo Beč | MINO Consulting KG",
-    "metaDescription": "Knjigovodstvo u Beču za male poduzetnike i mala poduzeća. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
+    "metaDescription": "Knjigovodstvo u Beču: knjiženje računa, usklađivanje bankovnih transakcija i priprema UVA-e. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
     "eyebrow": "Knjigovodstvo Beč",
     "h1": "Tekuće knjigovodstvo za poduzeća u Beču",
     "intro": "Knjižimo Vaše račune, usklađujemo bankovne transakcije i pripremamo prijavu UVA-e (austrijsku prijavu PDV-a).",
@@ -71,7 +71,7 @@ export const seoPages = [
   {
     "path": "/hr/porezni-savjetnik-bec",
     "title": "Porezno savjetovanje Beč | MINO Consulting KG",
-    "metaDescription": "Porezne prijave u Beču za privatne osobe, male poduzetnike i mala poduzeća. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
+    "metaDescription": "Porezne prijave i Arbeitnehmerveranlagung u Beču. Mag. Tomislav Siketic preuzima komunikaciju s Finanzamtom i savjetuje na njemačkom i hrvatskom (BKS).",
     "eyebrow": "Porezno savjetovanje Beč",
     "h1": "Porezno savjetovanje za Vaša pitanja u Beču",
     "intro": "Savjetujemo Vas o poreznim prijavama i Arbeitnehmerveranlagung.",
@@ -139,7 +139,7 @@ export const seoPages = [
   {
     "path": "/hr/obracun-placa-bec",
     "title": "Obračun plaća Beč | MINO Consulting KG",
-    "metaDescription": "Obračun plaća u Beču za male poduzetnike i mala poduzeća. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
+    "metaDescription": "Obračun plaća u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
     "eyebrow": "Obračun plaća Beč",
     "h1": "Obračun plaća za poslodavce u Beču",
     "intro": "Pripremamo obračune plaća prema matičnim podacima i promjenama u obračunskom razdoblju.",
@@ -207,7 +207,7 @@ export const seoPages = [
   {
     "path": "/hr/godisnji-obracun-bec",
     "title": "Godišnji financijski izvještaji (Jahresabschluss) Beč | MINO Consulting KG",
-    "metaDescription": "Godišnji financijski izvještaji (Jahresabschluss) u Beču za mala poduzeća. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
+    "metaDescription": "Godišnji financijski izvještaji (Jahresabschluss) u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS). Kontakt: office@mino-consulting.at.",
     "eyebrow": "Godišnji financijski izvještaji Beč",
     "h1": "Godišnji financijski izvještaji (Jahresabschluss) za poduzeća u Beču",
     "intro": "Pripremamo knjigovodstvene dokumente i konta za godišnje financijske izvještaje. Dostavite otvorene račune, bankovne izvode i dodatne potvrde.",
@@ -275,7 +275,7 @@ export const seoPages = [
   {
     "path": "/hr/porezno-savjetovanje-poduzetnici-bec",
     "title": "Porezno savjetovanje za poduzetnike Beč | MINO Consulting KG",
-    "metaDescription": "Porezno savjetovanje za poduzetnike u Beču prije početka poslovanja. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
+    "metaDescription": "Porezno savjetovanje prije početka poslovanja u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS). Kontakt: office@mino-consulting.at.",
     "eyebrow": "Porezno savjetovanje za poduzetnike",
     "h1": "Porezna pitanja prije početka poslovanja u Beču",
     "intro": "Savjetujemo o poreznim pitanjima prije početka poslovanja. Pripremite pitanja o računima i knjigovodstvu.",
@@ -346,7 +346,7 @@ export const seoPages = [
   {
     "path": "/hr/osnivanje-tvrtke-bec",
     "title": "Osnivanje tvrtke Beč | MINO Consulting KG",
-    "metaDescription": "Osnivanje poduzeća u Beču: porezno savjetovanje i knjigovodstvo. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
+    "metaDescription": "Osnivanje poduzeća u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS). Kontakt: office@mino-consulting.at. Telefon: +43 1 90 680 200.",
     "eyebrow": "Osnivanje tvrtke Beč",
     "h1": "Porezi i knjigovodstvo pri osnivanju poduzeća u Beču",
     "intro": "Razgovaramo o poreznim pitanjima i knjigovodstvu pri osnivanju poduzeća. Pravne i javnobilježničke korake obavljaju za to ovlašteni stručnjaci.",

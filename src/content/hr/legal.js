@@ -160,7 +160,7 @@ export const legalPages = [
       {
         "title": "7. Upit za termin",
         "paragraphs": [
-          "Obrazac iz Vaših podataka priprema upit e-poštom. Sami odlučujete hoćete li ga otvoriti u svojoj aplikaciji za e-poštu i poslati. Upit nije potvrđeni termin, a podaci obrasca ne šalju se u bazu podataka.",
+          "Obrazac iz Vaših podataka priprema upit e-poštom. Sami odlučujete hoćete li ga otvoriti u svojoj aplikaciji za e-poštu i poslati. Podaci obrasca ne šalju se u bazu podataka.",
           "Dok je obrazac otvoren, podaci privremeno postoje u stanju preglednika, a ne u lokalnoj pohrani. Tek kada pošaljete pripremljenu poruku, e-pošta se obrađuje putem sustava e-pošte koje koristite Vi i MINO Consulting KG."
         ]
       },

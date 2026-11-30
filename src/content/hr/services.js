@@ -2,10 +2,10 @@ export const seoPages = [
   {
     "path": "/hr/knjigovodstvo-bec",
     "title": "Knjigovodstvo Beč | MINO Consulting KG",
-    "metaDescription": "Knjigovodstvo u Beču: knjiženje računa, usklađivanje bankovnih transakcija i priprema UVA-e. Zatražite prvi razgovor.",
+    "metaDescription": "Knjigovodstvo u Beču za male poduzetnike i mala poduzeća. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
     "eyebrow": "Knjigovodstvo Beč",
     "h1": "Tekuće knjigovodstvo za poduzeća u Beču",
-    "intro": "Knjižimo Vaše račune, usklađujemo bankovne transakcije i pripremamo austrijsku prijavu PDV-a (UVA). Pripremite ulazne i izlazne račune, bankovne izvode, blagajničku knjigu (ako je vodite) i ugovore.",
+    "intro": "Knjižimo Vaše račune, usklađujemo bankovne transakcije i pripremamo prijavu UVA-e (austrijsku prijavu PDV-a).",
     "whoForTitle": "Odgovara li Vam ovo?",
     "whoFor": [
       "Upravo ste osnovali poduzeće",
@@ -37,19 +37,15 @@ export const seoPages = [
         "body": "Pregledavamo račune, bankovne izvode, blagajničku knjigu i ugovore."
       },
       {
-        "title": "Razjašnjenje otvorenih pitanja",
-        "body": "Javljamo Vam se kada nedostaju podaci ili dokumenti nisu povezani."
+        "title": "Usklađivanje bankovnih transakcija",
+        "body": "Usklađujemo bankovne transakcije s računima."
       },
       {
-        "title": "Knjiženje računa",
-        "body": "Knjižimo račune, usklađujemo bankovne transakcije i pripremamo UVA-u."
+        "title": "Otvorena pitanja",
+        "body": "Razjašnjavamo otvorene knjigovodstvene stavke prema Vašim dokumentima."
       }
     ],
     "faq": [
-      {
-        "question": "Koji su mi dokumenti potrebni za knjigovodstvo?",
-        "answer": "Ulazni i izlazni računi, bankovni izvodi, blagajnička knjiga (ako je vodite) i ugovori."
-      },
       {
         "question": "Može li se knjigovodstvo voditi digitalno?",
         "answer": "TODO_CLIENT"
@@ -64,7 +60,7 @@ export const seoPages = [
       }
     ],
     "ctaTitle": "Razgovarajmo o knjigovodstvu",
-    "ctaBody": "Opišite nam svoj upit i pripremite ulazne i izlazne račune, bankovne izvode, blagajničku knjigu (ako je vodite) i ugovore.",
+    "ctaBody": "Opišite nam svoj upit u zahtjevu za termin.",
     "relatedLinkLabel": "Knjigovodstvo u Beču",
     "related": [
       "/hr/obracun-placa-bec",
@@ -75,21 +71,21 @@ export const seoPages = [
   {
     "path": "/hr/porezni-savjetnik-bec",
     "title": "Porezno savjetovanje Beč | MINO Consulting KG",
-    "metaDescription": "Porezno savjetovanje u Beču: priprema poreznih prijava i pitanja za Finanzamt.",
+    "metaDescription": "Porezne prijave u Beču za privatne osobe, male poduzetnike i mala poduzeća. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
     "eyebrow": "Porezno savjetovanje Beč",
     "h1": "Porezno savjetovanje za Vaša pitanja u Beču",
-    "intro": "Pripremamo Vašu poreznu prijavu i Arbeitnehmerveranlagung te komuniciramo s Finanzamtom (austrijskom poreznom upravom).",
+    "intro": "Savjetujemo Vas o poreznim prijavama i Arbeitnehmerveranlagung.",
     "whoForTitle": "Kako Vam možemo pomoći",
     "whoFor": [
       "Želite podnijeti poreznu prijavu",
       "Imate pitanja o dopisu Finanzamta",
-      "Želite predati Arbeitnehmerveranlagung",
+      "Želite da pripremimo Arbeitnehmerveranlagung",
       "Trebate poreznu prijavu za poduzeće"
     ],
     "includedTitle": "Porezne prijave i savjetovanje",
     "included": [
-      "Priprema poreznih prijava",
-      "Obrada Arbeitnehmerveranlagunga",
+      "Izrada poreznih prijava",
+      "Priprema Arbeitnehmerveranlagung",
       "Razjašnjenje poreznih pitanja",
       "Komunikacija s Finanzamtom"
     ],
@@ -120,11 +116,7 @@ export const seoPages = [
     "faq": [
       {
         "question": "Što je Arbeitnehmerveranlagung?",
-        "answer": "Zaposleni njome predaju podatke o svojim prihodima Finanzamtu radi godišnjeg poreznog obračuna."
-      },
-      {
-        "question": "Koji su mi dokumenti potrebni za poreznu prijavu?",
-        "answer": "TODO_CLIENT"
+        "answer": "Finanzamt pri Arbeitnehmerveranlagung ponovno izračunava porez na plaću za kalendarsku godinu."
       },
       {
         "question": "Pomažete li s dopisima Finanzamta?",
@@ -147,7 +139,7 @@ export const seoPages = [
   {
     "path": "/hr/obracun-placa-bec",
     "title": "Obračun plaća Beč | MINO Consulting KG",
-    "metaDescription": "Obračun plaća u Beču: matični podaci, mjesečne promjene i priprema obračuna.",
+    "metaDescription": "Obračun plaća u Beču za male poduzetnike i mala poduzeća. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
     "eyebrow": "Obračun plaća Beč",
     "h1": "Obračun plaća za poslodavce u Beču",
     "intro": "Pripremamo obračune plaća prema matičnim podacima i promjenama u obračunskom razdoblju.",
@@ -185,15 +177,11 @@ export const seoPages = [
         "body": "Navedite promjene radnog vremena i odsutnosti."
       },
       {
-        "title": "Priprema obračuna",
-        "body": "Pripremamo obračune prema dostavljenim podacima."
+        "title": "Usklađivanje podataka",
+        "body": "Usklađujemo podatke obračuna s knjigovodstvom."
       }
     ],
     "faq": [
-      {
-        "question": "Koji su mi podaci potrebni za obračun plaća?",
-        "answer": "Matični podaci, radni odnos, radno vrijeme i promjene tijekom obračunskog razdoblja."
-      },
       {
         "question": "Prijavljujete li zaposlenike Finanzamtu?",
         "answer": "TODO_CLIENT"
@@ -218,11 +206,11 @@ export const seoPages = [
   },
   {
     "path": "/hr/godisnji-obracun-bec",
-    "title": "Godišnji obračun Beč | MINO Consulting KG",
-    "metaDescription": "Godišnji obračun u Beču: usklađivanje dokumenata i konta te priprema završne dokumentacije.",
-    "eyebrow": "Godišnji obračun Beč",
-    "h1": "Godišnji obračun za poduzeća u Beču",
-    "intro": "Pripremamo knjigovodstvene dokumente i konta za godišnji obračun. Dostavite otvorene račune, bankovne izvode i dodatne potvrde.",
+    "title": "Godišnji financijski izvještaji (Jahresabschluss) Beč | MINO Consulting KG",
+    "metaDescription": "Godišnji financijski izvještaji (Jahresabschluss) u Beču za mala poduzeća. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
+    "eyebrow": "Godišnji financijski izvještaji Beč",
+    "h1": "Godišnji financijski izvještaji (Jahresabschluss) za poduzeća u Beču",
+    "intro": "Pripremamo knjigovodstvene dokumente i konta za godišnje financijske izvještaje. Dostavite otvorene račune, bankovne izvode i dodatne potvrde.",
     "whoForTitle": "Odgovara li Vam ovo?",
     "whoFor": [
       "Poslovna je godina završila",
@@ -230,7 +218,7 @@ export const seoPages = [
       "Za poreznu prijavu trebate zaključne podatke",
       "Želite razgovarati o rezultatu poslovne godine"
     ],
-    "includedTitle": "Dokumentacija za godišnji obračun",
+    "includedTitle": "Dokumentacija za godišnje financijske izvještaje",
     "included": [
       "Uređivanje knjigovodstvenih dokumenata",
       "Usklađivanje konta i otvorenih stavki",
@@ -243,8 +231,8 @@ export const seoPages = [
       "Popis imovine, ugovore i inventurne dokumente"
     ],
     "limitations": [
-      "Godišnji obračun temelji se na Vašoj knjigovodstvenoj dokumentaciji",
-      "Revizija nije dio godišnjeg obračuna"
+      "Godišnji financijski izvještaji temelje se na Vašoj knjigovodstvenoj dokumentaciji",
+      "Revizija nije dio godišnjih financijskih izvještaja"
     ],
     "processTitle": "Kako radimo",
     "process": [
@@ -258,14 +246,10 @@ export const seoPages = [
       },
       {
         "title": "Razgovor o rezultatu",
-        "body": "Prolazimo završnu dokumentaciju i otvorena pitanja."
+        "body": "Razgovaramo o otvorenim pitanjima i rezultatu."
       }
     ],
     "faq": [
-      {
-        "question": "Koji su mi dokumenti potrebni za godišnji obračun?",
-        "answer": "Knjigovodstvena dokumentacija, bankovni izvodi, otvoreni računi, popis imovine, ugovori i inventurni dokumenti."
-      },
       {
         "question": "Kada trebam početi pripremati dokumente?",
         "answer": "TODO_CLIENT"
@@ -275,13 +259,13 @@ export const seoPages = [
         "answer": "Pripremamo porezne prijave i komuniciramo s Finanzamtom."
       },
       {
-        "question": "Primaju li se novi klijenti za godišnji obračun?",
+        "question": "Primaju li se novi klijenti za godišnje financijske izvještaje?",
         "answer": "TODO_CLIENT"
       }
     ],
-    "ctaTitle": "Razgovarajmo o godišnjem obračunu",
+    "ctaTitle": "Razgovarajmo o godišnjim financijskim izvještajima",
     "ctaBody": "Navedite poslovnu godinu i pripremite knjigovodstvenu dokumentaciju, bankovne izvode i otvorene račune.",
-    "relatedLinkLabel": "Godišnji obračun u Beču",
+    "relatedLinkLabel": "Godišnji financijski izvještaji u Beču",
     "related": [
       "/hr/knjigovodstvo-bec",
       "/hr/porezni-savjetnik-bec",
@@ -291,23 +275,22 @@ export const seoPages = [
   {
     "path": "/hr/porezno-savjetovanje-poduzetnici-bec",
     "title": "Porezno savjetovanje za poduzetnike Beč | MINO Consulting KG",
-    "metaDescription": "Porezno savjetovanje prije početka poslovanja u Beču: pitanja o računima, FinanzOnlineu i knjigovodstvu.",
+    "metaDescription": "Porezno savjetovanje za poduzetnike u Beču prije početka poslovanja. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
     "eyebrow": "Porezno savjetovanje za poduzetnike",
     "h1": "Porezna pitanja prije početka poslovanja u Beču",
-    "intro": "Savjetujemo o poreznim pitanjima prije početka poslovanja i pripremamo porezne prijave. Pripremite pitanja o računima, FinanzOnlineu i knjigovodstvu.",
+    "intro": "Savjetujemo o poreznim pitanjima prije početka poslovanja. Pripremite pitanja o računima i knjigovodstvu.",
     "whoForTitle": "Odgovara li Vam ovo?",
     "whoFor": [
       "Planirate samostalnu djelatnost",
-      "Razjašnjavate račune i PDV prije početka",
-      "Uređujete predaju i čuvanje dokumenata",
-      "Želite utvrditi koje porezne obveze počinju s djelatnošću"
+      "Pitanja o računima i PDV-u još su otvorena",
+      "Želite uspostaviti knjigovodstvo na početku poslovanja",
+      "Još ne znate koje dokumente trebate prikupiti"
     ],
     "includedTitle": "Porezna pitanja na početku",
     "included": [
       "Razgovor o poreznim pitanjima planirane djelatnosti",
       "Razjašnjenje računa i PDV-a",
       "Razgovor o sustavu FinanzOnline",
-      "Pripremu poreznih prijava"
     ],
     "clientProvides": [
       "Opis planirane djelatnosti",
@@ -326,11 +309,11 @@ export const seoPages = [
       },
       {
         "title": "Razvrstavanje poreznih tema",
-        "body": "Prolazimo pitanja o računima, PDV-u i FinanzOnlineu."
+        "body": "Razgovaramo o računima i PDV-u."
       },
       {
-        "title": "Sljedeći koraci",
-        "body": "Dobivate pregled tema o kojima smo razgovarali."
+        "title": "FinanzOnline",
+        "body": "Razgovaramo o korištenju sustava FinanzOnline."
       }
     ],
     "faq": [
@@ -363,23 +346,22 @@ export const seoPages = [
   {
     "path": "/hr/osnivanje-tvrtke-bec",
     "title": "Osnivanje tvrtke Beč | MINO Consulting KG",
-    "metaDescription": "Osnivanje poduzeća u Beču: razgovor o porezima i knjigovodstvu na početku poslovanja.",
+    "metaDescription": "Osnivanje poduzeća u Beču: porezno savjetovanje i knjigovodstvo. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
     "eyebrow": "Osnivanje tvrtke Beč",
     "h1": "Porezi i knjigovodstvo pri osnivanju poduzeća u Beču",
     "intro": "Razgovaramo o poreznim pitanjima i knjigovodstvu pri osnivanju poduzeća. Pravne i javnobilježničke korake obavljaju za to ovlašteni stručnjaci.",
     "whoForTitle": "Odgovara li Vam ovo?",
     "whoFor": [
-      "Planirate osnovati poduzeće",
-      "Imate pitanja o porezima i računima",
-      "Uređujete knjigovodstvo za početak poslovanja",
-      "Želite znati koje dokumente trebate prikupiti"
+      "Planirate osnivanje poduzeća",
+      "Želite uspostaviti knjigovodstvo na početku poslovanja",
+      "Pitanja o porezima i računima još su otvorena",
+      "Još ne znate koje dokumente trebate prikupiti"
     ],
     "includedTitle": "Porezi i knjigovodstvo",
     "included": [
       "Razgovor o poreznim pitanjima planiranog osnivanja",
       "Razjašnjenje računa i PDV-a",
-      "Uređivanje predaje dokumenata",
-      "Pripremu poreznih prijava"
+      "Organiziranje dokumentacije za knjigovodstvo"
     ],
     "clientProvides": [
       "Opis planiranog poduzeća i djelatnosti",
@@ -398,11 +380,11 @@ export const seoPages = [
       },
       {
         "title": "Razvrstavanje poreznih tema",
-        "body": "Razgovaramo o porezima, računima i knjigovodstvu."
+        "body": "Razgovaramo o porezima i računima."
       },
       {
-        "title": "Sljedeći koraci",
-        "body": "Dobivate pregled tema o kojima smo razgovarali."
+        "title": "Organizacija dokumentacije",
+        "body": "Organiziramo dokumentaciju za knjigovodstvo."
       }
     ],
     "faq": [

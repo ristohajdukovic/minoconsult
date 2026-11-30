@@ -1,12 +1,13 @@
-import { CONTACT_EMAIL, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
+import { CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
+import { formatRegisteredSince, verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 
 export const legalPages = [
   {
     "path": "/hr/impressum",
     "title": "Impresum | MINO Consulting KG",
-    "metaDescription": "Poslovni i strukovni podaci te kontakt društva MINO Consulting KG u Beču.",
+    "metaDescription": "Impresum u Beču: poslovni i strukovni podaci društva MINO Consulting KG. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
     "h1": "Impresum",
-    "intro": "Objava podataka prema § 5 E-Commerce-Gesetz (ECG), § 14 UGB i § 25 Mediengesetz.",
+    "intro": "Objava podataka u skladu s austrijskim propisima, osobito § 5 E-Commerce-Gesetz (ECG), § 14 UGB i § 25 Mediengesetz.",
     "sections": [
       {
         "title": "Pružatelj usluga i vlasnik medija",
@@ -28,11 +29,11 @@ export const legalPages = [
       {
         "title": "Sudski registar",
         "items": [
-          "Broj u sudskom registru: FN 157894y",
-          "Sud: Handelsgericht Wien",
-          "Pravni oblik: Kommanditgesellschaft",
-          "Sjedište: Beč",
-          "Upisano od: 14. lipnja 1997."
+          "Broj u sudskom registru: " + verifiedBusinessFacts.commercialRegisterNumber,
+          "Sud: " + verifiedBusinessFacts.commercialRegisterCourt,
+          "Pravni oblik: " + verifiedBusinessFacts.legalForm,
+          "Sjedište: " + verifiedBusinessFacts.registeredOffice,
+          "Upisano od: " + formatRegisteredSince('hr')
         ]
       },
       {
@@ -45,13 +46,13 @@ export const legalPages = [
         "title": "Neograničeno odgovorni članovi",
         "items": [
           "Rulas GmbH (upisano 28. travnja 2022.)",
-          "Mag. Tomislav Siketic"
+          verifiedBusinessFacts.principalNameAsCurrentlyPublished
         ]
       },
       {
         "title": "Podaci o reguliranoj profesiji",
         "items": [
-          "Naziv profesije: Steuerberater (porezni savjetnik)",
+          "Naziv profesije: " + verifiedBusinessFacts.professionalTitle + " (porezni savjetnik)",
           "Država dodjele: Austrija",
           "Profesionalna skupina prema austrijskom Wirtschaftstreuhandberufsgesetzu 2017 (WTBG 2017)"
         ]
@@ -59,7 +60,7 @@ export const legalPages = [
       {
         "title": "Članstvo",
         "items": [
-          "Kammer der Steuerberater:innen und Wirtschaftsprüfer:innen (KSW)",
+          verifiedBusinessFacts.professionalBody,
           "Schönbrunner Straße 222-228 / Stiege 1 / 6. OG",
           "1120 Wien",
           "www.ksw.or.at"
@@ -68,7 +69,7 @@ export const legalPages = [
       {
         "title": "Nadzorno tijelo",
         "items": [
-          "Kammer der Steuerberater:innen und Wirtschaftsprüfer:innen (KSW)"
+          verifiedBusinessFacts.professionalBody
         ]
       },
       {
@@ -95,13 +96,13 @@ export const legalPages = [
       {
         "title": "Odricanje od odgovornosti",
         "items": [
-          "Za sadržaj vanjskih poveznica odgovorni su njihovi pružatelji."
+          "Unatoč pažljivoj provjeri sadržaja ne preuzimamo odgovornost za sadržaj vanjskih poveznica. Za povezane stranice odgovorni su njihovi pružatelji."
         ]
       },
       {
         "title": "Stanje",
         "items": [
-          "Srpanj 2026."
+          formatLegalVersion('hr')
         ]
       }
     ]
@@ -109,16 +110,16 @@ export const legalPages = [
   {
     "path": "/hr/pravila-privatnosti",
     "title": "Pravila privatnosti | MINO Consulting KG",
-    "metaDescription": "Privatnost pri kontaktu, upitu za termin, Google Mapsu i lokalnim postavkama.",
+    "metaDescription": "Pravila privatnosti društva MINO Consulting KG u Beču: kontakt i postavke privatnosti. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
     "h1": "Pravila privatnosti",
-    "intro": "MINO Consulting KG obrađuje osobne podatke kada joj se obratite, pošaljete upit za termin ili učitate kartu Google Maps.",
+    "intro": "Ove informacije opisuju tehničku obradu podataka pri pristupu i kontaktu s društvom MINO Consulting KG.",
     "tableOfContentsTitle": "Sadržaj",
     "tableOfContentsLabel": "Sadržaj pravila privatnosti",
     "sections": [
       {
         "title": "1. Voditelj obrade",
         "paragraphs": [
-          "Za osobne podatke odgovorno je društvo MINO Consulting KG.",
+          "Voditelj obrade osobnih podataka je društvo MINO Consulting KG.",
           "Adresa: " + OFFICE_ADDRESS
         ]
       },
@@ -131,50 +132,50 @@ export const legalPages = [
       {
         "title": "3. Veza i zapisi poslužitelja",
         "paragraphs": [
-          "Pri povezivanju nastaju tehnički podaci, primjerice IP adresa, vrijeme, zatraženi sadržaj, referrer te podaci o pregledniku i uređaju.",
-          "Pružatelj hostinga bilježi podatke o pristupu radi isporuke datoteka i sigurnosti.",
+          "Pri otvaranju se prenose tehnički potrebni podaci o vezi. To može uključivati IP adresu, vrijeme pristupa, zatraženi sadržaj, referrer te podatke o pregledniku i uređaju.",
+          "Pružatelj hostinga može takve podatke obraditi u zapisnicima radi isporuke, stabilnosti i sigurnosti. Točan rok čuvanja ovisi o tehničkim i pravnim zahtjevima pružatelja.",
           "TODO_CLIENT"
         ]
       },
       {
         "title": "4. Hosting",
         "paragraphs": [
-          "GitHub Pages isporučuje datoteke na adresi ristohajdukovic.github.io/minoconsult.",
+          "GitHub Pages objavljuje datoteke na adresi ristohajdukovic.github.io/minoconsult. Pružatelj hostinga može obrađivati podatke o vezi i pristupu.",
           "TODO_CLIENT"
         ]
       },
       {
         "title": "5. Telefonski kontakt",
         "paragraphs": [
-          "Pri telefonskom razgovoru obrađujemo podatke koje nam priopćite kako bismo odgovorili na Vaš upit."
+          "Ako nas kontaktirate telefonom, podatke koje nam priopćite koristimo za obradu upita i potrebnu daljnju komunikaciju. Opseg podataka ovisi o sadržaju razgovora."
         ]
       },
       {
         "title": "6. Kontakt e-poštom",
         "paragraphs": [
-          "Pri slanju e-pošte obrađujemo adresu pošiljatelja, sadržaj poruke i podatke koje priložite.",
+          "Ako pošaljete e-poruku, obrađuju se adresa pošiljatelja, sadržaj poruke i ostali podaci koje dostavite radi obrade upita i potrebne daljnje komunikacije.",
           "TODO_CLIENT"
         ]
       },
       {
         "title": "7. Upit za termin",
         "paragraphs": [
-          "Obrazac unosi Vaše podatke u e-poruku. Poruku sami otvarate i šaljete iz svojeg programa za e-poštu.",
-          "Tijekom unosa podaci se nalaze u stanju preglednika. Ne pohranjuju se u lokalnu memoriju."
+          "Obrazac iz Vaših podataka priprema upit e-poštom. Sami odlučujete hoćete li ga otvoriti u svojoj aplikaciji za e-poštu i poslati. Upit nije potvrđeni termin, a podaci obrasca ne šalju se u bazu podataka.",
+          "Dok je obrazac otvoren, podaci privremeno postoje u stanju preglednika, a ne u lokalnoj pohrani. Tek kada pošaljete pripremljenu poruku, e-pošta se obrađuje putem sustava e-pošte koje koristite Vi i MINO Consulting KG."
         ]
       },
       {
         "title": "8. Google Maps nakon Vaše privole",
         "paragraphs": [
           "Google Maps je u početku blokiran. Karta se učitava kada odaberete „Učitaj Google Maps“ ili omogućite Google Maps u postavkama privatnosti.",
-          "Učitavanjem se uspostavlja veza s Googleom i prenose tehnički podaci poput Vaše IP adrese. Privolu možete povući u postavkama privatnosti. Karta se tada uklanja i ostaje blokirana pri sljedećim posjetima."
+          "Učitavanjem se uspostavlja veza s Googleom i Googleu se mogu prenijeti tehnički podaci poput Vaše IP adrese. Privolu možete povući u postavkama privatnosti; karta se tada odmah uklanja i ostaje blokirana pri budućim posjetima."
         ]
       },
       {
         "title": "9. Lokalne postavke privatnosti",
         "paragraphs": [
-          "Kada omogućite Google Maps, preglednik pod ključem mino_privacy_preferences_v1 sprema samo postavku googleMaps: true. Tu se ne pohranjuju podaci obrasca, identifikator ni vrijeme.",
-          "Kada onemogućite Google Maps, spremljena se postavka briše."
+          "Kada omogućite Google Maps, u lokalnoj pohrani preglednika pod ključem mino_privacy_preferences_v1 sprema se samo postavka googleMaps: true. Ona ne sadrži podatke obrasca, osobnu identifikacijsku oznaku ni vrijeme.",
+          "Kada onemogućite Google Maps, spremljeno dopuštenje se uklanja."
         ]
       },
       {
@@ -198,7 +199,7 @@ export const legalPages = [
       {
         "title": "13. Vaša prava",
         "paragraphs": [
-          "Prema zakonskim uvjetima možete zatražiti pristup, ispravak, brisanje ili ograničenje obrade. Možete zatražiti i prijenos podataka ili uložiti prigovor.",
+          "U skladu sa zakonskim uvjetima možete zatražiti pristup, ispravak, brisanje ili ograničenje obrade. Gdje je primjenjivo, možete zatražiti i prijenos podataka ili uložiti prigovor.",
           "Privolu možete povući u svako doba za buduću obradu. To ne utječe na zakonitost ranije obrade.",
           "Za pitanja o privatnosti javite se putem navedenih kontaktnih podataka."
         ]
@@ -206,13 +207,13 @@ export const legalPages = [
       {
         "title": "14. Pritužba tijelu za zaštitu podataka",
         "paragraphs": [
-          "Pritužbu možete podnijeti austrijskom tijelu za zaštitu podataka (Datenschutzbehörde). Tijelo objavljuje aktualne kontaktne podatke."
+          "Ako smatrate da obrada Vaših osobnih podataka krši propise o zaštiti podataka, možete podnijeti pritužbu austrijskom tijelu za zaštitu podataka (Datenschutzbehörde). Tijelo objavljuje aktualne kontaktne podatke."
         ]
       },
       {
         "title": "15. Sigurnost",
         "paragraphs": [
-          "Tehničke i organizacijske mjere štite podatke od gubitka, neovlaštenog pristupa i izmjena. Potpuno siguran prijenos podataka ne postoji."
+          "Primjenjujemo primjerene tehničke i organizacijske mjere kako bismo podatke, u okviru tehničkih mogućnosti, zaštitili od gubitka, neovlaštenog pristupa i izmjena. Prijenos podataka bez ikakvog rizika ne možemo zajamčiti."
         ]
       },
       {
@@ -224,7 +225,7 @@ export const legalPages = [
       {
         "title": "17. Datum verzije",
         "paragraphs": [
-          "Srpanj 2026."
+          formatLegalVersion('hr')
         ]
       }
     ]

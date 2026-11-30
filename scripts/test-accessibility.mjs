@@ -110,6 +110,7 @@ try {
   const dialog = page.locator('[role="dialog"]');
   await dialog.waitFor();
   check(await dialog.count() === 1, 'Appointment interface exposes one modal dialog');
+  await page.waitForFunction(() => document.activeElement === document.querySelector('#booking-title'), null, { timeout: 5000 });
   check(await page.locator('#booking-title').evaluate((element) => document.activeElement === element), 'Dialog title receives focus when opened');
   const lastDialogControl = dialog.locator('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])').last();
   await lastDialogControl.focus();

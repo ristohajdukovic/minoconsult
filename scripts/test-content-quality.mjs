@@ -135,6 +135,7 @@ function htmlFilesUnder(directory) {
 }
 
 const builtHtml = htmlFilesUnder(resolve('dist'));
+check(builtHtml.length > 0, 'Generated route HTML exists before checking for unconfirmed client content');
 check(builtHtml.every((path) => !/\bTODO_CLIENT\b/.test(readFileSync(path, 'utf8'))), 'TODO_CLIENT never reaches generated route HTML');
 
 for (const [label, path] of [
@@ -173,6 +174,8 @@ check(!/(Antwort (?:innerhalb|in) \d|odgovor (?:u|unutar) \d)/i.test(marketingTe
 check(!/(poreski savetnik|savetnik|preduzeće|izveštaj)/i.test(marketingPages.filter((page) => page.language === 'hr').flatMap(stringsIn).join(' ')), 'Croatian content contains no prohibited Serbian ekavian forms');
 
 const servicePages = allPages.filter((page) => page.kind === 'service');
+check(allPages.every((page) => page.kind !== 'service' || page.faq == null || page.faq.length >= 2), 'Service routes omit FAQ data when fewer than two confirmed answers remain');
+check(allPages.every((page) => page.metaDescription.length >= 120 && page.metaDescription.length <= 160), 'Every route meta description is 120 to 160 characters');
 const normalizedIntros = servicePages.map((page) => page.intro.toLocaleLowerCase(page.language).replace(/\s+/g, ' ').trim());
 check(new Set(normalizedIntros).size === normalizedIntros.length, 'No service page duplicates another service introduction');
 

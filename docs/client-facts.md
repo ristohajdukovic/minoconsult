@@ -15,6 +15,11 @@ Confirmed by the client in a handwritten note dated 29 November 2026:
 - Steuererklärung
 - Kleinunternehmer
 
+Client-supplied service scope from the handwritten note:
+
+- Buchhaltung includes preparing the Umsatzsteuervoranmeldung (UVA).
+- Steuererklärungen include taking over contact with the Finanzamt.
+
 ### Meeting hours
 
 Monday, Wednesday and Friday, 09:00–18:00.
@@ -55,8 +60,22 @@ Render these services only after the client confirms them:
 
 ## Open questions for the client
 
-- Are Lohnverrechnung, Jahresabschluss and Unternehmensgründung still offered?
+- Which consultation formats are offered: in person, phone or online?
+- Are Lohnverrechnung, Jahresabschluss, Steuerberatung für Gründer and Unternehmensgründung still offered? What is the exact scope of each?
 - Are phone and email answered on Tuesday and Thursday?
 - Published price or range for Arbeitnehmerveranlagung? Billing model for the rest?
 - Response time for enquiries? Are new mandates accepted?
 - Bio, KSW profile URL, photos, client portal, Google Business Profile access.
+
+## Carried over from original imprint — verify
+
+These items were present in the original imprint or privacy text. They have not been confirmed in the client facts and must not be treated as approved runtime facts:
+
+- UID number: ATU10543606.
+- Rulas GmbH is an unlimited-liability partner and was registered on 28 April 2022.
+- KSW street address: Schönbrunner Straße 222-228 / Stiege 1 / 6. OG, 1120 Wien.
+- GitHub Pages serves the site at `ristohajdukovic.github.io/minoconsult`.
+- Connection and server-log statements, including the data recorded and the hosting provider's processing and retention.
+- Booking-form data stays in browser state, is not stored in local storage or a site database, and is sent only if the visitor sends the prepared email.
+- Google Maps receives or may receive technical data such as an IP address after consent; the consent preference is stored as `googleMaps: true` under `mino_privacy_preferences_v1`.
+- Source Serif 4, Figtree and images load locally without Google Fonts, Unsplash or another external asset CDN.

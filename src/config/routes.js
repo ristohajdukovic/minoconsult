@@ -12,7 +12,11 @@ const sourcePages = [
   ...hrSeoPages.map((page) => ({ ...page, language: 'hr', kind: 'service' })),
   ...deLegalPages.map((page) => ({ ...page, language: 'de', kind: 'legal' })),
   ...hrLegalPages.map((page) => ({ ...page, language: 'hr', kind: 'legal' })),
-].map(filterTodoClientContent);
+].map(filterTodoClientContent).map((page) => {
+  if (page.kind !== 'service' || !Array.isArray(page.faq) || page.faq.length >= 2) return page;
+  const { faq, ...pageWithoutFaq } = page;
+  return pageWithoutFaq;
+});
 
 const sourcePagesByPath = Object.fromEntries(sourcePages.map((page) => [page.path, page]));
 

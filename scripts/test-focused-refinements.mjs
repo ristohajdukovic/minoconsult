@@ -69,7 +69,7 @@ try {
     {
       path: '/hr/',
       heroTitle: 'Porezno savjetovanje i knjigovodstvo u Beču',
-      heroBody: 'Pripremamo Arbeitnehmerveranlagung (godišnju poreznu prijavu zaposlenih u Austriji), porezne prijave i vodimo knjigovodstvo. Za zaposlene i druge privatne osobe, male poduzetnike (Kleinunternehmer) i mala poduzeća u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).',
+      heroBody: 'Pripremamo Arbeitnehmerveranlagung (ponovni obračun poreza na plaću za zaposlene u Austriji za kalendarsku godinu), porezne prijave i vodimo knjigovodstvo. Za zaposlene i druge privatne osobe, male poduzetnike (Kleinunternehmer) i mala poduzeća u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).',
       role: 'Porezni savjetnik',
       aboutSummary: 'Savjetuje privatne osobe i poduzeća o knjigovodstvu i poreznim pitanjima.',
       legalPath: '/minoconsult/hr/impressum',

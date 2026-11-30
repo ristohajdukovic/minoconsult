@@ -677,7 +677,6 @@ function Services({ t, language }) {
       <div className="section-shell services-shell">
         <div className="services-intro">
           <h2>{t.servicesIntro.title}</h2>
-          <p>{t.servicesIntro.body}</p>
         </div>
 
         <div className="service-list">
@@ -901,14 +900,15 @@ function SeoLandingPage({ page, onBook }) {
 
       <section className="section-spacious">
         <div className="section-shell">
-          <div className="faq-layout">
-            <div className="faq-intro">
-              <h2>{ui.faq} {page.eyebrow}</h2>
-              <p className="mt-5 text-forest/70">{ui.faqBody}</p>
-            </div>
+          {page.faq?.length >= 2 && (
+            <div className="faq-layout">
+              <div className="faq-intro">
+                <h2>{ui.faq}</h2>
+              </div>
 
-            <FaqAccordion items={page.faq} language={page.language} idPrefix={`seo-${page.path.slice(1).replaceAll('/', '-')}`} />
-          </div>
+              <FaqAccordion items={page.faq} language={page.language} idPrefix={`seo-${page.path.slice(1).replaceAll('/', '-')}`} />
+            </div>
+          )}
 
           <nav className="seo-related-links" aria-label={ui.relatedLabel}>
             <h3 className="seo-related-heading">{ui.related}</h3>

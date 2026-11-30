@@ -1,4 +1,5 @@
-import { CONSULTATION_LANGUAGE_LABELS, CONTACT_EMAIL, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE } from '../../config/site.js';
+import { CONSULTATION_LANGUAGE_LABELS, CONTACT_EMAIL, formatMeetingHours, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE } from '../../config/site.js';
+import { verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 
 const home = {
   language: 'de',
@@ -28,18 +29,17 @@ const home = {
     body: 'Wir übernehmen Ihre Arbeitnehmerveranlagung, Steuererklärung und Buchhaltung. Für Privatpersonen, Kleinunternehmer und kleine Unternehmen in Wien. Mag. Tomislav Siketic berät Sie auf ' + CONSULTATION_LANGUAGE_LABELS.de + '.',
   },
   servicesIntro: {
-    title: 'Buchhaltung und Steuererklärungen',
-    body: 'Wir buchen Ihre Belege und erstellen Ihre Steuererklärung.',
+    title: 'Leistungen',
   },
   services: [
     {
       id: 'bookkeeping-payroll', title: 'Buchhaltung', subtitle: 'Belege, Bankbewegungen und UVA',
-      body: 'Wir buchen Ihre Belege, gleichen Bankbewegungen ab und bereiten die UVA vor.',
+      body: `Wir buchen Ihre Belege, gleichen Bankbewegungen ab und ${verifiedBusinessFacts.confirmedServiceScope.bookkeepingPreparesUva ? 'bereiten die UVA vor.' : 'verbuchen Ihre Belege.'}`,
       path: '/buchhaltung-wien',
     },
     {
       id: 'tax-advice', title: 'Steuererklärungen', subtitle: 'Einkommensteuer und Arbeitnehmerveranlagung',
-      body: 'Wir erstellen Ihre Einkommensteuererklärung oder Arbeitnehmerveranlagung und übernehmen den Kontakt mit dem Finanzamt.',
+      body: `Wir erstellen Ihre Einkommensteuererklärung oder Arbeitnehmerveranlagung${verifiedBusinessFacts.confirmedServiceScope.taxDeclarationsIncludeFinanzamtContact ? ' und übernehmen den Kontakt mit dem Finanzamt.' : '.'}`,
       path: '/steuerberatung-wien',
     },
     {
@@ -54,7 +54,7 @@ const home = {
     },
     {
       id: 'company-formation', title: 'Unternehmensgründung', subtitle: 'Steuerfragen und Belegablage',
-      body: 'Wir ordnen Steuerfragen zum Start und richten die Ablage für Ihre Belege ein.',
+      body: 'Wir klären Steuerfragen vor und nach dem Start und richten die Belegablage ein.',
       path: '/unternehmensgruendung-wien',
     },
   ],
@@ -66,19 +66,20 @@ const home = {
   },
   faq: {
     title: 'Häufige Fragen',
-    body: 'Klare Antworten zu Unterlagen, Terminanfragen und Beratungssprachen.',
+    body: 'Antworten zu Unterlagen, Terminanfragen und Beratungssprachen.',
     items: [
       { question: 'Welche Unterlagen brauche ich für die Buchhaltung?', answer: 'Bringen Sie Ein- und Ausgangsrechnungen, Kontoauszüge, ein Kassabuch (falls vorhanden) und Verträge mit.' },
       { question: 'Was passiert nach meiner Terminanfrage?', answer: 'Sie prüfen die vorbereitete E-Mail und senden sie aus Ihrem E-Mail-Programm.' },
-      { question: 'Kann ich ein Online- oder Telefongespräch anfragen?', answer: 'Ja. Im Formular wählen Sie Online, telefonisch oder vor Ort.' },
+      { question: 'Kann ich ein Online- oder Telefongespräch anfragen?', answer: 'TODO_CLIENT' },
       { question: 'In welchen Sprachen berät Mag. Tomislav Siketic?', answer: 'Die Beratung findet auf ' + CONSULTATION_LANGUAGE_LABELS.de + ' statt.' },
+      { question: 'Wann finden Gespräche statt?', answer: 'Gesprächstermine finden statt: ' + formatMeetingHours('de') + '.' },
       { question: 'Was kostet die Arbeitnehmerveranlagung?', answer: 'TODO_CLIENT' },
       { question: 'Nimmt MINO Consulting KG neue Mandate an?', answer: 'TODO_CLIENT' },
     ],
   },
   contact: {
     title: 'Besprechen wir Ihr Anliegen',
-    body: 'Nennen Sie Ihr Thema und wählen Sie Gesprächsformat und Terminwunsch. Prüfen Sie die vorbereitete E-Mail vor dem Senden oder rufen Sie uns an.',
+    body: 'Nennen Sie Ihr Thema und Ihren Terminwunsch. Prüfen Sie die vorbereitete E-Mail vor dem Senden oder rufen Sie uns an.',
     hoursLabel: 'Sprechzeiten', languagesLabel: 'Sprachen',
     cards: [
       { icon: 'mail', label: 'E-Mail', value: CONTACT_EMAIL },
@@ -107,7 +108,7 @@ const home = {
   booking: {
     title: 'Erstgespräch anfragen', intro: 'Nennen Sie uns kurz Ihr Anliegen. Wir bereiten eine E-Mail vor, die Sie vor dem Senden prüfen können.',
     serviceLabel: 'Beratungsthema', modeLabel: 'Gesprächsformat', dateLabel: 'Wunschtermin (optional)', timeLabel: 'Wunschzeit (optional)', nameLabel: 'Name', companyLabel: 'Unternehmen (optional)', emailLabel: 'E-Mail', phoneLabel: 'Telefon (optional)', messageLabel: 'Nachricht (optional)',
-    messagePlaceholder: 'Beschreiben Sie kurz Ihr Anliegen.', submit: 'Anfrage prüfen', sendEmail: 'E-Mail-Anfrage öffnen', callOffice: 'Jetzt anrufen', copySummary: 'Zusammenfassung kopieren', editRequest: 'Angaben bearbeiten', newRequest: 'Neue Anfrage', close: 'Schließen',
+    messagePlaceholder: 'Beschreiben Sie kurz Ihr Anliegen.', submit: 'Anfrage prüfen', sendEmail: 'E-Mail-Anfrage öffnen', callOffice: 'Anrufen', copySummary: 'Zusammenfassung kopieren', editRequest: 'Angaben bearbeiten', newRequest: 'Neue Anfrage', close: 'Schließen',
     copySuccess: 'Zusammenfassung kopiert.', copyFailure: 'Die Zusammenfassung wurde nicht kopiert. Markieren und kopieren Sie die Angaben oben oder verwenden Sie die E-Mail-Adresse.',
     emailFallback: 'Wenn sich Ihr E-Mail-Programm nicht öffnet, bleibt die Zusammenfassung hier sichtbar. Sie können sie kopieren oder direkt an diese Adresse senden:',
     disclaimer: 'Datum und Zeitraum sind unverbindliche Wünsche. Der Termin ist erst nach einer Bestätigung durch MINO Consulting KG verbindlich.',
@@ -115,13 +116,13 @@ const home = {
     required: 'Dieses Feld ist erforderlich.', invalidEmail: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
     errorSummary: 'Bitte überprüfen Sie die markierten Felder.', successTitle: 'Ihr Anfrageentwurf ist bereit',
     successBody: 'Prüfen Sie Ihre Angaben und öffnen Sie anschließend die vorbereitete E-Mail.',
-    modes: ['Online', 'Vor Ort', 'Telefonisch'],
+    modeLabels: { online: 'Online', inPerson: 'Vor Ort', phone: 'Telefonisch' },
     periods: ['08:00–10:00', '10:00–12:00', '12:00–14:00', '14:00–16:00', 'Zeitlich flexibel'],
     services: ['Allgemeines Erstgespräch', 'Buchhaltung', 'Lohnverrechnung', 'Steuerberatung', 'Jahresabschluss', 'Steuerfragen zur Gründung'],
   },
   servicePageUi: {
     book: 'Erstgespräch anfragen', contact: 'Kontakt aufnehmen',
-    faq: 'Häufige Fragen zu', faqBody: 'Antworten zu Unterlagen und den nächsten Schritten.',
+    faq: 'Häufige Fragen',
     related: 'Weitere passende Themen', home: 'Zur Startseite',
     relatedLabel: 'Verwandte Leistungen', legal: 'Rechtliches',
     provides: 'Was Sie bereitstellen', limits: 'Wichtige Hinweise',

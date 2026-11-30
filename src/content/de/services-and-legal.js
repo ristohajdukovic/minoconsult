@@ -1,13 +1,21 @@
-import { CONTACT_EMAIL, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
+import { CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
+import { formatRegisteredSince, verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
+
+const bookkeepingIntro = verifiedBusinessFacts.confirmedServiceScope.bookkeepingPreparesUva
+  ? 'Wir buchen Ihre Belege, gleichen Bankbewegungen ab und bereiten die Umsatzsteuervoranmeldung (UVA) vor.'
+  : 'Wir buchen Ihre Belege und gleichen Bankbewegungen ab.';
+const taxAdviceIntro = verifiedBusinessFacts.confirmedServiceScope.taxDeclarationsIncludeFinanzamtContact
+  ? 'Wir beraten Sie zu Einkommensteuererklärungen und Arbeitnehmerveranlagungen.'
+  : 'Wir beraten Sie zu Einkommensteuererklärungen.';
 
 export const seoPages = [
   {
     "path": "/buchhaltung-wien",
     "title": "Buchhaltung Wien | MINO Consulting KG",
-    "metaDescription": "Buchhaltung in Wien: Belege buchen, Bankbewegungen abgleichen und UVA vorbereiten. Erstgespräch anfragen.",
+    "metaDescription": "Buchhaltung in Wien für Kleinunternehmer und kleine Unternehmen. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).",
     "eyebrow": "Buchhaltung Wien",
     "h1": "Laufende Buchhaltung für Unternehmen in Wien",
-    "intro": "Wir buchen Ihre Belege, gleichen Bankbewegungen ab und bereiten die UVA vor. Sie stellen Ein- und Ausgangsrechnungen, Kontoauszüge, ein Kassabuch (falls vorhanden) und Verträge bereit.",
+    "intro": bookkeepingIntro,
     "whoForTitle": "Passt Ihre Situation?",
     "whoFor": [
       "Sie haben gerade gegründet",
@@ -39,19 +47,15 @@ export const seoPages = [
         "body": "Wir sehen uns Ihre Belege, Kontoauszüge, Ihr Kassabuch und Ihre Verträge an."
       },
       {
-        "title": "Offene Punkte klären",
-        "body": "Wir fragen nach, wenn Angaben fehlen oder Belege nicht zugeordnet sind."
+        "title": "Bankbewegungen abgleichen",
+        "body": "Wir gleichen Ihre Bankbewegungen mit den Belegen ab."
       },
       {
-        "title": "Belege verbuchen",
-        "body": "Wir buchen die Belege, gleichen Bankbewegungen ab und bereiten die UVA vor."
+        "title": "Offene Punkte klären",
+        "body": "Wir klären offene Buchhaltungspunkte anhand Ihrer Unterlagen."
       }
     ],
     "faq": [
-      {
-        "question": "Welche Unterlagen brauche ich für die Buchhaltung?",
-        "answer": "Ein- und Ausgangsrechnungen, Kontoauszüge, ein Kassabuch (falls vorhanden) und Verträge."
-      },
       {
         "question": "Kann die Buchhaltung digital abgewickelt werden?",
         "answer": "TODO_CLIENT"
@@ -66,7 +70,7 @@ export const seoPages = [
       }
     ],
     "ctaTitle": "Buchhaltung besprechen",
-    "ctaBody": "Nennen Sie uns Ihr Anliegen und halten Sie Ein- und Ausgangsrechnungen, Kontoauszüge, Ihr Kassabuch (falls vorhanden) und Verträge bereit.",
+    "ctaBody": "Beschreiben Sie Ihr Anliegen in der Terminanfrage.",
     "relatedLinkLabel": "Buchhaltung in Wien",
     "related": [
       "/lohnverrechnung-wien",
@@ -77,22 +81,22 @@ export const seoPages = [
   {
     "path": "/steuerberatung-wien",
     "title": "Steuerberatung Wien | MINO Consulting KG",
-    "metaDescription": "Steuerberatung in Wien: Einkommensteuererklärungen erstellen und Fragen mit dem Finanzamt klären.",
+    "metaDescription": "Steuererklärungen in Wien für Privatpersonen, Kleinunternehmer und kleine Unternehmen. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).",
     "eyebrow": "Steuerberatung Wien",
     "h1": "Steuerberatung für Ihre Fragen in Wien",
-    "intro": "Wir erstellen Ihre Einkommensteuererklärung oder Arbeitnehmerveranlagung und übernehmen den Kontakt mit dem Finanzamt.",
+    "intro": taxAdviceIntro,
     "whoForTitle": "Wobei wir helfen",
     "whoFor": [
       "Sie möchten eine Einkommensteuererklärung einreichen",
       "Ein Schreiben vom Finanzamt wirft Fragen auf",
-      "Bei der Arbeitnehmerveranlagung möchten Sie Ihre Steuerdaten einreichen",
+      "Sie möchten eine Arbeitnehmerveranlagung durchführen lassen",
       "Für Ihr Unternehmen brauchen Sie eine Steuererklärung"
     ],
     "includedTitle": "Steuererklärungen und Beratung",
     "included": [
       "Einkommensteuererklärungen erstellen",
-      "Arbeitnehmerveranlagungen erledigen",
-      "Fragen zu Steuererklärungen einordnen",
+      "Arbeitnehmerveranlagungen erstellen",
+      "Fragen zu Steuererklärungen beantworten",
       "Den Kontakt mit dem Finanzamt übernehmen"
     ],
     "clientProvides": [
@@ -122,11 +126,7 @@ export const seoPages = [
     "faq": [
       {
         "question": "Was ist eine Arbeitnehmerveranlagung?",
-        "answer": "Arbeitnehmerinnen und Arbeitnehmer reichen dabei ihre Steuerdaten beim Finanzamt ein."
-      },
-      {
-        "question": "Welche Unterlagen brauche ich für eine Einkommensteuererklärung?",
-        "answer": "TODO_CLIENT"
+        "answer": "Bei der Arbeitnehmerveranlagung berechnet das Finanzamt die Lohnsteuer für das Kalenderjahr neu."
       },
       {
         "question": "Helfen Sie bei Schreiben vom Finanzamt?",
@@ -149,7 +149,7 @@ export const seoPages = [
   {
     "path": "/jahresabschluss-wien",
     "title": "Jahresabschluss Wien | MINO Consulting KG",
-    "metaDescription": "Jahresabschluss in Wien: Belege und Konten abstimmen und Abschlussunterlagen vorbereiten.",
+    "metaDescription": "Jahresabschluss in Wien für Kleinunternehmer und kleine Unternehmen. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).",
     "eyebrow": "Jahresabschluss Wien",
     "h1": "Jahresabschluss für Unternehmen in Wien",
     "intro": "Wir ordnen Buchhaltungsbelege und Konten für den Jahresabschluss. Sie stellen offene Rechnungen, Bankunterlagen und ergänzende Nachweise bereit.",
@@ -193,10 +193,6 @@ export const seoPages = [
     ],
     "faq": [
       {
-        "question": "Welche Unterlagen brauche ich für den Jahresabschluss?",
-        "answer": "Buchhaltungsunterlagen, Kontoauszüge, offene Rechnungen, ein Anlagenverzeichnis, Verträge und Inventurunterlagen."
-      },
-      {
         "question": "Wann soll ich mit den Unterlagen beginnen?",
         "answer": "TODO_CLIENT"
       },
@@ -221,7 +217,7 @@ export const seoPages = [
   {
     "path": "/lohnverrechnung-wien",
     "title": "Lohnverrechnung Wien | MINO Consulting KG",
-    "metaDescription": "Lohnverrechnung in Wien: Stammdaten erfassen, Monatsänderungen berücksichtigen und Abrechnungen vorbereiten.",
+    "metaDescription": "Lohnverrechnung in Wien für Kleinunternehmer und kleine Unternehmen. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).",
     "eyebrow": "Lohnverrechnung Wien",
     "h1": "Lohnverrechnung für Arbeitgeber in Wien",
     "intro": "Wir bereiten Lohn- und Gehaltsabrechnungen anhand der Stammdaten und der Änderungen im jeweiligen Abrechnungszeitraum vor.",
@@ -259,15 +255,11 @@ export const seoPages = [
         "body": "Sie teilen Änderungen bei Arbeitszeit und Abwesenheiten mit."
       },
       {
-        "title": "Abrechnung vorbereiten",
-        "body": "Wir erstellen die Abrechnungen anhand der bereitgestellten Daten."
+        "title": "Abrechnungsdaten abstimmen",
+        "body": "Wir stimmen die Abrechnungsdaten mit der Buchhaltung ab."
       }
     ],
     "faq": [
-      {
-        "question": "Welche Daten brauche ich für die Lohnverrechnung?",
-        "answer": "Stammdaten, Angaben zum Arbeitsverhältnis, Arbeitszeit und Änderungen im Abrechnungszeitraum."
-      },
       {
         "question": "Melden Sie Beschäftigte beim Finanzamt an?",
         "answer": "TODO_CLIENT"
@@ -293,23 +285,22 @@ export const seoPages = [
   {
     "path": "/steuerberatung-gruender-wien",
     "title": "Steuerberatung für Gründer in Wien | MINO Consulting KG",
-    "metaDescription": "Steuerberatung für Gründer in Wien: Fragen zu Rechnungen, FinanzOnline, Buchhaltung und ersten Pflichten klären.",
+    "metaDescription": "Steuerberatung für Gründer in Wien. Mag. Tomislav Siketic berät zu Fragen vor dem Start auf Deutsch und Kroatisch (BKS).",
     "eyebrow": "Steuerberatung für Gründer",
     "h1": "Steuerfragen vor einer Gründung in Wien",
-    "intro": "Wir beraten zu Steuerfragen vor dem Start und erstellen Einkommensteuererklärungen. Bringen Sie Ihre Fragen zu Rechnungen, FinanzOnline und Buchhaltung mit.",
+    "intro": "Wir beraten zu Steuerfragen vor dem Start. Bringen Sie Ihre Fragen zu Rechnungen und Buchhaltung mit.",
     "whoForTitle": "Passt Ihre Situation?",
     "whoFor": [
-      "Sie planen eine selbstständige Tätigkeit",
-      "Rechnungen und Umsatzsteuer klären Sie vor dem Start",
-      "Für Ihre Belege richten Sie eine Ablage ein",
-      "Offene Steuerfragen vor dem Start möchten Sie klären"
+      "Eine selbstständige Tätigkeit ist geplant",
+      "Sie wollen für den Start eine Buchhaltung einrichten",
+      "Fragen zu Rechnungen und Umsatzsteuer sind noch offen",
+      "Sie wissen noch nicht, welche Unterlagen Sie sammeln sollen"
     ],
     "includedTitle": "Steuerfragen zum Start",
     "included": [
       "Steuerfragen zur geplanten Tätigkeit besprechen",
       "Fragen zu Rechnungen und Umsatzsteuer einordnen",
       "Die Nutzung von FinanzOnline besprechen",
-      "Einkommensteuererklärungen erstellen"
     ],
     "clientProvides": [
       "Beschreibung Ihrer geplanten Tätigkeit",
@@ -328,11 +319,11 @@ export const seoPages = [
       },
       {
         "title": "Steuerthemen ordnen",
-        "body": "Wir gehen Ihre Fragen zu Rechnungen, Umsatzsteuer und FinanzOnline durch."
+        "body": "Wir gehen Ihre Fragen zu Rechnungen und Umsatzsteuer durch."
       },
       {
-        "title": "Nächste Schritte festhalten",
-        "body": "Sie erhalten eine Übersicht der besprochenen Steuerfragen."
+        "title": "FinanzOnline besprechen",
+        "body": "Wir besprechen die Nutzung von FinanzOnline."
       }
     ],
     "faq": [
@@ -365,23 +356,22 @@ export const seoPages = [
   {
     "path": "/unternehmensgruendung-wien",
     "title": "Unternehmensgründung Wien | MINO Consulting KG",
-    "metaDescription": "Unternehmensgründung in Wien: Steuerfragen zum Start und Buchhaltung für Ihr Unternehmen besprechen.",
+    "metaDescription": "Unternehmensgründung in Wien: Steuerberatung für Kleinunternehmer und kleine Unternehmen. Mag. Tomislav Siketic berät auf Deutsch und Kroatisch (BKS).",
     "eyebrow": "Unternehmensgründung Wien",
     "h1": "Steuern und Buchhaltung bei einer Gründung in Wien",
     "intro": "Wir besprechen Steuerfragen und Buchhaltung rund um Ihre Unternehmensgründung. Rechtliche und notarielle Schritte erledigen die dafür zuständigen Fachleute.",
     "whoForTitle": "Passt Ihre Situation?",
     "whoFor": [
-      "Sie planen die Gründung eines Unternehmens",
-      "Fragen zu Steuern und Rechnungen stehen noch offen",
-      "Eine Buchhaltung richten Sie für den Start ein",
-      "Welche Unterlagen Sie sammeln, ist noch offen"
+      "Eine Gründung ist geplant",
+      "Sie wollen für den Start eine Buchhaltung einrichten",
+      "Fragen zu Steuern und Rechnungen sind noch offen",
+      "Sie wissen noch nicht, welche Unterlagen Sie sammeln sollen"
     ],
     "includedTitle": "Steuerfragen und Buchhaltung",
     "included": [
       "Steuerliche Fragen zur geplanten Gründung besprechen",
       "Fragen zu Rechnungen und Umsatzsteuer einordnen",
       "Die Ablage Ihrer Belege einrichten",
-      "Einkommensteuererklärungen erstellen"
     ],
     "clientProvides": [
       "Beschreibung Ihrer Gründung und geplanten Tätigkeit",
@@ -400,11 +390,11 @@ export const seoPages = [
       },
       {
         "title": "Steuerthemen ordnen",
-        "body": "Wir besprechen Steuerfragen, Rechnungen und Buchhaltung."
+        "body": "Wir besprechen Steuerfragen und Rechnungen."
       },
       {
-        "title": "Nächste Schritte festhalten",
-        "body": "Sie erhalten eine Übersicht der besprochenen Themen."
+        "title": "Belegablage einrichten",
+        "body": "Wir richten die Ablage für Ihre Belege ein."
       }
     ],
     "faq": [
@@ -440,7 +430,7 @@ export const legalPages = [
   {
     "path": "/impressum",
     "title": "Impressum | MINO Consulting KG",
-    "metaDescription": "Unternehmensdaten, berufliche Angaben und Kontakt zu MINO Consulting KG in Wien.",
+    "metaDescription": "Impressum in Wien: Unternehmens- und Berufsangaben der MINO Consulting KG. Mag. Tomislav Siketic berät auf Deutsch und Kroatisch (BKS).",
     "h1": "Impressum",
     "intro": "Offenlegung gemäß § 5 E-Commerce-Gesetz (ECG), § 14 UGB und § 25 Mediengesetz.",
     "sections": [
@@ -464,11 +454,11 @@ export const legalPages = [
       {
         "title": "Firmenbuch",
         "items": [
-          "Firmenbuchnummer: FN 157894y",
-          "Firmenbuchgericht: Handelsgericht Wien",
-          "Rechtsform: Kommanditgesellschaft",
-          "Sitz: Wien",
-          "Eingetragen seit: 14. Juni 1997"
+          "Firmenbuchnummer: " + verifiedBusinessFacts.commercialRegisterNumber,
+          "Firmenbuchgericht: " + verifiedBusinessFacts.commercialRegisterCourt,
+          "Rechtsform: " + verifiedBusinessFacts.legalForm,
+          "Sitz: " + verifiedBusinessFacts.registeredOffice,
+          "Eingetragen seit: " + formatRegisteredSince('de')
         ]
       },
       {
@@ -487,15 +477,15 @@ export const legalPages = [
       {
         "title": "Berufsrechtliche Angaben",
         "items": [
-          "Berufsbezeichnung: Steuerberater",
+          "Berufsbezeichnung: " + verifiedBusinessFacts.professionalTitle,
           "Verleihungsstaat: Österreich",
-          "Berufsgruppe: Steuerberater:in nach dem Wirtschaftstreuhandberufsgesetz 2017 (WTBG 2017)"
+          "Berufsgruppe: " + verifiedBusinessFacts.professionalTitle + ":in nach dem Wirtschaftstreuhandberufsgesetz 2017 (WTBG 2017)"
         ]
       },
       {
         "title": "Mitgliedschaft",
         "items": [
-          "Kammer der Steuerberater:innen und Wirtschaftsprüfer:innen (KSW)",
+          verifiedBusinessFacts.professionalBody,
           "Schönbrunner Straße 222-228 / Stiege 1 / 6. OG",
           "1120 Wien",
           "www.ksw.or.at"
@@ -504,7 +494,7 @@ export const legalPages = [
       {
         "title": "Aufsichtsbehörde",
         "items": [
-          "Kammer der Steuerberater:innen und Wirtschaftsprüfer:innen (KSW)"
+          verifiedBusinessFacts.professionalBody
         ]
       },
       {
@@ -531,13 +521,13 @@ export const legalPages = [
       {
         "title": "Haftungsausschluss",
         "items": [
-          "Für Inhalte externer Angebote sind deren Betreiber verantwortlich."
+          "Trotz sorgfältiger inhaltlicher Kontrolle übernehmen wir keine Haftung für die Inhalte externer Links. Für den Inhalt verlinkter Seiten sind ausschließlich deren Betreiber verantwortlich."
         ]
       },
       {
         "title": "Stand",
         "items": [
-          "Mai 2026"
+          formatLegalVersion('de')
         ]
       }
     ]
@@ -545,9 +535,9 @@ export const legalPages = [
   {
     "path": "/datenschutzerklaerung",
     "title": "Datenschutzerklärung | MINO Consulting KG",
-    "metaDescription": "Datenschutz bei Kontakt, Terminanfrage, Google Maps und lokalen Einstellungen.",
+    "metaDescription": "Datenschutz bei MINO Consulting KG in Wien: Kontakt und Datenschutzeinstellungen. Mag. Tomislav Siketic berät auf Deutsch und Kroatisch (BKS).",
     "h1": "Datenschutzerklärung",
-    "intro": "MINO Consulting KG verarbeitet personenbezogene Daten, wenn Sie Kontakt aufnehmen, einen Termin anfragen oder Google Maps laden.",
+    "intro": "Diese Informationen beschreiben die technische Datenverarbeitung beim Zugriff und bei der Kontaktaufnahme mit MINO Consulting KG.",
     "tableOfContentsTitle": "Inhalt",
     "tableOfContentsLabel": "Inhaltsverzeichnis der Datenschutzerklärung",
     "sections": [
@@ -567,50 +557,50 @@ export const legalPages = [
       {
         "title": "3. Verbindung und Serverprotokolle",
         "paragraphs": [
-          "Bei einer Verbindung fallen technische Daten an, etwa IP-Adresse, Zeitpunkt, abgerufene Ressource, Referrer sowie Browser- und Geräteinformationen.",
-          "Der Hosting-Anbieter verarbeitet Zugriffsdaten in Serverprotokollen, um Dateien auszuliefern und die Sicherheit zu gewährleisten.",
+          "Beim Aufruf werden technisch erforderliche Verbindungsdaten übertragen. Dazu können insbesondere IP-Adresse, Zeitpunkt, aufgerufene Ressource, Referrer sowie Browser- und Geräteinformationen gehören.",
+          "Der Hosting-Anbieter kann solche Zugriffsdaten für Auslieferung, Stabilität und Sicherheit in Serverprotokollen verarbeiten. Die konkrete Speicherdauer richtet sich nach den technisch und rechtlich erforderlichen Vorgaben des Anbieters.",
           "TODO_CLIENT"
         ]
       },
       {
         "title": "4. Hosting",
         "paragraphs": [
-          "GitHub Pages stellt die Dateien unter ristohajdukovic.github.io/minoconsult bereit.",
+          "GitHub Pages stellt die Dateien unter ristohajdukovic.github.io/minoconsult bereit. Der Hosting-Anbieter kann Verbindungs- und Zugriffsdaten verarbeiten.",
           "TODO_CLIENT"
         ]
       },
       {
         "title": "5. Kontakt per Telefon",
         "paragraphs": [
-          "Bei einem Anruf verarbeiten wir Ihre Mitteilungen, um Ihr Anliegen zu bearbeiten und darauf zu antworten."
+          "Wenn Sie telefonisch Kontakt aufnehmen, werden die von Ihnen mitgeteilten Angaben zur Bearbeitung Ihrer Anfrage und für erforderliche Anschlusskommunikation verwendet. Welche Angaben verarbeitet werden, hängt vom Inhalt des Gesprächs ab."
         ]
       },
       {
         "title": "6. Kontakt per E-Mail",
         "paragraphs": [
-          "Bei einer E-Mail verarbeiten wir die Absenderadresse, den Nachrichteninhalt und die Angaben, die Sie mitsenden.",
+          "Wenn Sie eine E-Mail senden, werden Ihre Absenderadresse, der Nachrichteninhalt und weitere von Ihnen übermittelte Angaben zur Bearbeitung der Anfrage und für erforderliche Anschlusskommunikation verarbeitet.",
           "TODO_CLIENT"
         ]
       },
       {
         "title": "7. Terminanfrage",
         "paragraphs": [
-          "Das Formular setzt Ihre Angaben in eine E-Mail ein. Sie öffnen und senden die Nachricht selbst in Ihrem E-Mail-Programm.",
-          "Während der Eingabe liegen die Angaben im Browserzustand. Sie werden dafür nicht im lokalen Speicher abgelegt."
+          "Das Formular bereitet aus Ihren Angaben eine E-Mail-Anfrage vor. Sie entscheiden selbst, ob Sie diese in Ihrer E-Mail-Anwendung öffnen und absenden. Es stellt die Anfrage nicht als bestätigten Termin dar und übermittelt die Formulardaten nicht an eine Datenbank.",
+          "Während das Formular geöffnet ist, liegen die Angaben vorübergehend im Browserzustand. Sie werden nicht im lokalen Speicher abgelegt. Erst wenn Sie die vorbereitete Nachricht absenden, wird die E-Mail über die von Ihnen und MINO Consulting KG verwendeten E-Mail-Systeme verarbeitet."
         ]
       },
       {
         "title": "8. Google Maps nach Ihrer Zustimmung",
         "paragraphs": [
           "Google Maps bleibt zunächst gesperrt. Die Karte wird geladen, wenn Sie „Google Maps laden“ wählen oder Google Maps in den Datenschutzeinstellungen aktivieren.",
-          "Beim Laden wird eine Verbindung zu Google hergestellt. Dabei erhält Google technische Daten wie Ihre IP-Adresse. Sie können Ihre Zustimmung in den Datenschutzeinstellungen zurückziehen. Die Karte wird dann entfernt und bleibt bei späteren Besuchen gesperrt."
+          "Beim Laden wird eine Verbindung zu Google hergestellt. Dabei können technische Daten wie Ihre IP-Adresse an Google übertragen werden. Sie können Ihre Einwilligung jederzeit in den Datenschutzeinstellungen widerrufen; die Karte wird dann unmittelbar entfernt und bleibt bei künftigen Besuchen gesperrt."
         ]
       },
       {
         "title": "9. Lokale Datenschutzeinstellungen",
         "paragraphs": [
-          "Wenn Sie Google Maps aktivieren, speichert Ihr Browser unter mino_privacy_preferences_v1 nur die Einstellung googleMaps: true. Formulardaten, Kennungen und Zeitangaben werden dort nicht gespeichert.",
-          "Wenn Sie Google Maps deaktivieren, wird die gespeicherte Einstellung gelöscht."
+          "Für eine aktivierte Google-Maps-Karte wird im lokalen Speicher des Browsers unter dem Schlüssel mino_privacy_preferences_v1 ausschließlich die Einstellung googleMaps: true gespeichert. Die Einstellung enthält keine persönlichen Formulardaten, Kennung oder Zeitangabe.",
+          "Wenn Sie Google Maps deaktivieren, wird diese gespeicherte Erlaubnis entfernt."
         ]
       },
       {
@@ -634,21 +624,21 @@ export const legalPages = [
       {
         "title": "13. Ihre Rechte",
         "paragraphs": [
-          "Nach den gesetzlichen Voraussetzungen können Sie Auskunft, Berichtigung, Löschung oder Einschränkung der Verarbeitung verlangen. Sie können außerdem Datenübertragbarkeit verlangen oder einer Verarbeitung widersprechen.",
-          "Eine Einwilligung können Sie jederzeit für die Zukunft widerrufen. Das berührt nicht die Rechtmäßigkeit der vorherigen Verarbeitung.",
+          "Im Rahmen der gesetzlichen Voraussetzungen können Sie Auskunft, Berichtigung, Löschung oder Einschränkung der Verarbeitung verlangen. Soweit anwendbar, können Sie außerdem Datenübertragbarkeit verlangen oder einer Verarbeitung widersprechen.",
+          "Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt davon unberührt.",
           "Datenschutzanfragen richten Sie an die oben genannten Kontaktdaten."
         ]
       },
       {
         "title": "14. Beschwerde bei der Datenschutzbehörde",
         "paragraphs": [
-          "Sie können eine Beschwerde bei der österreichischen Datenschutzbehörde einreichen. Die Behörde veröffentlicht ihre aktuellen Kontaktdaten."
+          "Wenn Sie der Ansicht sind, dass die Verarbeitung Ihrer personenbezogenen Daten gegen Datenschutzrecht verstößt, können Sie Beschwerde bei der österreichischen Datenschutzbehörde erheben. Aktuelle Kontaktinformationen veröffentlicht die Behörde."
         ]
       },
       {
         "title": "15. Sicherheit",
         "paragraphs": [
-          "Technische und organisatorische Maßnahmen schützen Daten vor Verlust, unbefugtem Zugriff und Veränderung. Eine vollständig sichere Datenübertragung gibt es nicht."
+          "Wir setzen angemessene technische und organisatorische Maßnahmen ein, um Daten im Rahmen der technischen Möglichkeiten vor Verlust, unbefugtem Zugriff und Veränderung zu schützen. Eine vollständig risikofreie Datenübertragung können wir nicht zusichern."
         ]
       },
       {
@@ -660,7 +650,7 @@ export const legalPages = [
       {
         "title": "17. Versionsstand",
         "paragraphs": [
-          "Juli 2026"
+          formatLegalVersion('de')
         ]
       }
     ]

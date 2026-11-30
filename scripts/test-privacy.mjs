@@ -134,10 +134,11 @@ try {
   check(await bookingDialog.getByText('Wunschtermin (optional)', { exact: true }).count() === 1 && await bookingDialog.getByText('Wunschzeit (optional)', { exact: true }).count() === 1, 'Appointment interface clearly labels date and period as optional preferences');
   check(await bookingDialog.getByText('Datum und Zeitraum sind unverbindliche Wünsche. Der Termin ist erst nach einer Bestätigung durch MINO Consulting KG verbindlich.', { exact: true }).count() === 1, 'Booking dialog states the preference and confirmation caveat once');
   check(await bookingDialog.evaluate((dialog) => {
-    const ids = ['booking-service', 'booking-name', 'booking-company', 'booking-email', 'booking-phone', 'booking-mode', 'booking-date', 'booking-time', 'booking-message'];
+    const ids = ['booking-service', 'booking-name', 'booking-company', 'booking-email', 'booking-phone', 'booking-date', 'booking-time', 'booking-message'];
     const nodes = ids.map((id) => dialog.querySelector(`#${id}`));
     return nodes.every(Boolean) && nodes.every((node, index) => index === 0 || Boolean(nodes[index - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING));
-  }), 'Inquiry fields follow the intended service, identity, contact, format/preferences and message order');
+  }), 'Inquiry fields follow the intended service, identity, contact and preference order');
+  check(await bookingDialog.locator('#booking-mode').count() === 0, 'Unconfirmed consultation formats are omitted from the booking dialog');
   check(await bookingDialog.getByRole('button', { name: '08:00–10:00' }).count() === 1, 'Appointment interface uses consultation periods');
   check(await bookingDialog.getByRole('button', { name: /08:30|11:30|14:30|15:30/ }).count() === 0, 'Appointment interface contains no simulated exact availability slots');
   check(await bookingDialog.getByText('Datum und Zeitraum sind unverbindliche Wünsche. Der Termin ist erst nach einer Bestätigung durch MINO Consulting KG verbindlich.', { exact: true }).count() === 1, 'Confirmation disclaimer is visible before the email action');
@@ -155,6 +156,7 @@ try {
   const emailHref = await bookingDialog.getByRole('link', { name: /E-Mail-Anfrage öffnen/ }).getAttribute('href');
   const decodedEmailHref = decodeURIComponent(emailHref);
   check(decodedEmailHref.includes('Synthetic Person') && decodedEmailHref.includes('Synthetic KG') && decodedEmailHref.includes('Synthetische Frage zur Buchhaltung'), 'Prepared email contains all synthetic form details');
+  check(!decodedEmailHref.includes('Gesprächsformat') && !decodedEmailHref.includes('Oblik razgovora'), 'Prepared email omits the unconfirmed consultation format');
   check(decodedEmailHref.includes('Wunschzeit (optional): 08:00–10:00') && decodedEmailHref.includes('erst nach einer Bestätigung'), 'Prepared email contains localized preference and disclaimer wording');
   await bookingDialog.getByRole('button', { name: 'Zusammenfassung kopieren' }).click();
   await bookingDialog.getByRole('status').filter({ hasText: 'Zusammenfassung kopiert.' }).waitFor();
@@ -227,6 +229,7 @@ try {
   const croatianDialog = page.getByRole('dialog', { name: 'Zatražite prvi razgovor' });
   await croatianDialog.waitFor();
   check(await croatianDialog.getByText('Ukratko nam opišite svoj upit. Pripremit ćemo e-poruku koju možete provjeriti prije slanja.', { exact: true }).count() === 1, 'Croatian dialog uses the equivalent concise email-preparation introduction');
+  check(await croatianDialog.locator('#booking-mode').count() === 0, 'Croatian dialog omits unconfirmed consultation formats');
   check(await croatianDialog.getByText('Željeni datum (neobavezno)', { exact: true }).count() === 1 && await croatianDialog.getByText('Željeno vrijeme (neobavezno)', { exact: true }).count() === 1, 'Croatian dialog labels both appointment preferences as optional');
   check(await croatianDialog.getByRole('button', { name: 'Pregledajte upit' }).count() === 1, 'Croatian dialog retains the email-based review action');
   await page.keyboard.press('Escape');

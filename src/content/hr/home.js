@@ -1,4 +1,5 @@
-import { CONSULTATION_LANGUAGE_LABELS, CONSULTATION_LANGUAGE_PHRASES, CONTACT_EMAIL, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE } from '../../config/site.js';
+import { CONSULTATION_LANGUAGE_LABELS, CONSULTATION_LANGUAGE_PHRASES, CONTACT_EMAIL, formatMeetingHours, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE } from '../../config/site.js';
+import { verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 
 const home = {
   language: 'hr',
@@ -19,26 +20,25 @@ const home = {
     { label: 'Kontakt', href: '#contact' },
   ],
   cta: {
-    book: 'Zatražite prvi razgovor', mobileBook: 'Pošaljite upit', call: 'Nazovite nas', learnMore: 'Saznajte više',
+    book: 'Zatražite prvi razgovor', mobileBook: 'Pošaljite upit', call: 'Nazovite', learnMore: 'Saznajte više',
     callAria: 'Nazovite MINO Consulting',
   },
   hero: {
     title: 'Porezno savjetovanje i knjigovodstvo u Beču',
-    body: 'Pripremamo Arbeitnehmerveranlagung (godišnju poreznu prijavu zaposlenih u Austriji), porezne prijave i vodimo knjigovodstvo. Za zaposlene i druge privatne osobe, male poduzetnike (Kleinunternehmer) i mala poduzeća u Beču. Mag. Tomislav Siketic savjetuje na ' + CONSULTATION_LANGUAGE_PHRASES.hr + '.',
+    body: 'Pripremamo Arbeitnehmerveranlagung (ponovni obračun poreza na plaću za zaposlene u Austriji za kalendarsku godinu), porezne prijave i vodimo knjigovodstvo. Za zaposlene i druge privatne osobe, male poduzetnike (Kleinunternehmer) i mala poduzeća u Beču. Mag. Tomislav Siketic savjetuje na ' + CONSULTATION_LANGUAGE_PHRASES.hr + '.',
   },
   servicesIntro: {
-    title: 'Knjigovodstvo i porezne prijave',
-    body: 'Knjižimo Vaše dokumente i pripremamo poreznu prijavu.',
+    title: 'Usluge',
   },
   services: [
     {
       id: 'bookkeeping-payroll', title: 'Knjigovodstvo', subtitle: 'Dokumenti, bankovne transakcije i UVA',
-      body: 'Knjižimo Vaše dokumente, usklađujemo bankovne transakcije i pripremamo UVA.',
+      body: `Knjižimo Vaše dokumente, usklađujemo bankovne transakcije i ${verifiedBusinessFacts.confirmedServiceScope.bookkeepingPreparesUva ? 'pripremamo prijavu UVA-e (austrijsku prijavu PDV-a).' : 'knjižimo račune.'}`,
       path: '/hr/knjigovodstvo-bec',
     },
     {
       id: 'tax-advice', title: 'Porezne prijave', subtitle: 'Porez na dohodak i Arbeitnehmerveranlagung',
-      body: 'Pripremamo prijavu poreza na dohodak ili Arbeitnehmerveranlagung i komuniciramo s Finanzamtom (austrijskom poreznom upravom).',
+      body: `Pripremamo prijavu poreza na dohodak ili Arbeitnehmerveranlagung${verifiedBusinessFacts.confirmedServiceScope.taxDeclarationsIncludeFinanzamtContact ? ' i preuzimamo komunikaciju s Finanzamtom (austrijskom poreznom upravom).' : '.'}`,
       path: '/hr/porezni-savjetnik-bec',
     },
     {
@@ -47,13 +47,13 @@ const home = {
       path: '/hr/obracun-placa-bec',
     },
     {
-      id: 'annual-accounts', title: 'Godišnji obračun', subtitle: 'Dokumentacija i konta',
+      id: 'annual-accounts', title: 'Godišnji financijski izvještaji (Jahresabschluss)', subtitle: 'Dokumentacija i konta',
       body: 'Pripremamo završnu dokumentaciju na temelju knjigovodstvenih dokumenata i konta.',
       path: '/hr/godisnji-obracun-bec',
     },
     {
       id: 'company-formation', title: 'Osnivanje poduzeća', subtitle: 'Porezna pitanja i dokumentacija',
-      body: 'Razmatramo porezna pitanja na početku poslovanja i uređujemo predaju dokumenata.',
+      body: 'Razgovaramo o poreznim pitanjima prije i nakon početka poslovanja te organiziramo dokumentaciju za knjigovodstvo.',
       path: '/hr/osnivanje-tvrtke-bec',
     },
   ],
@@ -69,8 +69,9 @@ const home = {
     items: [
       { question: 'Koji su mi dokumenti potrebni za knjigovodstvo?', answer: 'Ponesite ulazne i izlazne račune, bankovne izvode, blagajničku knjigu (ako je vodite) i ugovore.' },
       { question: 'Što se događa nakon upita za termin?', answer: 'Provjerite pripremljenu e-poruku i pošaljite je iz svojeg programa za e-poštu.' },
-      { question: 'Mogu li zatražiti razgovor putem interneta ili telefonom?', answer: 'Da. U obrascu odaberite razgovor putem interneta, telefonom ili u uredu.' },
+      { question: 'Mogu li zatražiti razgovor putem interneta ili telefonom?', answer: 'TODO_CLIENT' },
       { question: 'Na kojim jezicima savjetuje Mag. Tomislav Siketic?', answer: 'Savjetovanje je na ' + CONSULTATION_LANGUAGE_PHRASES.hr + '.'},
+      { question: 'Kada se održavaju razgovori?', answer: 'Termini za razgovor: ' + formatMeetingHours('hr') + '.' },
       { question: 'Koliko stoji Arbeitnehmerveranlagung?', answer: 'TODO_CLIENT' },
       { question: 'Prima li MINO Consulting KG nove klijente?', answer: 'TODO_CLIENT' },
     ],
@@ -106,7 +107,7 @@ const home = {
   booking: {
     title: 'Zatražite prvi razgovor', intro: 'Ukratko nam opišite svoj upit. Pripremit ćemo e-poruku koju možete provjeriti prije slanja.',
     serviceLabel: 'Tema savjetovanja', modeLabel: 'Oblik razgovora', dateLabel: 'Željeni datum (neobavezno)', timeLabel: 'Željeno vrijeme (neobavezno)', nameLabel: 'Ime i prezime', companyLabel: 'Poduzeće (neobavezno)', emailLabel: 'E-pošta', phoneLabel: 'Telefon (neobavezno)', messageLabel: 'Poruka (neobavezno)',
-    messagePlaceholder: 'Ukratko opišite svoj upit.', submit: 'Pregledajte upit', sendEmail: 'Otvori upit u e-pošti', callOffice: 'Nazovite sada', copySummary: 'Kopirajte sažetak', editRequest: 'Uredite podatke', newRequest: 'Novi upit', close: 'Zatvorite',
+    messagePlaceholder: 'Ukratko opišite svoj upit.', submit: 'Pregledajte upit', sendEmail: 'Otvori upit u e-pošti', callOffice: 'Nazovite', copySummary: 'Kopirajte sažetak', editRequest: 'Uredite podatke', newRequest: 'Novi upit', close: 'Zatvorite',
     copySuccess: 'Sažetak je kopiran.', copyFailure: 'Sažetak nije kopiran. Označite i kopirajte podatke iznad ili upotrijebite adresu e-pošte.',
     emailFallback: 'Ako se program za e-poštu ne otvori, sažetak ostaje ovdje. Kopirajte ga ili pošaljite na ovu adresu:',
     disclaimer: 'Datum i vrijeme neobvezujuće su želje. Termin vrijedi tek nakon potvrde društva MINO Consulting KG.',
@@ -114,13 +115,13 @@ const home = {
     required: 'Ovo je obvezno polje.', invalidEmail: 'Unesite valjanu adresu e-pošte.',
     errorSummary: 'Provjerite označena polja.', successTitle: 'Vaš upit je spreman',
     successBody: 'Provjerite podatke i zatim otvorite pripremljenu e-poruku.',
-    modes: ['Putem interneta', 'U uredu', 'Telefonom'],
+    modeLabels: { online: 'Putem interneta', inPerson: 'U uredu', phone: 'Telefonom' },
     periods: ['08:00–10:00', '10:00–12:00', '12:00–14:00', '14:00–16:00', 'Vrijeme je fleksibilno'],
-    services: ['Opći prvi razgovor', 'Knjigovodstvo', 'Obračun plaća', 'Porezno savjetovanje', 'Godišnji obračun', 'Porezna pitanja pri osnivanju'],
+    services: ['Opći prvi razgovor', 'Knjigovodstvo', 'Obračun plaća', 'Porezno savjetovanje', 'Godišnji financijski izvještaji (Jahresabschluss)', 'Porezna pitanja pri osnivanju'],
   },
   servicePageUi: {
     book: 'Zatražite prvi razgovor', contact: 'Kontaktirajte nas',
-    faq: 'Česta pitanja:', faqBody: 'Odgovori o dokumentaciji i sljedećim koracima.',
+    faq: 'Česta pitanja',
     related: 'Povezane teme', home: 'Početna',
     relatedLabel: 'Povezane usluge', legal: 'Pravne informacije',
     provides: 'Što trebate dostaviti', limits: 'Važne informacije',

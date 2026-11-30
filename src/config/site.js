@@ -14,6 +14,16 @@ export const OFFICE_POSTAL_CODE = '1170';
 export const OFFICE_CITY = 'Wien';
 export const OFFICE_COUNTRY = 'AT';
 export const SUPPORTED_LANGUAGES = Object.freeze(['de', 'hr']);
+export const LEGAL_VERSION_DATE = Object.freeze({ year: 2026, month: 11 });
+
+export function formatLegalVersion(language) {
+  const monthNames = {
+    de: { 11: 'November' },
+    hr: { 11: 'Studeni' },
+  };
+  const month = monthNames[language]?.[LEGAL_VERSION_DATE.month] ?? monthNames.de[LEGAL_VERSION_DATE.month];
+  return `${month} ${LEGAL_VERSION_DATE.year}`;
+}
 // Meeting hours confirmed by the client (docs/client-facts.md, 29 Nov 2026).
 // Days are schema.org DayOfWeek names, so each entry maps directly to an
 // openingHoursSpecification; formatMeetingHours localizes the day names.

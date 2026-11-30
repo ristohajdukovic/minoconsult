@@ -133,14 +133,20 @@ try {
   check(controlsWithoutNames === 0, 'Every dialog form control has an accessible name');
   await page.keyboard.press('Escape');
 
-  const faqButton = page.locator('.faq-trigger').first();
-  await faqButton.click();
-  check(await faqButton.getAttribute('aria-expanded') === 'true', 'FAQ trigger updates aria-expanded');
-  const faqPanelId = await faqButton.getAttribute('aria-controls');
-  const faqPanel = page.locator(`#${faqPanelId}`);
-  check(await faqPanel.getAttribute('role') === 'region' && await faqPanel.getAttribute('aria-hidden') === 'false', 'Open FAQ answer is an exposed labelled region');
-  const faqIsClipped = await faqPanel.evaluate((element) => element.getBoundingClientRect().height + 1 < element.scrollHeight);
+  const faqSummary = page.locator('.faq-trigger').first();
+  const faqDetails = faqSummary.locator('xpath=..');
+  await faqSummary.focus();
+  await page.keyboard.press('Enter');
+  check(await faqDetails.evaluate((element) => element.open), 'Keyboard activation opens the native FAQ disclosure');
+  const faqAnswer = faqDetails.locator('.faq-panel-inner');
+  await faqAnswer.waitFor({ state: 'visible' });
+  check(await faqAnswer.isVisible() && await faqAnswer.textContent() !== '', 'Open FAQ answer is exposed and readable');
+  const faqIsClipped = await faqAnswer.evaluate((element) => element.getBoundingClientRect().height + 1 < element.scrollHeight);
   check(!faqIsClipped, 'Open FAQ answers are not clipped');
+  await faqSummary.press('Space');
+  check(!await faqDetails.evaluate((element) => element.open), 'Space closes the native FAQ disclosure');
+  await faqSummary.press('Enter');
+  check(await faqDetails.evaluate((element) => element.open), 'Enter reopens the native FAQ disclosure');
 
   await goto(page, '/hr/');
   check(await page.locator('html').getAttribute('lang') === 'hr', 'Croatian homepage uses lang=hr');
@@ -186,10 +192,12 @@ try {
 
   await page.setViewportSize({ width: 320, height: 568 });
   await goto(page, '/hr/');
-  const longFaqButton = page.locator('.faq-trigger').last();
-  await longFaqButton.click();
-  const longFaqPanel = page.locator(`#${await longFaqButton.getAttribute('aria-controls')}`);
-  check(!await longFaqPanel.evaluate((element) => element.getBoundingClientRect().height + 1 < element.scrollHeight), 'Long Croatian FAQ answer is not clipped at 320px');
+  const longFaqSummary = page.locator('.faq-trigger').last();
+  await longFaqSummary.click();
+  const longFaqAnswer = longFaqSummary.locator('xpath=..').locator('.faq-panel-inner');
+  await longFaqAnswer.waitFor({ state: 'visible' });
+  await page.waitForTimeout(350);
+  check(await longFaqAnswer.isVisible() && !await longFaqAnswer.evaluate((element) => element.getBoundingClientRect().height + 1 < element.scrollHeight), 'Long Croatian FAQ answer is readable and not clipped at 320px');
 
   await page.setViewportSize({ width: 390, height: 568 });
   await goto(page, '/hr/');

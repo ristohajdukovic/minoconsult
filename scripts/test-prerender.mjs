@@ -235,6 +235,7 @@ const mapRequests = [];
 try {
   const staticContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
   const staticPage = await staticContext.newPage();
+  await staticPage.emulateMedia({ reducedMotion: 'reduce' });
   staticPage.on('request', (request) => {
     if (/google\.(?:com|at)\/maps/i.test(request.url())) mapRequests.push(request.url());
   });
@@ -260,9 +261,19 @@ try {
     const faqItems = staticPage.locator('.faq-item');
     check(await faqItems.count() === expectedFaq.length, `${page.path} prerenders the content-source FAQ count`);
     for (let index = 0; index < expectedFaq.length; index++) {
-      const text = normalizeText(await faqItems.nth(index).textContent());
+      const item = faqItems.nth(index);
+      const summary = item.locator('summary');
+      const answer = item.locator('.faq-panel-inner');
+      const text = normalizeText(await item.textContent());
+      check(await item.evaluate((element) => element.tagName === 'DETAILS' && element.getAttribute('name') === 'faq' && !element.open), `${page.path} FAQ ${index + 1} is a closed native disclosure`);
       check(text.includes(normalizeText(expectedFaq[index].question)), `${page.path} prerenders FAQ question ${index + 1}`);
       check(text.includes(normalizeText(expectedFaq[index].answer)), `${page.path} prerenders collapsed FAQ answer ${index + 1}`);
+      await summary.focus();
+      await staticPage.keyboard.press('Space');
+      check(await item.evaluate((element) => element.open), `${page.path} opens FAQ ${index + 1} without JavaScript`);
+      await answer.waitFor({ state: 'visible' });
+      check(normalizeText(await answer.textContent()).includes(normalizeText(expectedFaq[index].answer)), `${page.path} reads FAQ answer ${index + 1} without JavaScript`);
+      if (index > 0) check(!await faqItems.nth(index - 1).evaluate((element) => element.open), `${page.path} native FAQ disclosures open exclusively`);
     }
 
     const bodyText = normalizeText(await staticPage.locator('body').textContent());
@@ -299,9 +310,9 @@ try {
     check(await pageView.locator('iframe').count() === 0, `${route.path} leaves the consent-gated map unloaded`);
 
     const accordion = pageView.locator('.faq-trigger').first();
-    if (await pageView.locator('.faq-trigger').count()) {
+    if (await accordion.count()) {
       await accordion.click();
-      check(await accordion.getAttribute('aria-expanded') === 'true', `${route.path} FAQ accordion opens after hydration`);
+      check(await accordion.evaluate((element) => element.parentElement.open), `${route.path} FAQ disclosure opens after hydration`);
     }
 
     const bookingTrigger = pageView.locator('.site-header [data-booking-trigger="header"]');

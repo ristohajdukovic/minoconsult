@@ -759,48 +759,23 @@ function About({ t }) {
 }
 
 function FaqAccordion({ items, language, idPrefix = 'faq' }) {
-  const [openIndex, setOpenIndex] = useState(null);
-
   return (
     <div className="faq-list">
-      {items.map((item, index) => {
-        const isOpen = openIndex === index;
-        const panelId = `${idPrefix}-panel-${index}`;
-        const triggerId = `${idPrefix}-trigger-${index}`;
-
-        return (
-          <article key={item.question} className="faq-item" data-open={isOpen ? 'true' : 'false'}>
-            <h3 id={triggerId}>
-              <button
-                className="faq-trigger"
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                onClick={() => setOpenIndex((currentIndex) => (currentIndex === index ? null : index))}
-              >
-                <span className="faq-question"><LocalizedText text={item.question} language={language} /></span>
-                <span className="faq-icon" aria-hidden="true">
-                  <Plus size={18} />
-                </span>
-              </button>
-            </h3>
-
-            <div
-              id={panelId}
-              className="faq-panel"
-              data-open={isOpen ? 'true' : 'false'}
-              aria-hidden={!isOpen}
-              aria-labelledby={triggerId}
-              role="region"
-              inert={!isOpen ? true : undefined}
-            >
+      {items.map((item, index) => (
+        <details key={item.question} className="faq-item" name="faq">
+          <summary className="faq-trigger">
+            <h3 className="faq-question"><LocalizedText text={item.question} language={language} /></h3>
+            <span className="faq-icon" aria-hidden="true">
+              <Plus size={18} />
+            </span>
+          </summary>
+          <div id={`${idPrefix}-panel-${index}`} className="faq-panel">
               <div className="faq-panel-inner">
                 <p><LocalizedText text={item.answer} language={language} /></p>
               </div>
-            </div>
-          </article>
-        );
-      })}
+          </div>
+        </details>
+      ))}
     </div>
   );
 }

@@ -1,7 +1,9 @@
 import { access } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { MAP_EXTERNAL_URL } from '../src/config/site.js';
+import { MAP_EXTERNAL_URL, OFFICE_ADDRESS, OFFICE_PHONE_HREF } from '../src/config/site.js';
+import { filterPublishedServices, services } from '../src/config/services.js';
+import { servicePagesByLanguage } from '../src/config/routes.js';
 
 const deploymentBase = '/minoconsult';
 const failures = [];
@@ -84,7 +86,7 @@ try {
     check(await hero.getByRole('heading', { name: language.heroTitle }).count() === 1, `${language.path} hero uses the localized factual H1`);
     check(await hero.getByText(language.heroBody, { exact: true }).count() === 1, `${language.path} hero uses the approved supporting copy`);
     check(await hero.getByRole('link', { name: language.path === '/' ? 'Erstgespräch anfragen' : 'Zatražite prvi razgovor' }).count() === 1, `${language.path} hero retains its primary inquiry CTA`);
-    check((await hero.locator('.hero-actions a[href^="tel:"]').getAttribute('href')) === 'tel:+43190680200', `${language.path} hero call CTA retains the office phone link`);
+    check((await hero.locator('.hero-actions a[href^="tel:"]').getAttribute('href')) === OFFICE_PHONE_HREF, `${language.path} hero call CTA retains the office phone link`);
     check(await hero.locator('.image-slot, .image-slot-placeholder').count() === 0, `${language.path} hero renders no image frame while photography is pending`);
     check(await hero.locator('img[src*="mino-office-consultation-placeholder"]').count() === 0, `${language.path} hero renders no consultation placeholder`);
     const card = hero.locator('.hero-contact-card');
@@ -94,9 +96,9 @@ try {
       && element.querySelector('dl')?.querySelectorAll('dt').length > 0
       && element.querySelectorAll('dl > div').length === element.querySelectorAll('dt').length
       && element.querySelectorAll('dl dd').length === element.querySelectorAll('dt').length), `${language.path} contact card keeps its labelled description-list semantics`);
-    check((await card.locator('a[href^="tel:"]').getAttribute('href')) === 'tel:+43190680200', `${language.path} contact card links the office phone`);
+    check((await card.locator('a[href^="tel:"]').getAttribute('href')) === OFFICE_PHONE_HREF, `${language.path} contact card links the office phone`);
     check((await card.locator('a[href^="mailto:"]').getAttribute('href')) === 'mailto:office@mino-consulting.at', `${language.path} contact card links the email`);
-    check(await card.getByText('Geblergasse 95/8, 1170 Wien', { exact: true }).count() === 1, `${language.path} contact card shows the address`);
+    check(await card.getByText(OFFICE_ADDRESS, { exact: true }).count() === 1, `${language.path} contact card shows the address`);
     check(await card.getByText(language.hours, { exact: true }).count() === 1, `${language.path} contact card shows the localized meeting hours`);
     check(await card.getByText(language.languages, { exact: true }).count() === 1, `${language.path} contact card shows the localized languages`);
     check(await hero.locator('.hero-copy').evaluate((copy) => Boolean(copy.compareDocumentPosition(document.querySelector('.hero-contact-card')) & Node.DOCUMENT_POSITION_FOLLOWING)), `${language.path} mobile order keeps copy and CTAs before the contact card`);
@@ -203,7 +205,7 @@ try {
   check(await desktopPage.locator('.negative-footer__wordmark, .negative-footer__wordmark-stage').count() === 0, 'Footer renders no oversized wordmark');
   check(await desktopPage.locator('.site-footer .footer-logo').getAttribute('src') === '/minoconsult/brand/mino-logo-light.svg', 'Footer uses the light logo at normal size');
   check(await desktopPage.locator('.site-footer .footer-logo').evaluate((image) => image.getBoundingClientRect().width <= 160), 'Footer logo stays compact');
-  check(await desktopPage.locator('.site-footer nav').nth(0).locator('a').count() === 6, 'Footer services are populated from all configured service routes');
+  check(await desktopPage.locator('.site-footer nav').nth(0).locator('a').count() === filterPublishedServices(services).length, 'Footer services are populated from all published service routes');
   check(await desktopPage.locator('.site-footer').getByText('Montag, Mittwoch und Freitag, 09:00–18:00 Uhr', { exact: true }).count() === 1, 'Footer shows the localized meeting hours');
   check(await desktopPage.locator('.site-footer .footer-privacy-settings').count() === 1, 'Footer keeps the privacy-settings button');
   check(await desktopPage.locator('.site-footer .footer-contact-list a[href^="tel:"]').count() === 2 && await desktopPage.locator('.site-footer .footer-contact-list a[href^="mailto:"]').count() === 1, 'Footer lists both phones and the email');
@@ -262,7 +264,7 @@ try {
 
   const servicePageContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const servicePage = await servicePageContext.newPage();
-  await openPage(servicePage, '/buchhaltung-wien');
+  await openPage(servicePage, servicePagesByLanguage.de[0].path);
   check(await servicePage.locator('.section-eyebrow, .reveal, .seo-cta-panel').count() === 0, 'Service page has no eyebrow, reveal or separate CTA panel');
   check(await servicePage.locator('.seo-hero-layout, .seo-hero-note').count() === 0, 'Service page uses the shared home hero layout without a focus card');
   check(await servicePage.locator('#top .hero-copy').count() === 1 && await servicePage.locator('#top .hero-contact-card').count() === 1, 'Service hero reuses the home copy and contact-card layout');

@@ -140,7 +140,7 @@ export const legalPages = [
       {
         "title": "4. Hosting",
         "paragraphs": [
-          "GitHub Pages objavljuje datoteke na adresi ristohajdukovic.github.io/minoconsult. Pružatelj hostinga može obrađivati podatke o vezi i pristupu.",
+          "GitHub Pages objavljuje datoteke na adresi ristohajdukovic.github.io/minoconsult/. Pružatelj hostinga može obrađivati podatke o vezi i pristupu.",
           "TODO_CLIENT"
         ]
       },

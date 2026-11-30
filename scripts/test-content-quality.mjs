@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { allPages, homeContentByLanguage } from '../src/config/routes.js';
 import { filterTodoClientContent } from '../src/config/content.js';
+import { filterPublishedServices, services } from '../src/config/services.js';
 import {
   ADVISER_PORTRAIT_PATH,
   CONSULTATION_LANGUAGE_LABELS,
@@ -107,7 +108,10 @@ for (const language of ['de', 'hr']) {
   check(!/(automatisch gesendet|automatski poslan)/i.test(stringsIn(home.booking).join(' ')), `${language} booking copy never claims automatic transmission`);
   check(!/(Termin jetzt buchen|Jetzt buchen)/i.test(stringsIn(home.cta).join(' ')), `${language} CTA does not imply a confirmed booking`);
   check(home.value == null, `${language} home no longer contains the duplicated intro/value section`);
-  check(home.services.length === 5 && new Set(home.services.map((service) => service.path)).size === 5, `${language} homepage has five distinct primary service destinations`);
+  const expectedHomeServices = filterPublishedServices(services).filter((service) => service[language].homeCardTextKey);
+  check(home.services.length === expectedHomeServices.length
+    && new Set(home.services.map((service) => service.path)).size === expectedHomeServices.length
+    && home.services.every((card) => expectedHomeServices.some((service) => service[language].route === card.path)), `${language} homepage cards match published registry services`);
   check(home.services.every((service) => service.body.split(/[.!?]+/).filter(Boolean).length === 1), `${language} homepage service descriptions use one sentence each`);
   const bookkeepingCopy = stringsIn(home.services[0]).join(' ');
   check(language === 'de' ? !/Lohnverrechnung/i.test(bookkeepingCopy) : !/obračun plaća/i.test(bookkeepingCopy), `${language} bookkeeping card does not duplicate payroll`);
@@ -124,6 +128,18 @@ check(JSON.stringify(filteredFixture) === JSON.stringify({
   list: ['Freigegeben'],
   faq: [{ question: 'Beantwortete Frage?', answer: 'Freigegebene Antwort' }],
 }), 'Shared content filter removes unknown list entries and FAQ items');
+
+const publishedServiceFixture = filterPublishedServices([
+  { id: 'shown', published: true },
+  { id: 'hidden', published: false },
+]);
+check(JSON.stringify(publishedServiceFixture.map((service) => service.id)) === JSON.stringify(['shown']), 'Shared service filter excludes unpublished services');
+const publishedServices = filterPublishedServices(services);
+const publishedServiceRoutes = new Set(allPages.filter((page) => page.kind === 'service').map((page) => page.path));
+check(publishedServices.every((service) => publishedServiceRoutes.has(service.de.route) && publishedServiceRoutes.has(service.hr.route))
+  && services.filter((service) => !service.published).every((service) => !publishedServiceRoutes.has(service.de.route) && !publishedServiceRoutes.has(service.hr.route)), 'Generated service routes match the shared published flags');
+check(services.filter((service) => service.scopeConfirmed).every((service) => service.schemaService)
+  && services.filter((service) => service.schemaService).every((service) => service.scopeConfirmed), 'Service schema flags agree with confirmed scope');
 
 function htmlFilesUnder(directory) {
   if (!existsSync(directory)) return [];

@@ -351,9 +351,59 @@ function LanguageSwitcher({ page, label }) {
 function BrandLogo({ routePath, language, onClick }) {
   const homePath = language === 'hr' ? '/hr/' : '/';
   return (
-    <a href={routePath === homePath ? '#top' : getRouteHref(homePath)} className="brand-logo" onClick={onClick} aria-label={verifiedBusinessFacts.companyName}>
+    <a
+      href={routePath === homePath ? '#top' : getRouteHref(homePath)}
+      className="brand-logo"
+      onClick={onClick}
+      aria-label={verifiedBusinessFacts.companyName}
+      aria-current={routePath === homePath ? 'page' : undefined}
+    >
       <img src={`${import.meta.env.BASE_URL}brand/mino-logo.svg`} alt="" width="344" height="143" />
     </a>
+  );
+}
+
+function DesktopServicesMenu({ t, page }) {
+  const servicePages = servicePagesByLanguage[page.language];
+
+  return (
+    <details className={`desktop-service-menu ${page.kind === 'service' ? 'has-current-service' : ''}`}>
+      <summary className="nav-link">
+        {t.meta.serviceMenuLabel}
+        <Icon name="chevrons-down" size={14} aria-hidden="true" />
+      </summary>
+      <div className="desktop-service-menu-panel">
+        {servicePages.map((service) => (
+          <a
+            key={service.path}
+            className="nav-link"
+            href={getRouteHref(service.path)}
+            aria-current={page.path === service.path ? 'page' : undefined}
+          >
+            {service.navLabel}
+          </a>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+function MobileServiceLinks({ page, onNavigate }) {
+  return (
+    <ul className="mobile-service-links">
+      {servicePagesByLanguage[page.language].map((service) => (
+        <li key={service.path}>
+          <a
+            className="nav-link py-2"
+            href={getRouteHref(service.path)}
+            aria-current={page.path === service.path ? 'page' : undefined}
+            onClick={onNavigate}
+          >
+            {service.navLabel}
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -376,6 +426,7 @@ function Header({ t, page, onBook, routePath, isInert = false }) {
               {item.label}
             </a>
           ))}
+          <DesktopServicesMenu key="services-menu" t={t} page={page} />
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -423,6 +474,7 @@ function Header({ t, page, onBook, routePath, isInert = false }) {
                 {item.label}
               </a>
             ))}
+            <MobileServiceLinks page={page} onNavigate={() => closeMenu(false)} />
             <BookingLink
               className="button-primary mt-2"
               onBook={onBook}
@@ -457,6 +509,7 @@ function DelayedStickyHeader({ t, page, onBook, isVisible, routePath }) {
               {item.label}
             </a>
           ))}
+          <DesktopServicesMenu key="services-menu" t={t} page={page} />
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -504,6 +557,7 @@ function DelayedStickyHeader({ t, page, onBook, isVisible, routePath }) {
                 {item.label}
               </a>
             ))}
+            <MobileServiceLinks page={page} onNavigate={() => closeMenu(false)} />
             <BookingLink
               className="button-primary mt-2"
               onBook={onBook}
@@ -909,7 +963,7 @@ function SeoLandingPage({ page, onBook }) {
               </a>
               {relatedPages.map((relatedPage) => (
                 <a key={relatedPage.path} className="seo-related-link" href={getRouteHref(relatedPage.path)}>
-                  {relatedPage.relatedLinkLabel ?? relatedPage.eyebrow}
+                  {relatedPage.navLabel}
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               ))}
@@ -1008,11 +1062,13 @@ function ContactCta({ t, title, body, bookingTrigger, onBook }) {
   );
 }
 
-function SiteFooter({ t, onPrivacySettings, copyrightYear }) {
+function SiteFooter({ t, page, onPrivacySettings, copyrightYear }) {
   const labels = getContactLabels(t);
   const legalHrefs = getLegalHrefs(t.language);
   const servicePages = servicePagesByLanguage[t.language];
   const legalLabel = homeContentByLanguage[t.language].servicePageUi.legal;
+  const imprintPath = t.language === 'hr' ? '/hr/impressum' : '/impressum';
+  const privacyPath = t.language === 'hr' ? '/hr/pravila-privatnosti' : '/datenschutzerklaerung';
 
   return (
     <footer className="site-footer">
@@ -1055,8 +1111,12 @@ function SiteFooter({ t, onPrivacySettings, copyrightYear }) {
           <nav className="footer-column" aria-label={t.nav[0].label}>
             <small className="footer-label">{t.nav[0].label}</small>
             <ul className="footer-link-list">
-              {servicePages.map((page) => (
-                <li key={page.path}><a href={getRouteHref(page.path)}>{page.eyebrow}</a></li>
+              {servicePages.map((service) => (
+                <li key={service.path}>
+                  <a href={getRouteHref(service.path)} aria-current={service.path === page.path ? 'page' : undefined}>
+                    {service.footerLabel}
+                  </a>
+                </li>
               ))}
             </ul>
           </nav>
@@ -1064,8 +1124,8 @@ function SiteFooter({ t, onPrivacySettings, copyrightYear }) {
           <nav className="footer-column" aria-label={legalLabel}>
             <small className="footer-label">{legalLabel}</small>
             <ul className="footer-link-list footer-bottom-links">
-              <li><a href={legalHrefs.imprint}>{t.contact.legalLinks.imprint}</a></li>
-              <li><a href={legalHrefs.privacy}>{t.contact.legalLinks.privacy}</a></li>
+              <li><a href={legalHrefs.imprint} aria-current={page.path === imprintPath ? 'page' : undefined}>{t.contact.legalLinks.imprint}</a></li>
+              <li><a href={legalHrefs.privacy} aria-current={page.path === privacyPath ? 'page' : undefined}>{t.contact.legalLinks.privacy}</a></li>
               <li>
                 <button className="footer-privacy-settings" type="button" onClick={onPrivacySettings}>{t.privacySettings.button}</button>
               </li>
@@ -1190,7 +1250,7 @@ export default function App({ initialPath, copyrightYear }) {
           )}
           <ContactCta t={t} onBook={openBooking} {...contactCta} />
         </main>
-        <SiteFooter t={t} onPrivacySettings={openPrivacySettings} copyrightYear={copyrightYear} />
+        <SiteFooter t={t} page={page} onPrivacySettings={openPrivacySettings} copyrightYear={copyrightYear} />
       </div>
       {bookingOpen && (
         <Suspense fallback={null}>

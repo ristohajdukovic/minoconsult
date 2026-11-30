@@ -18,7 +18,7 @@ import {
   SITE_NAME,
 } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
-import { schemaServices } from '../src/config/schemaServices.js';
+import { schemaServices } from '../src/config/services.js';
 
 const distDir = resolve('dist');
 const env = loadEnv('production', process.cwd(), '');
@@ -110,7 +110,7 @@ function structuredDataForPage(page) {
   const alternatePage = getPageByPath(alternatePath);
   const homePage = getPageByPath(homePath);
   const faqItems = page.faq?.items ?? page.faq ?? [];
-  // Keep this allowlist limited to confirmed services; enable the remaining service routes after client confirmation.
+  // Service schema remains limited to entries marked schemaService in the shared service registry.
   const serviceConfig = page.kind === 'service' ? schemaServices[page.path] : null;
   const hasConfirmedService = Boolean(serviceConfig);
   const serviceId = `${canonical}#service`;

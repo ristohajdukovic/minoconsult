@@ -18,6 +18,7 @@
     "test:quality": "node scripts/test-production-quality.mjs",
     "test:spacing": "node scripts/test-spacing-layout.mjs",
     "test:refinements": "node scripts/test-focused-refinements.mjs",
+    "test:navigation": "node scripts/test-service-navigation.mjs",
     "test:content": "node scripts/test-content-quality.mjs",
     "test:prerender": "node scripts/test-prerender.mjs",
     "test:dev": "node scripts/test-development.mjs",

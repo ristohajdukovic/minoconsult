@@ -1,6 +1,7 @@
 import { access } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
+import { servicePagesByLanguage } from '../src/config/routes.js';
 
 const browserCandidates = [
   process.env.PLAYWRIGHT_EXECUTABLE_PATH,
@@ -38,9 +39,9 @@ try {
 
   for (const [path, language] of [
     ['/', 'de-AT'],
-    ['/steuerberatung-wien', 'de-AT'],
+    [servicePagesByLanguage.de[0].path, 'de-AT'],
     ['/hr/', 'hr'],
-    ['/hr/porezni-savjetnik-bec', 'hr'],
+    [servicePagesByLanguage.hr[0].path, 'hr'],
   ]) {
     const response = await page.goto(`${baseUrl}${path}`, { waitUntil: 'domcontentloaded' });
     if (!response?.ok()) throw new Error(`${path} returned ${response?.status()} in development mode`);

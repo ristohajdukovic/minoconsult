@@ -1,6 +1,7 @@
 import { access } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { allPages, servicePagesByLanguage } from '../src/config/routes.js';
 
 const failures = [];
 const checks = [];
@@ -10,8 +11,10 @@ const viewports = [
   [820, 1180], [1024, 768], [1280, 800], [1440, 900], [1920, 1080],
 ];
 const routes = [
-  '/', '/hr/', '/buchhaltung-wien', '/hr/knjigovodstvo-bec',
-  '/impressum', '/hr/impressum', '/datenschutzerklaerung', '/hr/pravila-privatnosti',
+  ...allPages.filter((page) => page.kind === 'home').map((page) => page.path),
+  servicePagesByLanguage.de[0].path,
+  servicePagesByLanguage.hr[0].path,
+  ...allPages.filter((page) => page.kind === 'legal').map((page) => page.path),
 ];
 
 function check(condition, message) {
@@ -181,7 +184,7 @@ try {
   for (const [width, height] of [[390, 844], [768, 1024]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
     const page = await context.newPage();
-    for (const path of ['/', '/hr/', '/buchhaltung-wien']) {
+    for (const path of [...allPages.filter((route) => route.kind === 'home').map((route) => route.path), servicePagesByLanguage.de[0].path]) {
       await page.goto(pageUrl(path), { waitUntil: 'domcontentloaded' });
       await page.locator('main h1').first().waitFor();
       const mapLayout = await page.evaluate(() => {

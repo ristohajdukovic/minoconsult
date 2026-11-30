@@ -4,7 +4,7 @@ import { loadEnv } from 'vite';
 import { allPages, homeContentByLanguage } from '../src/config/routes.js';
 import { absoluteRouteUrl, absoluteUrl, OFFICE_PHONE, resolveSiteUrl, SOCIAL_IMAGE_PATH } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
-import { schemaServices } from '../src/config/schemaServices.js';
+import { schemaServices } from '../src/config/services.js';
 
 const distDir = resolve('dist');
 const env = loadEnv('production', process.cwd(), '');

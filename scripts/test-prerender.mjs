@@ -20,7 +20,7 @@ import {
   resolveSiteUrl,
 } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
-import { schemaServices } from '../src/config/schemaServices.js';
+import { schemaServices } from '../src/config/services.js';
 
 process.env.NODE_ENV = 'development';
 const { build, loadEnv } = await import('vite');

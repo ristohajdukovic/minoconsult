@@ -3,12 +3,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { allPages } from '../src/config/routes.js';
+import { allPages, servicePagesByLanguage } from '../src/config/routes.js';
 
 const failures = [];
 const checks = [];
 const baseUrl = 'http://127.0.0.1:4173';
 const deploymentBase = '/minoconsult';
+const longestHrService = servicePagesByLanguage.hr.reduce((longest, page) => page.h1.length > longest.h1.length ? page : longest);
 const screenshotDir = process.env.A11Y_SCREENSHOT_DIR || join(tmpdir(), 'mino-a11y-after');
 
 function expectedRouteHref(path) {
@@ -183,7 +184,7 @@ try {
   ];
   for (const [width, height] of viewports) {
     await page.setViewportSize({ width, height });
-    for (const path of ['/', '/hr/', '/hr/porezno-savjetovanje-poduzetnici-bec']) {
+    for (const path of ['/', '/hr/', servicePagesByLanguage.hr[0].path]) {
       await goto(page, path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       check(overflow <= 1, `${path} has no horizontal overflow at ${width}x${height}`);
@@ -214,13 +215,13 @@ try {
   await page.keyboard.press('Escape');
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await goto(page, '/hr/porezno-savjetovanje-poduzetnici-bec');
+  await goto(page, longestHrService.path);
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   check(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, 'Croatian mobile page remains free of horizontal overflow at 200% text size');
   check(await page.locator('h1').evaluate((heading) => heading.getBoundingClientRect().right <= window.innerWidth + 1), 'Long Croatian H1 stays inside the mobile viewport at 200% text size');
 
   await page.setViewportSize({ width: 1024, height: 768 });
-  await goto(page, '/hr/porezno-savjetovanje-poduzetnici-bec');
+  await goto(page, longestHrService.path);
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   const textResizeOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(textResizeOverflow <= 1, 'Page remains free of horizontal overflow with 200% root text size');
@@ -236,11 +237,11 @@ try {
   }));
   check(anchorPosition.targetTop >= anchorPosition.headerHeight && anchorPosition.targetTop <= anchorPosition.headerHeight + 32, 'Header offset keeps the services heading visible after anchor navigation');
 
-  for (const path of ['/', '/steuerberatung-wien', '/impressum', '/datenschutzerklaerung']) {
+  for (const path of ['/', servicePagesByLanguage.de[0].path, '/impressum', '/datenschutzerklaerung']) {
     await goto(page, path);
     await page.keyboard.press('Tab');
     const focusFailures = await page.locator('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])').evaluateAll((elements) => elements.filter((element) => {
-      if (element.closest('[inert]') || element.getClientRects().length === 0) return false;
+      if (element.closest('[inert], details:not([open])') || element.getClientRects().length === 0 || getComputedStyle(element).visibility === 'hidden') return false;
       element.focus({ preventScroll: true });
       const style = getComputedStyle(element);
       return style.outlineStyle === 'none' || parseFloat(style.outlineWidth) < 2;
@@ -279,8 +280,8 @@ try {
   const captures = [
     ['de-home-390', '/', 390, 844], ['hr-home-390', '/hr/', 390, 844],
     ['de-home-768', '/', 768, 1024], ['de-home-1440', '/', 1440, 900], ['hr-home-1440', '/hr/', 1440, 900],
-    ['de-service-1440', '/steuerberatung-wien', 1440, 900],
-    ['hr-service-1440', '/hr/porezni-savjetnik-bec', 1440, 900],
+    ['de-service-1440', servicePagesByLanguage.de[0].path, 1440, 900],
+    ['hr-service-1440', servicePagesByLanguage.hr[0].path, 1440, 900],
   ];
   for (const [name, path, width, height] of captures) {
     await page.setViewportSize({ width, height });

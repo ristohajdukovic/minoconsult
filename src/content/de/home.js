@@ -13,6 +13,7 @@ const home = {
     primaryNavigationLabel: 'Hauptnavigation',
     stickyNavigationLabel: 'Fixierte Hauptnavigation',
     mobileNavigationLabel: 'Mobile Navigation',
+    serviceMenuLabel: 'Weitere Leistungen',
     newWindow: 'öffnet in einem neuen Tab',
   },
   nav: [
@@ -35,27 +36,22 @@ const home = {
     {
       id: 'bookkeeping-payroll', title: 'Buchhaltung', subtitle: 'Belege, Bankbewegungen und UVA',
       body: `Wir buchen Ihre Belege, gleichen Bankbewegungen ab und ${verifiedBusinessFacts.confirmedServiceScope.bookkeepingPreparesUva ? 'bereiten die UVA vor.' : 'verbuchen Ihre Belege.'}`,
-      path: '/buchhaltung-wien',
     },
     {
       id: 'tax-advice', title: 'Steuererklärungen', subtitle: 'Einkommensteuer und Arbeitnehmerveranlagung',
       body: `Wir erstellen Ihre Einkommensteuererklärung oder Arbeitnehmerveranlagung${verifiedBusinessFacts.confirmedServiceScope.taxDeclarationsIncludeFinanzamtContact ? ' und übernehmen den Kontakt mit dem Finanzamt.' : '.'}`,
-      path: '/steuerberatung-wien',
     },
     {
       id: 'payroll', title: 'Lohnverrechnung', subtitle: 'Stammdaten und Monatsänderungen',
       body: 'Wir bereiten Lohnabrechnungen anhand der Stammdaten und monatlichen Änderungen vor.',
-      path: '/lohnverrechnung-wien',
     },
     {
       id: 'annual-accounts', title: 'Jahresabschluss', subtitle: 'Belege und Konten',
       body: 'Wir bereiten Ihre Abschlussunterlagen anhand der Belege und Konten vor.',
-      path: '/jahresabschluss-wien',
     },
     {
       id: 'company-formation', title: 'Unternehmensgründung', subtitle: 'Steuerfragen und Belegablage',
       body: 'Wir klären Steuerfragen vor und nach dem Start und richten die Belegablage ein.',
-      path: '/unternehmensgruendung-wien',
     },
   ],
   about: {
@@ -118,7 +114,7 @@ const home = {
     successBody: 'Prüfen Sie Ihre Angaben und öffnen Sie anschließend die vorbereitete E-Mail.',
     modeLabels: { online: 'Online', inPerson: 'Vor Ort', phone: 'Telefonisch' },
     periods: ['08:00–10:00', '10:00–12:00', '12:00–14:00', '14:00–16:00', 'Zeitlich flexibel'],
-    services: ['Allgemeines Erstgespräch', 'Buchhaltung', 'Lohnverrechnung', 'Steuerberatung', 'Jahresabschluss', 'Steuerfragen zur Gründung'],
+    generalServiceLabel: 'Allgemeines Erstgespräch',
   },
   servicePageUi: {
     book: 'Erstgespräch anfragen', contact: 'Kontakt aufnehmen',

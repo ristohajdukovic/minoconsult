@@ -896,17 +896,25 @@ h1 {
 }
 
 .faq-trigger {
-  @apply flex w-full items-start justify-between gap-6 text-left text-forest transition hover:text-forest/75 focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-4 focus-visible:ring-offset-cream;
+  @apply flex w-full cursor-pointer list-none items-start justify-between gap-6 text-left text-forest transition hover:text-forest/75 focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-4 focus-visible:ring-offset-cream;
   min-height: 3.5rem;
   padding-block: clamp(1.25rem, 2vw, 1.5rem);
   font-family: inherit;
-  font-size: var(--type-body-size);
-  font-weight: 600;
   line-height: 1.55;
+}
+
+.faq-trigger::-webkit-details-marker {
+  display: none;
 }
 
 .faq-question {
   @apply pr-2;
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--type-body-size);
+  font-weight: 600;
+  line-height: inherit;
 }
 
 .faq-icon {
@@ -921,38 +929,45 @@ h1 {
   color: var(--color-hover-accent);
 }
 
-.faq-item[data-open='true'] .faq-icon {
+.faq-item[open] .faq-icon {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-on-accent);
   transform: rotate(45deg);
 }
 
-.faq-item[data-open='true'] .faq-trigger:hover .faq-icon {
+.faq-item[open] .faq-trigger:hover .faq-icon {
   border-color: var(--color-hover-accent);
   background: var(--color-hover-accent);
 }
 
 .faq-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 300ms var(--motion-soft);
-}
-
-.faq-panel[data-open='true'] {
-  grid-template-rows: 1fr;
+  display: block;
 }
 
 .faq-panel-inner {
   @apply pr-2 text-forest/75;
-  min-height: 0;
-  overflow: hidden;
-  visibility: hidden;
   padding-bottom: clamp(1.25rem, 2vw, 1.5rem);
 }
 
-.faq-panel[data-open='true'] .faq-panel-inner {
-  visibility: visible;
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  .faq-item {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: clip;
+    content-visibility: hidden;
+    transition:
+      block-size 300ms var(--motion-soft),
+      content-visibility 300ms allow-discrete;
+  }
+
+  .faq-item[open]::details-content {
+    block-size: auto;
+    content-visibility: visible;
+  }
 }
 
 .faq-panel-inner p {
@@ -1723,6 +1738,10 @@ a.booking-trust-item {
   .button-secondary,
   .nav-link::after,
   .choice-button {
+    transition: none;
+  }
+
+  .faq-item::details-content {
     transition: none;
   }
 

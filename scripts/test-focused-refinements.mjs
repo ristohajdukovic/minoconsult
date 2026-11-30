@@ -62,7 +62,7 @@ try {
       heroBody: 'Wir übernehmen Ihre Arbeitnehmerveranlagung, Steuererklärung und Buchhaltung. Für Privatpersonen, Kleinunternehmer und kleine Unternehmen in Wien. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).',
       role: 'Steuerberater',
       aboutSummary: 'Er berät Privatpersonen und Unternehmen zu Buchhaltung und Steuerfragen.',
-      legalPath: '/minoconsult/impressum',
+      legalPath: '/minoconsult/impressum/',
       hours: 'Montag, Mittwoch und Freitag, 09:00–18:00 Uhr',
       languages: 'Deutsch und Kroatisch (BKS)',
     },
@@ -72,7 +72,7 @@ try {
       heroBody: 'Pripremamo Arbeitnehmerveranlagung (ponovni obračun poreza na plaću za zaposlene u Austriji za kalendarsku godinu), porezne prijave i vodimo knjigovodstvo. Za zaposlene i druge privatne osobe, male poduzetnike (Kleinunternehmer) i mala poduzeća u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).',
       role: 'Porezni savjetnik',
       aboutSummary: 'Savjetuje privatne osobe i poduzeća o knjigovodstvu i poreznim pitanjima.',
-      legalPath: '/minoconsult/hr/impressum',
+      legalPath: '/minoconsult/hr/impressum/',
       hours: 'ponedjeljak, srijeda i petak, 09:00–18:00',
       languages: 'njemački i hrvatski (BKS)',
     },
@@ -83,7 +83,7 @@ try {
     check(await hero.locator('.hero-note').count() === 0, `${language.path} hero has no duplicate appointment caveat`);
     check(await hero.getByRole('heading', { name: language.heroTitle }).count() === 1, `${language.path} hero uses the localized factual H1`);
     check(await hero.getByText(language.heroBody, { exact: true }).count() === 1, `${language.path} hero uses the approved supporting copy`);
-    check(await hero.getByRole('button', { name: language.path === '/' ? 'Erstgespräch anfragen' : 'Zatražite prvi razgovor' }).count() === 1, `${language.path} hero retains its primary inquiry CTA`);
+    check(await hero.getByRole('link', { name: language.path === '/' ? 'Erstgespräch anfragen' : 'Zatražite prvi razgovor' }).count() === 1, `${language.path} hero retains its primary inquiry CTA`);
     check((await hero.locator('.hero-actions a[href^="tel:"]').getAttribute('href')) === 'tel:+43190680200', `${language.path} hero call CTA retains the office phone link`);
     check(await hero.locator('.image-slot, .image-slot-placeholder').count() === 0, `${language.path} hero renders no image frame while photography is pending`);
     check(await hero.locator('img[src*="mino-office-consultation-placeholder"]').count() === 0, `${language.path} hero renders no consultation placeholder`);
@@ -193,7 +193,7 @@ try {
   check(await desktopPage.locator('h1, h2').evaluateAll((headings) => headings.every((heading) => getComputedStyle(heading).fontFamily.includes('Source Serif 4'))), 'H1 and H2 use Source Serif 4');
   check(await desktopPage.locator('h3').evaluateAll((headings) => headings.every((heading) => getComputedStyle(heading).fontFamily.includes('Figtree'))), 'H3 headings use Figtree');
   check(await desktopPage.locator('.reveal').count() === 0, 'No scroll-reveal classes remain');
-  await desktopPage.locator('[data-hero-cta] button').click();
+  await desktopPage.locator('[data-booking-trigger="home-hero"]').click();
   const bookingDialog = desktopPage.getByRole('dialog');
   await bookingDialog.waitFor();
   check(await bookingDialog.locator('.section-eyebrow, .tag-pill, .booking-response-pill').count() === 0 && await bookingDialog.locator('#booking-title').count() === 1, 'Booking modal opens with the direct title and no eyebrow or pill badge');
@@ -234,7 +234,7 @@ try {
 
   const contactCta = desktopPage.locator('#contact');
   check(await contactCta.evaluate((element) => element.tagName === 'SECTION' && element.parentElement.tagName === 'MAIN'), 'Contact CTA is its own section inside main, above the footer');
-  check(await contactCta.locator('[data-booking-trigger="contact-cta"]').count() === 1, 'Contact CTA offers the inquiry button');
+  check(await contactCta.locator('a[data-booking-trigger="contact-cta"][href="#contact"]').count() === 1, 'Contact CTA booking link falls back to its contact anchor');
   check(await contactCta.locator('.contact-map-meta a').count() === 1
     && await contactCta.locator('.contact-map-meta a').isVisible()
     && await contactCta.locator('.contact-map-meta a').getAttribute('href') === MAP_EXTERNAL_URL, 'Google Maps link has its configured URL and is visible before consent');
@@ -269,7 +269,7 @@ try {
   check(await servicePage.locator('#top .hero-contact-card').evaluate((element) => element.tagName === 'ASIDE'
     && Boolean(element.getAttribute('aria-label'))
     && Boolean(element.querySelector('dl dt') && element.querySelector('dl dd'))), 'Service hero contact card retains labelled description-list semantics');
-  check(await servicePage.locator('#contact [data-booking-trigger="service-cta"]').count() === 1, 'Service page CTA lives in the shared contact section');
+  check(await servicePage.locator('#contact a[data-booking-trigger="service-cta"][href="#contact"]').count() === 1, 'Service page booking link lives in the shared contact section');
   check(await servicePage.locator('.seo-process-intro > small, .faq-intro > small').count() === 0, 'Service process and FAQ headings have no eyebrow labels');
   check(await servicePage.locator('.seo-related-heading').evaluate((heading) => heading.tagName === 'H3'
     && getComputedStyle(heading).fontFamily.includes('Figtree')), 'Related services heading is an H3 in the body font');
@@ -309,8 +309,8 @@ try {
   await legalContext.close();
 
   for (const language of [
-    { path: '/', imprint: '/minoconsult/impressum', privacy: '/minoconsult/datenschutzerklaerung' },
-    { path: '/hr/', imprint: '/minoconsult/hr/impressum', privacy: '/minoconsult/hr/pravila-privatnosti' },
+    { path: '/', imprint: '/minoconsult/impressum/', privacy: '/minoconsult/datenschutzerklaerung/' },
+    { path: '/hr/', imprint: '/minoconsult/hr/impressum/', privacy: '/minoconsult/hr/pravila-privatnosti/' },
   ]) {
     const context = await browser.newContext({ viewport: { width: 768, height: 1024 }, reducedMotion: 'reduce' });
     const page = await context.newPage();

@@ -11,6 +11,11 @@ const baseUrl = 'http://127.0.0.1:4173';
 const deploymentBase = '/minoconsult';
 const screenshotDir = process.env.A11Y_SCREENSHOT_DIR || join(tmpdir(), 'mino-a11y-after');
 
+function expectedRouteHref(path) {
+  if (path === '/') return `${deploymentBase}/`;
+  return `${deploymentBase}${path.replace(/\/+$/, '')}/`;
+}
+
 function check(condition, message) {
   checks.push(message);
   if (!condition) failures.push(message);
@@ -105,7 +110,7 @@ try {
 
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(350);
-  const opener = page.locator('[data-hero-cta] button').first();
+  const opener = page.locator('[data-booking-trigger="home-hero"]');
   await opener.click();
   const dialog = page.locator('[role="dialog"]');
   await dialog.waitFor();
@@ -118,7 +123,7 @@ try {
   check(await dialog.locator('button[aria-label]').first().evaluate((element) => document.activeElement === element), 'Dialog traps forward focus at its boundary');
   await page.keyboard.press('Escape');
   check(await dialog.count() === 0, 'Escape closes the appointment dialog');
-  await page.waitForFunction(() => document.activeElement === document.querySelector('[data-hero-cta] button'));
+  await page.waitForFunction(() => document.activeElement === document.querySelector('[data-booking-trigger="home-hero"]'));
   check(await opener.evaluate((element) => document.activeElement === element), 'Dialog restores focus to the exact opener');
 
   await opener.click();
@@ -133,14 +138,20 @@ try {
   check(controlsWithoutNames === 0, 'Every dialog form control has an accessible name');
   await page.keyboard.press('Escape');
 
-  const faqButton = page.locator('.faq-trigger').first();
-  await faqButton.click();
-  check(await faqButton.getAttribute('aria-expanded') === 'true', 'FAQ trigger updates aria-expanded');
-  const faqPanelId = await faqButton.getAttribute('aria-controls');
-  const faqPanel = page.locator(`#${faqPanelId}`);
-  check(await faqPanel.getAttribute('role') === 'region' && await faqPanel.getAttribute('aria-hidden') === 'false', 'Open FAQ answer is an exposed labelled region');
-  const faqIsClipped = await faqPanel.evaluate((element) => element.getBoundingClientRect().height + 1 < element.scrollHeight);
+  const faqSummary = page.locator('.faq-trigger').first();
+  const faqDetails = faqSummary.locator('xpath=..');
+  await faqSummary.focus();
+  await page.keyboard.press('Enter');
+  check(await faqDetails.evaluate((element) => element.open), 'Keyboard activation opens the native FAQ disclosure');
+  const faqAnswer = faqDetails.locator('.faq-panel-inner');
+  await faqAnswer.waitFor({ state: 'visible' });
+  check(await faqAnswer.isVisible() && await faqAnswer.textContent() !== '', 'Open FAQ answer is exposed and readable');
+  const faqIsClipped = await faqAnswer.evaluate((element) => element.getBoundingClientRect().height + 1 < element.scrollHeight);
   check(!faqIsClipped, 'Open FAQ answers are not clipped');
+  await faqSummary.press('Space');
+  check(!await faqDetails.evaluate((element) => element.open), 'Space closes the native FAQ disclosure');
+  await faqSummary.press('Enter');
+  check(await faqDetails.evaluate((element) => element.open), 'Enter reopens the native FAQ disclosure');
 
   await goto(page, '/hr/');
   check(await page.locator('html').getAttribute('lang') === 'hr', 'Croatian homepage uses lang=hr');
@@ -160,8 +171,8 @@ try {
     check(unnamedNavigationCount === 0, `${route.path} gives every navigation landmark an accessible name`);
     const links = page.locator('.site-header .language-switcher a');
     check(await links.count() === 2, `${route.path} language switcher uses two real links`);
-    check(await page.locator('.site-header .language-switcher a[lang="de"]').getAttribute('href') === `${deploymentBase}${route.alternatePaths.de}`, `${route.path} links to its German counterpart`);
-    check(await page.locator('.site-header .language-switcher a[lang="hr"]').getAttribute('href') === `${deploymentBase}${route.alternatePaths.hr}`, `${route.path} links to its Croatian counterpart`);
+    check(await page.locator('.site-header .language-switcher a[lang="de"]').getAttribute('href') === expectedRouteHref(route.alternatePaths.de), `${route.path} links to its German counterpart`);
+    check(await page.locator('.site-header .language-switcher a[lang="hr"]').getAttribute('href') === expectedRouteHref(route.alternatePaths.hr), `${route.path} links to its Croatian counterpart`);
     const imagesWithoutAlt = await page.locator('img').evaluateAll((images) => images.filter((image) => !image.hasAttribute('alt')).length);
     check(imagesWithoutAlt === 0, `${route.path} gives every image an alt attribute`);
   }
@@ -186,14 +197,16 @@ try {
 
   await page.setViewportSize({ width: 320, height: 568 });
   await goto(page, '/hr/');
-  const longFaqButton = page.locator('.faq-trigger').last();
-  await longFaqButton.click();
-  const longFaqPanel = page.locator(`#${await longFaqButton.getAttribute('aria-controls')}`);
-  check(!await longFaqPanel.evaluate((element) => element.getBoundingClientRect().height + 1 < element.scrollHeight), 'Long Croatian FAQ answer is not clipped at 320px');
+  const longFaqSummary = page.locator('.faq-trigger').last();
+  await longFaqSummary.click();
+  const longFaqAnswer = longFaqSummary.locator('xpath=..').locator('.faq-panel-inner');
+  await longFaqAnswer.waitFor({ state: 'visible' });
+  await page.waitForTimeout(350);
+  check(await longFaqAnswer.isVisible() && !await longFaqAnswer.evaluate((element) => element.getBoundingClientRect().height + 1 < element.scrollHeight), 'Long Croatian FAQ answer is readable and not clipped at 320px');
 
   await page.setViewportSize({ width: 390, height: 568 });
   await goto(page, '/hr/');
-  await page.locator('[data-hero-cta] button').click();
+  await page.locator('[data-booking-trigger="home-hero"]').click();
   const mobileDialogBounds = await page.locator('[role="dialog"]').boundingBox();
   check(Boolean(mobileDialogBounds && mobileDialogBounds.width <= 390 && mobileDialogBounds.height <= 568), 'Dialog remains within a small mobile viewport');
   check(await page.locator('.booking-panel').evaluate((element) => element.scrollHeight >= element.clientHeight), 'Mobile dialog scrolls internally when needed');
@@ -219,9 +232,9 @@ try {
   await page.waitForTimeout(50);
   const anchorPosition = await page.evaluate(() => ({
     targetTop: document.querySelector('#services').getBoundingClientRect().top,
-    stickyHeight: document.querySelector('.delayed-sticky-header').getBoundingClientRect().height,
+    headerHeight: document.querySelector('.site-header').getBoundingClientRect().height,
   }));
-  check(anchorPosition.targetTop >= anchorPosition.stickyHeight && anchorPosition.targetTop <= anchorPosition.stickyHeight + 32, 'Sticky-header offset keeps the services heading visible after anchor navigation');
+  check(anchorPosition.targetTop >= anchorPosition.headerHeight && anchorPosition.targetTop <= anchorPosition.headerHeight + 32, 'Header offset keeps the services heading visible after anchor navigation');
 
   for (const path of ['/', '/steuerberatung-wien', '/impressum', '/datenschutzerklaerung']) {
     await goto(page, path);
@@ -287,7 +300,7 @@ try {
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await goto(page, '/');
-  await page.locator('[data-hero-cta] button').click();
+  await page.locator('[data-booking-trigger="home-hero"]').click();
   await page.locator('[role="dialog"]').waitFor();
   await page.waitForTimeout(200);
   await page.screenshot({ path: join(screenshotDir, 'de-dialog-390.png'), fullPage: false });

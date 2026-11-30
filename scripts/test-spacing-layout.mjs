@@ -139,9 +139,10 @@ try {
       const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       await page.goto(pageUrl(path), { waitUntil: 'domcontentloaded' });
-      await page.locator('[data-hero-cta] button').first().click();
+      await page.locator('[data-booking-trigger="home-hero"]').click();
       const panel = page.getByRole('dialog').first();
       await panel.waitFor();
+      await page.evaluate(() => document.fonts.ready);
       await panel.evaluate((element) => element.scrollTop = element.scrollHeight);
       const actionsReachable = await panel.locator('form .button-primary').evaluate((button) => {
         const rect = button.getBoundingClientRect();

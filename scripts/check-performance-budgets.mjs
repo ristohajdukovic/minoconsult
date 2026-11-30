@@ -1,5 +1,6 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import budgets from './performance-budgets.config.mjs';
 import { ADVISER_PORTRAIT_PATH, HERO_IMAGE_PATH } from '../src/config/site.js';
 
@@ -27,6 +28,7 @@ function withinBudget(actual, budget, label) {
 
 const files = await collectFiles(distDir);
 const fileSizes = new Map(await Promise.all(files.map(async (file) => [file, (await stat(file)).size])));
+let largestHtmlGzip = { bytes: 0, path: '' };
 const rootHtml = await readFile(resolve(distDir, 'index.html'), 'utf8');
 const mainScriptPath = rootHtml.match(/<script[^>]+src="((?:\/minoconsult)?\/assets\/[^"]+\.js)"/i)?.[1];
 if (!mainScriptPath) failures.push('Unable to identify the initial JavaScript entry.');
@@ -49,7 +51,12 @@ withinBudget(fileSizes.get(heroImage) ?? Infinity, budgets.heroImageBytes, 'Hero
 withinBudget(fileSizes.get(adviserVisual) ?? Infinity, budgets.belowFoldImageBytes, 'Below-the-fold adviser visual');
 
 for (const file of files.filter((candidate) => candidate.endsWith('.html'))) {
-  withinBudget(fileSizes.get(file), budgets.generatedHtmlBytesPerPage, `HTML ${file.replace(`${distDir}\\`, '')}`);
+  const label = file.replace(`${distDir}\\`, '');
+  const html = await readFile(file);
+  withinBudget(fileSizes.get(file), budgets.generatedHtmlBytesPerPage, `HTML ${label}`);
+  const gzipBytes = gzipSync(html).byteLength;
+  withinBudget(gzipBytes, budgets.generatedHtmlGzipBytesPerPage, `Gzipped HTML ${label}`);
+  if (gzipBytes > largestHtmlGzip.bytes) largestHtmlGzip = { bytes: gzipBytes, path: label };
 }
 
 for (const file of files.filter((candidate) => /\.(?:html|css|js|xml|txt)$/i.test(candidate))) {
@@ -64,4 +71,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`Performance budgets passed: ${jsFiles.length} JavaScript chunks, ${cssFiles.length} stylesheet, ${fontFiles.length} fonts, ${files.filter((file) => file.endsWith('.html')).length} HTML files.`);
+console.log(`Performance budgets passed: ${jsFiles.length} JavaScript chunks, ${cssFiles.length} stylesheet, ${fontFiles.length} fonts, ${files.filter((file) => file.endsWith('.html')).length} HTML files. Largest gzipped HTML: ${largestHtmlGzip.bytes} bytes (${largestHtmlGzip.path}).`);

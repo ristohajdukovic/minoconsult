@@ -6,7 +6,8 @@ export default Object.freeze({
   criticalPreloadedFontBytes: 80_000,
   heroImageBytes: 100_000,
   belowFoldImageBytes: 100_000,
-  generatedHtmlBytesPerPage: 20_000,
+  generatedHtmlBytesPerPage: 32_000,
+  generatedHtmlGzipBytesPerPage: 8_000,
   prohibitedDomains: [
     'fonts.googleapis.com',
     'fonts.gstatic.com',

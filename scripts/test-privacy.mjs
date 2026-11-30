@@ -125,7 +125,7 @@ try {
   check(await page.getByRole('button', { name: 'Učitaj Google Maps' }).count() === 1, 'Croatian map placeholder exposes contextual consent');
 
   await goto(page, '/');
-  const bookingOpener = page.locator('[data-hero-cta] button').first();
+  const bookingOpener = page.locator('[data-booking-trigger="home-hero"]');
   check(await bookingOpener.textContent() === 'Erstgespräch anfragen', 'German hero uses appointment-request terminology');
   await bookingOpener.click();
   const bookingDialog = page.getByRole('dialog', { name: 'Erstgespräch anfragen' });
@@ -177,10 +177,12 @@ try {
   const verifyBookingTrigger = async (trigger, label) => {
     await trigger.scrollIntoViewIfNeeded();
     await trigger.focus();
+    const urlBefore = page.url();
     await page.keyboard.press('Enter');
     const openedDialog = page.getByRole('dialog');
     await openedDialog.waitFor();
     check(await openedDialog.locator('#booking-title').count() === 1, `${label} opens the inquiry dialog`);
+    check(page.url() === urlBefore, `${label} prevents fallback anchor navigation after hydration`);
     await page.keyboard.press('Escape');
     await openedDialog.waitFor({ state: 'detached' });
     await page.waitForFunction((element) => document.activeElement === element, await trigger.elementHandle());
@@ -215,7 +217,7 @@ try {
     await keyboardDialog.locator(selector).focus();
     await page.keyboard.type(value);
   }
-  check(await keyboardDialog.locator('.booking-trust-item').getAttribute('href') === '/minoconsult/datenschutzerklaerung', 'Keyboard flow retains the direct privacy link');
+  check(await keyboardDialog.locator('.booking-trust-item').getAttribute('href') === '/minoconsult/datenschutzerklaerung/', 'Keyboard flow retains the direct privacy link');
   await keyboardDialog.getByRole('button', { name: 'Anfrage prüfen' }).focus();
   await page.keyboard.press('Enter');
   await keyboardDialog.getByRole('heading', { name: 'Ihr Anfrageentwurf ist bereit' }).waitFor();

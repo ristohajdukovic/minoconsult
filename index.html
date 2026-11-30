@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de-AT">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,23 +14,18 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/src/assets/fonts/source-serif-4/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <title>MINO Consulting KG | Steuerberatung und Buchhaltung in Wien</title>
-    <style>
-      body{background:#fff}
-      .static-fallback{max-width:72rem;margin:auto;padding:2rem;font:18px/1.6 system-ui,sans-serif;color:#0a1c1a;background:#f4f0e7}.static-fallback h1{font:700 clamp(2.2rem,7vw,4rem)/1.05 Georgia,serif}.static-fallback nav,.static-fallback-links{display:flex;flex-wrap:wrap;gap:1rem}.static-fallback a{color:#0a1c1a;font-weight:700}.static-fallback section{margin-top:2rem;padding-top:1.5rem;border-top:1px solid #0a1c1a}
-    </style>
+    <noscript>
+      <style>
+        @media (max-width: 63.99rem) {
+          .site-header .header-navigation { flex-wrap: wrap; }
+          .site-header .desktop-nav { display: flex !important; flex: 0 0 100%; order: 3; flex-wrap: wrap; gap: .5rem 1rem; padding-block: .75rem; }
+          .site-header .hamburger-button { display: none !important; }
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
-    <!-- STATIC_FALLBACK_START -->
-    <noscript>
-      <main class="static-fallback">
-        <nav aria-label="Hauptnavigation"><a href="/">Startseite</a><a href="/hr/" lang="hr">Hrvatski</a><a href="/#contact">Kontakt</a></nav>
-        <h1>MINO Consulting KG</h1>
-        <p>Steuerberatung, Arbeitnehmerveranlagung, Steuererklärungen und Buchhaltung in Wien.</p>
-        <section><h2>Kontakt</h2><p><a href="mailto:office@mino-consulting.at">office@mino-consulting.at</a><br /><a href="tel:+43190680200">+43 1 90 680 200</a><br />Geblergasse 95/8, 1170 Wien</p></section>
-      </main>
-    </noscript>
-    <!-- STATIC_FALLBACK_END -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

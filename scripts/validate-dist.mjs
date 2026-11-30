@@ -2,16 +2,17 @@ import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { loadEnv } from 'vite';
 import { allPages, homeContentByLanguage } from '../src/config/routes.js';
-import { absoluteUrl, resolveSiteUrl, SOCIAL_IMAGE_PATH } from '../src/config/site.js';
+import { absoluteRouteUrl, absoluteUrl, OFFICE_PHONE, resolveSiteUrl, SOCIAL_IMAGE_PATH } from '../src/config/site.js';
+import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
+import { schemaServices } from '../src/config/schemaServices.js';
 
 const distDir = resolve('dist');
 const env = loadEnv('production', process.cwd(), '');
-const siteUrl = resolveSiteUrl(env, { production: true });
-const usesProjectPages = siteUrl.includes('ristohajdukovic.github.io/minoconsult');
+const SITE_BASE_URL = resolveSiteUrl(env, { production: true });
+const usesProjectPages = SITE_BASE_URL.includes('ristohajdukovic.github.io/minoconsult');
 const failures = [];
 const titles = new Set();
 const descriptions = new Set();
-
 function routeFile(path) {
   return path === '/'
     ? resolve(distDir, 'index.html')
@@ -44,12 +45,15 @@ for (const page of allPages) {
 
   const titleMatches = matches(html, /<title>([\s\S]*?)<\/title>/gi);
   const canonicalMatches = matches(html, /<link\s+rel="canonical"\s+href="([^"]+)"\s*\/>/gi);
+  const openGraphUrlMatches = matches(html, /<meta\s+property="og:url"\s+content="([^"]+)"\s*\/>/gi);
   const descriptionMatches = matches(html, /<meta\s+name="description"\s+content="([^"]+)"\s*\/>/gi);
-  const expectedCanonical = absoluteUrl(siteUrl, page.path);
+  const expectedCanonical = absoluteRouteUrl(SITE_BASE_URL, page.path);
 
-  if (!new RegExp(`<html\\s+lang="${page.language}"`, 'i').test(html)) failures.push(`${page.path}: incorrect html lang`);
+  const expectedHtmlLanguage = page.language === 'de' ? 'de-AT' : 'hr';
+  if (!new RegExp(`<html\\s+lang="${expectedHtmlLanguage}"`, 'i').test(html)) failures.push(`${page.path}: incorrect html lang`);
   if (titleMatches.length !== 1 || titleMatches[0]?.[1] !== page.title) failures.push(`${page.path}: incorrect or duplicate title`);
   if (canonicalMatches.length !== 1 || canonicalMatches[0]?.[1] !== expectedCanonical) failures.push(`${page.path}: incorrect or duplicate canonical`);
+  if (openGraphUrlMatches.length !== 1 || openGraphUrlMatches[0]?.[1] !== expectedCanonical) failures.push(`${page.path}: og:url must match the trailing-slash canonical`);
   if (descriptionMatches.length !== 1) failures.push(`${page.path}: incorrect or duplicate meta description`);
   if (titles.has(page.title)) failures.push(`${page.path}: title is not unique`);
   if (descriptions.has(page.metaDescription)) failures.push(`${page.path}: meta description is not unique`);
@@ -57,9 +61,9 @@ for (const page of allPages) {
   descriptions.add(page.metaDescription);
 
   const expectedAlternates = {
-    'de-AT': absoluteUrl(siteUrl, page.alternatePaths.de),
-    hr: absoluteUrl(siteUrl, page.alternatePaths.hr),
-    'x-default': absoluteUrl(siteUrl, page.alternatePaths.de),
+    'de-AT': absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.de),
+    hr: absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.hr),
+    'x-default': absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.de),
   };
   for (const [hreflang, href] of Object.entries(expectedAlternates)) {
     const escapedLang = hreflang.replace('-', '\\-');
@@ -72,7 +76,7 @@ for (const page of allPages) {
   }
   const expectedTwitterCard = SOCIAL_IMAGE_PATH ? 'summary_large_image' : 'summary';
   if (!new RegExp(`<meta\\s+name="twitter:card"\\s+content="${expectedTwitterCard}"`, 'i').test(html)) failures.push(`${page.path}: incorrect twitter card type`);
-  const expectedSocialImage = SOCIAL_IMAGE_PATH ? absoluteUrl(siteUrl, SOCIAL_IMAGE_PATH) : null;
+  const expectedSocialImage = SOCIAL_IMAGE_PATH ? absoluteUrl(SITE_BASE_URL, SOCIAL_IMAGE_PATH) : null;
   const openGraphImageMatches = matches(html, /<meta\s+property="og:image"\s+content="([^"]+)"\s*\/>/gi);
   const twitterImageMatches = matches(html, /<meta\s+name="twitter:image"\s+content="([^"]+)"\s*\/>/gi);
   if (expectedSocialImage) {
@@ -83,65 +87,114 @@ for (const page of allPages) {
   }
 
   const schemaMatches = matches(html, /<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi);
-  if (schemaMatches.length < 2) failures.push(`${page.path}: expected structured data is missing`);
-  const schemaTypes = [];
-  for (const schemaMatch of schemaMatches) {
+  if (schemaMatches.length !== 1) failures.push(`${page.path}: expected one linked JSON-LD graph`);
+  if (schemaMatches.length === 1) {
     try {
-      const schema = JSON.parse(schemaMatch[1]);
-      schemaTypes.push(schema['@type']);
-      if (['WebPage', 'FAQPage'].includes(schema['@type']) && schema.inLanguage !== page.language) {
-        failures.push(`${page.path}: page-specific structured data has incorrect inLanguage`);
-      }
-      if (schema['@type'] === 'AccountingService' && schema['@id'] !== `${siteUrl}/#organization`) {
-        failures.push(`${page.path}: organization structured data has an inconsistent @id`);
-      }
-      if (schema['@type'] === 'WebSite' && schema['@id'] !== `${siteUrl}/#website`) {
-        failures.push(`${page.path}: website structured data has an inconsistent @id`);
-      }
-      if (schema['@type'] === 'FAQPage') {
+      const schema = JSON.parse(schemaMatches[0][1]);
+      const graph = schema['@graph'];
+      if (schema['@context'] !== 'https://schema.org' || !Array.isArray(graph)) {
+        failures.push(`${page.path}: structured data is not a schema.org graph`);
+      } else {
+        const typesFor = (node) => Array.isArray(node['@type']) ? node['@type'] : [node['@type']];
+        const nodesByType = (type) => graph.filter((node) => typesFor(node).includes(type));
+        const ids = graph.map((node) => node['@id']).filter(Boolean);
+        const idSet = new Set(ids);
+        if (ids.length !== graph.length) failures.push(`${page.path}: every graph node must have an @id`);
+        if (idSet.size !== ids.length) failures.push(`${page.path}: JSON-LD graph has duplicate @id values`);
+        const routeNodes = graph.filter((node) => ['WebPage', 'Service', 'FAQPage', 'BreadcrumbList'].some((type) => (Array.isArray(node['@type']) ? node['@type'] : [node['@type']]).includes(type)));
+        if (routeNodes.some((node) => !node['@id']?.split('#')[0].endsWith('/') || (node.url && !node.url.endsWith('/')))) failures.push(`${page.path}: route JSON-LD IDs and URLs must keep trailing slashes`);
+        const inspectRefs = (value) => {
+          if (!value || typeof value !== 'object') return;
+          if (typeof value['@id'] === 'string' && !idSet.has(value['@id'])) {
+            failures.push(`${page.path}: unresolved JSON-LD @id reference ${value['@id']}`);
+          }
+          for (const child of Object.values(value)) {
+            if (Array.isArray(child)) child.forEach(inspectRefs);
+            else inspectRefs(child);
+          }
+        };
+        graph.forEach(inspectRefs);
+        if (nodesByType('AccountingService').length !== 1 || nodesByType('Organization').length !== 1) failures.push(`${page.path}: expected one Organization/AccountingService node`);
+        if (nodesByType('WebSite').length !== 1 || nodesByType('WebPage').filter((node) => node['@id'] === `${expectedCanonical}#webpage`).length !== 1) {
+          failures.push(`${page.path}: expected one WebSite and a WebPage node for the current route`);
+        }
+        const organization = nodesByType('AccountingService')[0];
+        if (organization?.['@id'] !== `${SITE_BASE_URL}/#organization`) failures.push(`${page.path}: organization structured data has an inconsistent @id`);
+        if (JSON.stringify(organization?.availableLanguage) !== JSON.stringify(['de', 'hr'])) failures.push(`${page.path}: availableLanguage must be [de, hr]`);
+        if (organization?.telephone !== OFFICE_PHONE) failures.push(`${page.path}: organization telephone is incorrect`);
+        const website = nodesByType('WebSite')[0];
+        if (website?.['@id'] !== `${SITE_BASE_URL}/#website`) failures.push(`${page.path}: website structured data has an inconsistent @id`);
+        const currentPage = nodesByType('WebPage').find((node) => node['@id'] === `${expectedCanonical}#webpage`);
+        if (currentPage?.inLanguage !== expectedHtmlLanguage) failures.push(`${page.path}: current WebPage has incorrect inLanguage`);
+        if (currentPage?.url !== expectedCanonical) failures.push(`${page.path}: current WebPage URL does not match its trailing-slash canonical`);
+        if (page.kind === 'service') {
+          const breadcrumb = nodesByType('BreadcrumbList')[0];
+          const expectedHome = absoluteRouteUrl(SITE_BASE_URL, page.language === 'hr' ? '/hr/' : '/');
+          const breadcrumbItems = breadcrumb?.itemListElement?.map((item) => item.item) ?? [];
+          if (currentPage?.breadcrumb?.['@id'] !== breadcrumb?.['@id'] || breadcrumb?.isPartOf?.['@id'] !== currentPage?.['@id']) {
+            failures.push(`${page.path}: WebPage and BreadcrumbList must link to each other`);
+          }
+          if (JSON.stringify(breadcrumbItems) !== JSON.stringify([expectedHome, expectedCanonical])) {
+            failures.push(`${page.path}: BreadcrumbList items must use plain route URLs`);
+          }
+        }
+
         const visibleFaq = page.faq?.items ?? page.faq ?? [];
-        const schemaFaq = schema.mainEntity ?? [];
-        const faqMatches = visibleFaq.length === schemaFaq.length && visibleFaq.every((item, index) => (
-          schemaFaq[index]?.name === item.question && schemaFaq[index]?.acceptedAnswer?.text === item.answer
-        ));
-        if (!faqMatches) failures.push(`${page.path}: FAQ structured data does not match visible FAQ content`);
+        const faqNodes = nodesByType('FAQPage');
+        if (faqNodes.length !== (visibleFaq.length >= 2 ? 1 : 0)) failures.push(`${page.path}: FAQPage presence does not match the visible FAQ section`);
+        if (faqNodes.length === 1) {
+          const schemaFaq = faqNodes[0].mainEntity ?? [];
+          const faqMatches = visibleFaq.length === schemaFaq.length && visibleFaq.every((item, index) => (
+            schemaFaq[index]?.name === item.question && schemaFaq[index]?.acceptedAnswer?.text === item.answer
+          ));
+          if (!faqMatches) failures.push(`${page.path}: FAQ structured data does not match visible FAQ content`);
+        }
+
+        const expectedServiceCount = page.kind === 'service' && schemaServices[page.path] ? 1 : 0;
+        if (nodesByType('Service').length !== expectedServiceCount) failures.push(`${page.path}: Service node does not match confirmed-service status`);
+        const serviceNode = nodesByType('Service')[0];
+        if (serviceNode && (serviceNode.name !== schemaServices[page.path].name || serviceNode.serviceType !== schemaServices[page.path].name)) {
+          failures.push(`${page.path}: Service name does not match its configured short name`);
+        }
+        if (page.kind === 'service' && nodesByType('BreadcrumbList').length !== 1) failures.push(`${page.path}: service route is missing its BreadcrumbList`);
+        if (page.kind !== 'service' && nodesByType('BreadcrumbList').length !== 0) failures.push(`${page.path}: non-service route has a BreadcrumbList`);
+        if (verifiedBusinessFacts.professionalTitle && nodesByType('Person').length !== 1) failures.push(`${page.path}: confirmed adviser Person node is missing`);
       }
     } catch {
       failures.push(`${page.path}: structured data is not valid JSON`);
     }
-  }
-  for (const requiredType of ['AccountingService', 'WebSite', 'WebPage']) {
-    if (schemaTypes.filter((type) => type === requiredType).length !== 1) failures.push(`${page.path}: expected one ${requiredType} schema`);
   }
 
   for (const requiredMeta of ['twitter:title', 'twitter:description']) {
     if (!new RegExp(`<meta\\s+name="${requiredMeta}"`, 'i').test(html)) failures.push(`${page.path}: missing ${requiredMeta}`);
   }
   if (!/<meta\s+name="robots"\s+content="index, follow"/i.test(html)) failures.push(`${page.path}: missing production robots directive`);
-  const fallbackHtml = html.match(/<noscript>([\s\S]*?)<\/noscript>/i)?.[1] ?? '';
-  if ((fallbackHtml.match(/<h1\b/gi) ?? []).length !== 1) failures.push(`${page.path}: static fallback does not contain exactly one H1`);
-  if (!fallbackHtml.includes('mailto:') || !fallbackHtml.includes('tel:')) failures.push(`${page.path}: static fallback is missing core contact links`);
+  const noscriptHtml = html.match(/<noscript>([\s\S]*?)<\/noscript>/i)?.[1] ?? '';
+  if (!noscriptHtml.trim() || /<main\b|<h1\b/i.test(noscriptHtml)) failures.push(`${page.path}: noscript must only contain the short interaction note`);
+  if ((html.match(/<main\b[\s\S]*?<h1\b/gi) ?? []).length !== 1) failures.push(`${page.path}: prerendered page is missing its single main H1`);
+  if (!html.includes('mailto:') || !html.includes('tel:')) failures.push(`${page.path}: prerendered page is missing core contact links`);
 
   if (!usesProjectPages && /ristohajdukovic\.github\.io/i.test(html)) failures.push(`${page.path}: preview URL leaked into HTML`);
   if (/\[TODO\]|\bTODO\b/i.test(html)) failures.push(`${page.path}: TODO text leaked into HTML`);
   if (/<iframe\b[^>]*(?:google\.com\/maps|google\.at\/maps)/i.test(html)) failures.push(`${page.path}: Google Maps iframe exists in initial HTML`);
   if (!usesProjectPages && /\/minoconsult\//i.test(html)) failures.push(`${page.path}: project preview base leaked into production HTML`);
-  if (page.language === 'hr' && canonicalMatches[0]?.[1] === absoluteUrl(siteUrl, page.alternatePaths.de)) {
+  if (page.language === 'hr' && canonicalMatches[0]?.[1] === absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.de)) {
     failures.push(`${page.path}: Croatian page canonicalizes to German`);
   }
 }
 
 const sitemap = await readFile(resolve(distDir, 'sitemap.xml'), 'utf8');
-const sitemapUrls = new Set(matches(sitemap, /<loc>([^<]+)<\/loc>/g).map((match) => match[1]));
-const expectedUrls = new Set(allPages.map((page) => absoluteUrl(siteUrl, page.path)));
-if (sitemapUrls.size !== expectedUrls.size || [...expectedUrls].some((url) => !sitemapUrls.has(url))) {
+const sitemapLocs = matches(sitemap, /<loc>([^<]+)<\/loc>/g).map((match) => match[1]);
+const sitemapUrls = new Set(sitemapLocs);
+const expectedUrls = new Set(allPages.map((page) => absoluteRouteUrl(SITE_BASE_URL, page.path)));
+if (sitemapLocs.length !== allPages.length || sitemapUrls.size !== expectedUrls.size || [...expectedUrls].some((url) => !sitemapUrls.has(url))) {
   failures.push('sitemap.xml URLs do not match generated routes');
 }
 if (!/xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/.test(sitemap)) failures.push('sitemap.xml is missing the XHTML namespace');
 if (!usesProjectPages && /ristohajdukovic\.github\.io/i.test(sitemap)) failures.push('preview URL leaked into sitemap.xml');
 
 const robots = await readFile(resolve(distDir, 'robots.txt'), 'utf8');
-if (!robots.includes(`Sitemap: ${absoluteUrl(siteUrl, '/sitemap.xml')}`)) failures.push('robots.txt references the wrong sitemap');
+if (!robots.includes(`Sitemap: ${absoluteUrl(SITE_BASE_URL, '/sitemap.xml')}`)) failures.push('robots.txt references the wrong sitemap');
 
 try {
   const notFoundHtml = await readFile(resolve(distDir, '404.html'), 'utf8');
@@ -178,7 +231,7 @@ if (usesProjectPages) {
 } else {
   try {
     const distCname = (await readFile(resolve(distDir, 'CNAME'), 'utf8')).trim();
-    const expectedCname = new URL(siteUrl).hostname;
+    const expectedCname = new URL(SITE_BASE_URL).hostname;
     if (distCname !== expectedCname) failures.push(`dist/CNAME does not contain ${expectedCname}`);
   } catch {
     failures.push('dist/CNAME is missing or the configured production domain is invalid');

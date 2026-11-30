@@ -4,21 +4,22 @@ Single instruction file for Claude Code and Codex. Do not add a CLAUDE.md.
 
 ## Project
 
-Bilingual (German/Croatian) marketing site for MINO Consulting KG, a tax adviser and accounting office in 1170 Wien. It is a Vite + React single-page app deployed to GitHub Pages under `/minoconsult/`. Content renders client-side. Build scripts write per-route HTML with title, meta description, canonical, hreflang, JSON-LD (WebSite, WebPage, AccountingService, FAQPage) and a short `<noscript>` fallback. Currently there is no full prerendering (planned). Its job is to turn local search visitors into appointment requests, using only verified facts. Make scoped, incremental changes; do not rebuild the site from scratch. Internal audits and review notes are in `docs/internal/`.
+Bilingual (German/Croatian) marketing site for MINO Consulting KG, a tax adviser and accounting office in 1170 Wien. It is a Vite + React site deployed to GitHub Pages under `/minoconsult/`. The postbuild chain renders all 18 routes to HTML with React DOM Server, then adds route metadata, canonical, hreflang, one linked JSON-LD graph and a short `<noscript>` note. The browser hydrates that markup. Its job is to turn local search visitors into appointment requests, using only verified facts. Make scoped, incremental changes; do not rebuild the site from scratch. Internal audits and review notes are in `docs/internal/`.
 
 ## Commands
 
 - Install: `npm install`
 - Dev server: `npm run dev` (http://127.0.0.1:5173)
-- Build: `npm run build`. `postbuild` then runs automatically: `copy-seo-routes` (static route HTML), `validate-dist`, `validate-internal-links`, `test-content-quality` and `check-performance-budgets`. A failing validator fails the build.
+- Build: `npm run build`. `postbuild` then runs automatically: `prerender-pages`, `copy-seo-routes`, `validate-dist`, `validate-internal-links`, `test-content-quality` and `check-performance-budgets`. A failing validator fails the build.
 - Accessibility: `npm run test:a11y`
 - Content quality: `npm run test:content` (also part of `postbuild`)
+- Prerender, JSON-LD and hydration checks: `npm run test:prerender`
 - Spacing and layout: `npm run test:spacing`
 - Screenshots: `node scripts/capture-layout-screenshots.mjs [outDir]` (default `artifacts/spacing/current`, git-ignored)
 
 Browser tests and screenshots run against the built `dist/` and need a local Edge or Chrome, or `PLAYWRIGHT_EXECUTABLE_PATH`. Run `npm run build` first.
 
-Windows: run npm commands from a path with an uppercase drive letter (`C:\...`). A lowercase `c:\` working directory makes Vite fail on the inline CSS in `index.html`.
+Windows: Vite's HTML inline-CSS proxy compares file IDs case-sensitively. A lowercase `c:\` current directory can conflict with the canonical `C:\` path used for `index.html`, causing the `html-proxy&inline-css` module lookup to fail. `vite.config.js` resolves the project root to its canonical filesystem path, so npm commands work from either drive-letter casing.
 
 After each task, list the changed files and say how to test them.
 

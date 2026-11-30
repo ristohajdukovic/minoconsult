@@ -1,0 +1,7 @@
+# Route prerendering
+
+After Vite builds the client bundle, `scripts/prerender-pages.mjs` loads `src/App.jsx` through Vite's SSR module loader and uses `react-dom/server` to render each configured route into `dist/`. `scripts/copy-seo-routes.mjs` then applies each route's title, description, canonical, language alternates and single JSON-LD graph, and writes the sitemap and robots file. The client uses `hydrateRoot` for generated pages. The map begins in its consent-placeholder state, and the booking dialog stays closed in the prerendered markup.
+
+To add a route, add its localized content and reciprocal DE/HR route pair in `src/config/routes.js`. Keep service FAQ data filtered through the shared `filterTodoClientContent` helper. The build renders every entry in `allPages`, so both language routes receive their own page markup and metadata. Add a route-specific `Service` schema only after the service is confirmed in `docs/client-facts.md`, and then add its paths to the confirmed-service allowlist in `scripts/copy-seo-routes.mjs` and its checks.
+
+Run `npm run build` to prerender routes and run the static validators and performance budgets. Run `npm run test:prerender` to inspect HTML without page JavaScript, verify JSON-LD and crawl files, then exercise hydration, language switching, accordions and booking-dialog focus in a browser. The browser tests require Edge or Chrome, or `PLAYWRIGHT_EXECUTABLE_PATH`.

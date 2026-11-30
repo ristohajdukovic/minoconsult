@@ -81,7 +81,7 @@ try {
 
     const html = await readFile(routeFile(route.path), 'utf8');
     check((html.match(/<link\s+rel="canonical"/gi) ?? []).length === 1, `${route.path} has one static canonical`);
-    check((html.match(/<noscript>[\s\S]*?<h1\b/gi) ?? []).length === 1, `${route.path} has one static fallback H1`);
+    check((html.match(/<main\b[\s\S]*?<h1\b/gi) ?? []).length === 1, `${route.path} prerenders one main-content H1`);
   }
 
   await page.goto(pageUrl('/'), { waitUntil: 'networkidle' });
@@ -144,7 +144,7 @@ try {
   for (const route of allPages) {
     const response = await noScriptPage.goto(pageUrl(route.path), { waitUntil: 'domcontentloaded' });
     check(Boolean(response?.ok()), `${route.path} remains available without JavaScript`);
-    check(await noScriptPage.locator('main.static-fallback h1').count() === 1, `${route.path} exposes core content without JavaScript`);
+    check(await noScriptPage.locator('main#main-content h1').count() === 1, `${route.path} exposes full page content without JavaScript`);
     check(await noScriptPage.locator('a[href^="mailto:"]').count() >= 1, `${route.path} exposes email contact without JavaScript`);
     check(await noScriptPage.locator('a[href^="tel:"]').count() >= 1, `${route.path} exposes telephone contact without JavaScript`);
   }

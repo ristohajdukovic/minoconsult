@@ -10,6 +10,7 @@ import {
   servicePagesByLanguage,
 } from './config/routes.js';
 import {
+  absoluteRouteUrl,
   absoluteUrl,
   CONSULTATION_LANGUAGE_LABELS,
   CONTACT_EMAIL,
@@ -22,7 +23,7 @@ import {
   OFFICE_PHONE_HREF,
   SOCIAL_IMAGE_PATH,
   SITE_NAME,
-  SITE_URL,
+  SITE_BASE_URL,
 } from './config/site.js';
 import {
   getApprovedAdviserBiography,
@@ -57,7 +58,24 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function getRouteHref(path) {
   if (path === '/') return `${basePath}/` || '/';
-  return `${basePath}${path}`;
+  return `${basePath}${path.replace(/\/+$/, '')}/`;
+}
+
+function BookingLink({ onBook, trigger, className, children, onActivate }) {
+  return (
+    <a
+      className={className}
+      href="#contact"
+      data-booking-trigger={trigger}
+      onClick={(event) => {
+        event.preventDefault();
+        onActivate?.(event);
+        onBook(event);
+      }}
+    >
+      {children}
+    </a>
+  );
 }
 
 function normalizeRoutePath(pathname) {
@@ -74,7 +92,7 @@ function normalizeRoutePath(pathname) {
 }
 
 function getCanonicalUrl(path) {
-  return absoluteUrl(SITE_URL, path);
+  return absoluteRouteUrl(SITE_BASE_URL, path);
 }
 
 function setMetaContent(selector, contentValue) {
@@ -121,11 +139,12 @@ function setAlternateHref(hreflang, url) {
   element.setAttribute('href', url);
 }
 
-function useCurrentRoutePath() {
+function useCurrentRoutePath(initialPath) {
   // The guard keeps render free of browser APIs when this runs outside a browser.
-  const [routePath, setRoutePath] = useState(() => (
-    typeof window === 'undefined' ? '/' : normalizeRoutePath(window.location.pathname)
-  ));
+  const [routePath, setRoutePath] = useState(() => {
+    if (initialPath) return normalizeRoutePath(initialPath);
+    return typeof window === 'undefined' ? '/' : normalizeRoutePath(window.location.pathname);
+  });
 
   useEffect(() => {
     const updateRoute = () => setRoutePath(normalizeRoutePath(window.location.pathname));
@@ -362,13 +381,13 @@ function Header({ t, page, onBook, routePath, isInert = false }) {
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitcher page={page} label={t.meta.languageLabel} />
           <div className="hidden sm:block">
-            <button className="button-primary" type="button" onClick={onBook} data-booking-trigger="header">
+            <BookingLink className="button-primary" onBook={onBook} trigger="header">
               {t.cta.book}
-            </button>
+            </BookingLink>
           </div>
-          <button className="button-primary mobile-cta-pill sm:hidden" type="button" onClick={onBook} data-booking-trigger="header-mobile">
+          <BookingLink className="button-primary mobile-cta-pill sm:hidden" onBook={onBook} trigger="header-mobile">
             {t.cta.mobileBook}
-          </button>
+          </BookingLink>
           <button
             ref={buttonRef}
             className="hamburger-button lg:hidden"
@@ -404,16 +423,14 @@ function Header({ t, page, onBook, routePath, isInert = false }) {
                 {item.label}
               </a>
             ))}
-            <button
+            <BookingLink
               className="button-primary mt-2"
-              type="button"
-              onClick={(event) => {
-                closeMenu(false);
-                onBook(event);
-              }}
+              onBook={onBook}
+              trigger="header-menu"
+              onActivate={() => closeMenu(false)}
             >
               {t.cta.book}
-            </button>
+            </BookingLink>
           </div>
         </nav>
       )}
@@ -445,13 +462,13 @@ function DelayedStickyHeader({ t, page, onBook, isVisible, routePath }) {
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitcher page={page} label={t.meta.languageLabel} />
           <div className="hidden sm:block">
-            <button className="button-primary py-2.5" type="button" onClick={onBook} data-booking-trigger="sticky-header">
+            <BookingLink className="button-primary py-2.5" onBook={onBook} trigger="sticky-header">
               {t.cta.book}
-            </button>
+            </BookingLink>
           </div>
-          <button className="button-primary mobile-cta-pill sm:hidden" type="button" onClick={onBook} data-booking-trigger="sticky-header-mobile">
+          <BookingLink className="button-primary mobile-cta-pill sm:hidden" onBook={onBook} trigger="sticky-header-mobile">
             {t.cta.mobileBook}
-          </button>
+          </BookingLink>
           <button
             ref={buttonRef}
             className="hamburger-button lg:hidden"
@@ -487,16 +504,14 @@ function DelayedStickyHeader({ t, page, onBook, isVisible, routePath }) {
                 {item.label}
               </a>
             ))}
-            <button
+            <BookingLink
               className="button-primary mt-2"
-              type="button"
-              onClick={(event) => {
-                closeMenu(false);
-                onBook(event);
-              }}
+              onBook={onBook}
+              trigger="sticky-header-menu"
+              onActivate={() => closeMenu(false)}
             >
               {t.cta.book}
-            </button>
+            </BookingLink>
           </div>
         </nav>
       )}
@@ -648,9 +663,9 @@ function Hero({ t, onBook }) {
           <p className="hero-lead"><LocalizedText text={t.hero.body} language={t.language} /></p>
 
           <div className="hero-actions" data-hero-cta>
-            <button className="button-primary w-full sm:w-auto" type="button" onClick={onBook} data-booking-trigger="home-hero">
+            <BookingLink className="button-primary w-full sm:w-auto" onBook={onBook} trigger="home-hero">
               {t.cta.book}
-            </button>
+            </BookingLink>
             <a
               className="button-secondary w-full sm:w-auto"
               href={OFFICE_PHONE_HREF}
@@ -756,48 +771,23 @@ function About({ t }) {
 }
 
 function FaqAccordion({ items, language, idPrefix = 'faq' }) {
-  const [openIndex, setOpenIndex] = useState(null);
-
   return (
     <div className="faq-list">
-      {items.map((item, index) => {
-        const isOpen = openIndex === index;
-        const panelId = `${idPrefix}-panel-${index}`;
-        const triggerId = `${idPrefix}-trigger-${index}`;
-
-        return (
-          <article key={item.question} className="faq-item" data-open={isOpen ? 'true' : 'false'}>
-            <h3 id={triggerId}>
-              <button
-                className="faq-trigger"
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                onClick={() => setOpenIndex((currentIndex) => (currentIndex === index ? null : index))}
-              >
-                <span className="faq-question"><LocalizedText text={item.question} language={language} /></span>
-                <span className="faq-icon" aria-hidden="true">
-                  <Plus size={18} />
-                </span>
-              </button>
-            </h3>
-
-            <div
-              id={panelId}
-              className="faq-panel"
-              data-open={isOpen ? 'true' : 'false'}
-              aria-hidden={!isOpen}
-              aria-labelledby={triggerId}
-              role="region"
-              inert={!isOpen ? true : undefined}
-            >
+      {items.map((item, index) => (
+        <details key={item.question} className="faq-item" name="faq">
+          <summary className="faq-trigger">
+            <h3 className="faq-question"><LocalizedText text={item.question} language={language} /></h3>
+            <span className="faq-icon" aria-hidden="true">
+              <Plus size={18} />
+            </span>
+          </summary>
+          <div id={`${idPrefix}-panel-${index}`} className="faq-panel">
               <div className="faq-panel-inner">
                 <p><LocalizedText text={item.answer} language={language} /></p>
               </div>
-            </div>
-          </article>
-        );
-      })}
+          </div>
+        </details>
+      ))}
     </div>
   );
 }
@@ -843,10 +833,10 @@ function SeoLandingPage({ page, onBook }) {
             <h1>{page.h1}</h1>
             <p className="hero-lead"><LocalizedText text={page.intro} language={page.language} /></p>
             <div className="hero-actions" data-hero-cta>
-              <button className="button-primary w-full sm:w-auto" type="button" onClick={onBook} data-booking-trigger="service-hero">
+              <BookingLink className="button-primary w-full sm:w-auto" onBook={onBook} trigger="service-hero">
                 {ui.book}
                 <ArrowRight size={16} aria-hidden="true" />
-              </button>
+              </BookingLink>
               <a className="button-secondary w-full sm:w-auto" href="#contact">
                 {ui.contact}
               </a>
@@ -993,10 +983,10 @@ function ContactCta({ t, title, body, bookingTrigger, onBook }) {
         <div className="contact-cta-copy">
           <h2 id="contact-cta-title">{title}</h2>
           <p className="contact-cta-body"><LocalizedText text={body} language={t.language} /></p>
-          <button className="button-primary contact-cta-button" type="button" onClick={onBook} data-booking-trigger={bookingTrigger}>
+          <BookingLink className="button-primary contact-cta-button" onBook={onBook} trigger={bookingTrigger}>
             {t.cta.book}
             <ArrowRight size={16} aria-hidden="true" />
-          </button>
+          </BookingLink>
         </div>
 
         <div className="map-panel contact-map-panel">
@@ -1018,7 +1008,7 @@ function ContactCta({ t, title, body, bookingTrigger, onBook }) {
   );
 }
 
-function SiteFooter({ t, onPrivacySettings }) {
+function SiteFooter({ t, onPrivacySettings, copyrightYear }) {
   const labels = getContactLabels(t);
   const legalHrefs = getLegalHrefs(t.language);
   const servicePages = servicePagesByLanguage[t.language];
@@ -1087,7 +1077,7 @@ function SiteFooter({ t, onPrivacySettings }) {
       <div className="footer-bottom-bar">
         <div className="section-shell footer-bottom-inner">
           <p>
-            © {new Date().getFullYear()} {verifiedBusinessFacts.companyName} · {verifiedBusinessFacts.commercialRegisterNumber} ({verifiedBusinessFacts.commercialRegisterCourt})
+            © {copyrightYear} {verifiedBusinessFacts.companyName} · {verifiedBusinessFacts.commercialRegisterNumber} ({verifiedBusinessFacts.commercialRegisterCourt})
           </p>
         </div>
       </div>
@@ -1095,12 +1085,12 @@ function SiteFooter({ t, onPrivacySettings }) {
   );
 }
 
-export default function App() {
+export default function App({ initialPath, copyrightYear }) {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [privacySettingsOpen, setPrivacySettingsOpen] = useState(false);
   const bookingOpenerRef = useRef(null);
   const privacySettingsOpenerRef = useRef(null);
-  const routePath = useCurrentRoutePath();
+  const routePath = useCurrentRoutePath(initialPath);
   const page = getPageByPath(routePath) ?? getPageByPath('/');
   const t = homeContentByLanguage[page.language];
   const showDelayedStickyHeader = useDelayedStickyHeader();
@@ -1146,7 +1136,7 @@ export default function App() {
     setMetaContent('meta[property="og:site_name"]', SITE_NAME);
     setMetaContent('meta[property="og:locale"]', locale);
     if (SOCIAL_IMAGE_PATH) {
-      const socialImageUrl = absoluteUrl(SITE_URL, SOCIAL_IMAGE_PATH);
+      const socialImageUrl = absoluteUrl(SITE_BASE_URL, SOCIAL_IMAGE_PATH);
       setMetaContent('meta[property="og:image"]', socialImageUrl);
       setMetaContent('meta[name="twitter:image"]', socialImageUrl);
       setMetaContent('meta[name="twitter:card"]', 'summary_large_image');
@@ -1200,7 +1190,7 @@ export default function App() {
           )}
           <ContactCta t={t} onBook={openBooking} {...contactCta} />
         </main>
-        <SiteFooter t={t} onPrivacySettings={openPrivacySettings} />
+        <SiteFooter t={t} onPrivacySettings={openPrivacySettings} copyrightYear={copyrightYear} />
       </div>
       {bookingOpen && (
         <Suspense fallback={null}>

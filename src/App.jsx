@@ -3,7 +3,7 @@
    provided based on the principal's KSW credential. Consider
    updating the Firmenbuch entry to add Steuerberatung at next
    Notar appointment. Not blocking for website launch. */
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   getPageByPath,
   homeContentByLanguage,
@@ -22,7 +22,7 @@ import {
   OFFICE_PHONE_HREF,
   SOCIAL_IMAGE_PATH,
   SITE_NAME,
-  SITE_URL,
+  SITE_ORIGIN,
 } from './config/site.js';
 import {
   getApprovedAdviserBiography,
@@ -74,7 +74,7 @@ function normalizeRoutePath(pathname) {
 }
 
 function getCanonicalUrl(path) {
-  return absoluteUrl(SITE_URL, path);
+  return absoluteUrl(SITE_ORIGIN, path);
 }
 
 function setMetaContent(selector, contentValue) {
@@ -121,11 +121,12 @@ function setAlternateHref(hreflang, url) {
   element.setAttribute('href', url);
 }
 
-function useCurrentRoutePath() {
+function useCurrentRoutePath(initialPath) {
   // The guard keeps render free of browser APIs when this runs outside a browser.
-  const [routePath, setRoutePath] = useState(() => (
-    typeof window === 'undefined' ? '/' : normalizeRoutePath(window.location.pathname)
-  ));
+  const [routePath, setRoutePath] = useState(() => {
+    if (initialPath) return normalizeRoutePath(initialPath);
+    return typeof window === 'undefined' ? '/' : normalizeRoutePath(window.location.pathname);
+  });
 
   useEffect(() => {
     const updateRoute = () => setRoutePath(normalizeRoutePath(window.location.pathname));
@@ -196,7 +197,7 @@ function useHeaderFocusHandoff(stickyVisible) {
     return () => document.removeEventListener('focusin', rememberHeaderFocus);
   }, []);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (previousStickyVisible.current === stickyVisible) return;
     previousStickyVisible.current = stickyVisible;
 
@@ -230,10 +231,12 @@ function useHeaderFocusHandoff(stickyVisible) {
 }
 
 function useDelayedStickyHeader() {
+  const [isMounted, setIsMounted] = useState(false);
   const [heroCtaScrolledOut, setHeroCtaScrolledOut] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
     const hero = document.querySelector('#top');
     const heroCta = document.querySelector('[data-hero-cta]');
 
@@ -270,7 +273,7 @@ function useDelayedStickyHeader() {
     };
   }, []);
 
-  return heroCtaScrolledOut && scrolledPastHero;
+  return isMounted && heroCtaScrolledOut && scrolledPastHero;
 }
 
 function useMobileMenu(isEnabled) {
@@ -1018,7 +1021,7 @@ function ContactCta({ t, title, body, bookingTrigger, onBook }) {
   );
 }
 
-function SiteFooter({ t, onPrivacySettings }) {
+function SiteFooter({ t, onPrivacySettings, copyrightYear }) {
   const labels = getContactLabels(t);
   const legalHrefs = getLegalHrefs(t.language);
   const servicePages = servicePagesByLanguage[t.language];
@@ -1035,6 +1038,7 @@ function SiteFooter({ t, onPrivacySettings }) {
               alt={verifiedBusinessFacts.companyName}
               width="344"
               height="143"
+              loading="lazy"
               decoding="async"
             />
             <p>{OFFICE_ADDRESS}</p>
@@ -1087,7 +1091,7 @@ function SiteFooter({ t, onPrivacySettings }) {
       <div className="footer-bottom-bar">
         <div className="section-shell footer-bottom-inner">
           <p>
-            © {new Date().getFullYear()} {verifiedBusinessFacts.companyName} · {verifiedBusinessFacts.commercialRegisterNumber} ({verifiedBusinessFacts.commercialRegisterCourt})
+            © {copyrightYear} {verifiedBusinessFacts.companyName} · {verifiedBusinessFacts.commercialRegisterNumber} ({verifiedBusinessFacts.commercialRegisterCourt})
           </p>
         </div>
       </div>
@@ -1095,12 +1099,12 @@ function SiteFooter({ t, onPrivacySettings }) {
   );
 }
 
-export default function App() {
+export default function App({ initialPath, copyrightYear }) {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [privacySettingsOpen, setPrivacySettingsOpen] = useState(false);
   const bookingOpenerRef = useRef(null);
   const privacySettingsOpenerRef = useRef(null);
-  const routePath = useCurrentRoutePath();
+  const routePath = useCurrentRoutePath(initialPath);
   const page = getPageByPath(routePath) ?? getPageByPath('/');
   const t = homeContentByLanguage[page.language];
   const showDelayedStickyHeader = useDelayedStickyHeader();
@@ -1146,7 +1150,7 @@ export default function App() {
     setMetaContent('meta[property="og:site_name"]', SITE_NAME);
     setMetaContent('meta[property="og:locale"]', locale);
     if (SOCIAL_IMAGE_PATH) {
-      const socialImageUrl = absoluteUrl(SITE_URL, SOCIAL_IMAGE_PATH);
+      const socialImageUrl = absoluteUrl(SITE_ORIGIN, SOCIAL_IMAGE_PATH);
       setMetaContent('meta[property="og:image"]', socialImageUrl);
       setMetaContent('meta[name="twitter:image"]', socialImageUrl);
       setMetaContent('meta[name="twitter:card"]', 'summary_large_image');
@@ -1178,13 +1182,15 @@ export default function App() {
           routePath={routePath}
           isInert={showDelayedStickyHeader}
         />
-        <DelayedStickyHeader
-          t={t}
-          page={page}
-          onBook={openBooking}
-          isVisible={showDelayedStickyHeader}
-          routePath={routePath}
-        />
+        {showDelayedStickyHeader && (
+          <DelayedStickyHeader
+            t={t}
+            page={page}
+            onBook={openBooking}
+            isVisible={showDelayedStickyHeader}
+            routePath={routePath}
+          />
+        )}
         <main id="main-content" tabIndex="-1">
           {page.kind === 'legal' ? (
             <LegalPage page={page} onPrivacySettings={openPrivacySettings} />
@@ -1200,7 +1206,7 @@ export default function App() {
           )}
           <ContactCta t={t} onBook={openBooking} {...contactCta} />
         </main>
-        <SiteFooter t={t} onPrivacySettings={openPrivacySettings} />
+        <SiteFooter t={t} onPrivacySettings={openPrivacySettings} copyrightYear={copyrightYear} />
       </div>
       {bookingOpen && (
         <Suspense fallback={null}>

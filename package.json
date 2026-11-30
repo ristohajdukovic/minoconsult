@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
-    "build:project-preview": "vite build --base=/minoconsult/ && node scripts/copy-seo-routes.mjs --preview",
-    "postbuild": "node scripts/copy-seo-routes.mjs && node scripts/validate-dist.mjs && node scripts/validate-internal-links.mjs && node scripts/test-content-quality.mjs && node scripts/check-performance-budgets.mjs",
+    "build:project-preview": "vite build --base=/minoconsult/ && node scripts/prerender-pages.mjs --base=/minoconsult/ && node scripts/copy-seo-routes.mjs --preview",
+    "postbuild": "node scripts/prerender-pages.mjs && node scripts/copy-seo-routes.mjs && node scripts/validate-dist.mjs && node scripts/validate-internal-links.mjs && node scripts/test-content-quality.mjs && node scripts/check-performance-budgets.mjs",
     "validate:dist": "node scripts/validate-dist.mjs",
     "validate:links": "node scripts/validate-internal-links.mjs",
     "check:budgets": "node scripts/check-performance-budgets.mjs",
@@ -19,6 +19,7 @@
     "test:spacing": "node scripts/test-spacing-layout.mjs",
     "test:refinements": "node scripts/test-focused-refinements.mjs",
     "test:content": "node scripts/test-content-quality.mjs",
+    "test:prerender": "node scripts/test-prerender.mjs",
     "test:dev": "node scripts/test-development.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "predeploy": "npm run build",

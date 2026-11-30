@@ -142,6 +142,7 @@ try {
       await page.locator('[data-hero-cta] button').first().click();
       const panel = page.getByRole('dialog').first();
       await panel.waitFor();
+      await page.evaluate(() => document.fonts.ready);
       await panel.evaluate((element) => element.scrollTop = element.scrollHeight);
       const actionsReachable = await panel.locator('form .button-primary').evaluate((button) => {
         const rect = button.getBoundingClientRect();

@@ -1,16 +1,15 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { loadEnv } from 'vite';
-import { allPages, routePairs } from '../src/config/routes.js';
+import { allPages, getPageByPath, routePairs } from '../src/config/routes.js';
 import {
   absoluteUrl,
   CONTACT_EMAIL,
-  MAP_EXTERNAL_URL,
+  MEETING_HOURS,
   OFFICE_ADDRESS,
   OFFICE_CITY,
   OFFICE_COUNTRY,
   OFFICE_PHONE,
-  OFFICE_PHONE_HREF,
   OFFICE_POSTAL_CODE,
   OFFICE_STREET,
   resolveSiteUrl,
@@ -20,16 +19,24 @@ import {
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
 
 const distDir = resolve('dist');
-const indexFile = resolve(distDir, 'index.html');
 const env = loadEnv('production', process.cwd(), '');
-const siteUrl = resolveSiteUrl(env, { production: true });
+const SITE_ORIGIN = resolveSiteUrl(env, { production: true });
 const isPreviewBuild = process.argv.includes('--preview');
-const usesProjectPages = siteUrl.includes('ristohajdukovic.github.io/minoconsult');
+const usesProjectPages = SITE_ORIGIN.includes('ristohajdukovic.github.io/minoconsult');
 const outputBasePath = isPreviewBuild || usesProjectPages ? '/minoconsult' : '';
+const organizationId = `${SITE_ORIGIN}/#organization`;
+const websiteId = `${SITE_ORIGIN}/#website`;
+const personId = `${SITE_ORIGIN}/#person-tomislav-siketic`;
 
 function outputHref(path) {
   if (path === '/') return `${outputBasePath}/` || '/';
   return `${outputBasePath}${path}`;
+}
+
+function routeFile(path) {
+  return path === '/'
+    ? resolve(distDir, 'index.html')
+    : resolve(distDir, path.replace(/^\//, '').replace(/\/$/, ''), 'index.html');
 }
 
 function escapeHtml(value) {
@@ -60,57 +67,126 @@ function upsertCanonical(html, href) {
   return pattern.test(html) ? html.replace(pattern, tag) : html.replace(/<\/head>/i, `    ${tag}\n  </head>`);
 }
 
-function structuredDataForPage(page) {
-  const canonical = absoluteUrl(siteUrl, page.path);
-  const organizationId = `${siteUrl}/#organization`;
-  const websiteId = `${siteUrl}/#website`;
-  const schemas = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'AccountingService',
-      '@id': organizationId,
-      name: SITE_NAME,
-      url: absoluteUrl(siteUrl, '/'),
-      telephone: OFFICE_PHONE,
-      email: CONTACT_EMAIL,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: OFFICE_STREET,
-        postalCode: OFFICE_POSTAL_CODE,
-        addressLocality: OFFICE_CITY,
-        addressCountry: OFFICE_COUNTRY,
-      },
-      areaServed: { '@type': 'City', name: OFFICE_CITY },
-      availableLanguage: [...verifiedBusinessFacts.consultationLanguages],
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      '@id': websiteId,
-      name: SITE_NAME,
-      url: absoluteUrl(siteUrl, '/'),
-      inLanguage: ['de', 'hr'],
-      publisher: { '@id': organizationId },
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebPage',
-      '@id': `${canonical}#webpage`,
-      name: page.title,
-      description: page.metaDescription,
-      url: canonical,
-      inLanguage: page.language,
-      isPartOf: { '@id': websiteId },
-      about: { '@id': organizationId },
-    },
-  ];
+function webPageNode(page) {
+  const canonical = absoluteUrl(SITE_ORIGIN, page.path);
+  const alternatePath = page.language === 'de' ? page.alternatePaths.hr : page.alternatePaths.de;
+  const alternateId = `${absoluteUrl(SITE_ORIGIN, alternatePath)}#webpage`;
+  const localizedRelation = page.language === 'de' ? 'workTranslation' : 'translationOfWork';
 
-  const faqItems = page.faq?.items ?? page.faq;
-  if (Array.isArray(faqItems) && faqItems.length >= 2) {
-    schemas.push({
-      '@context': 'https://schema.org',
+  return {
+    '@type': 'WebPage',
+    '@id': `${canonical}#webpage`,
+    name: page.title ?? page.pageTitle,
+    url: canonical,
+    inLanguage: page.language === 'de' ? 'de-AT' : 'hr',
+    isPartOf: { '@id': websiteId },
+    about: { '@id': organizationId },
+    [localizedRelation]: { '@id': alternateId },
+  };
+}
+
+function linkedPageNode(page) {
+  const url = absoluteUrl(SITE_ORIGIN, page.path);
+  return {
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    inLanguage: page.language === 'de' ? 'de-AT' : 'hr',
+  };
+}
+
+function openingHoursSpecification() {
+  return MEETING_HOURS.map((entry) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: entry.days.map((day) => `https://schema.org/${day}`),
+    opens: entry.opens,
+    closes: entry.closes,
+  }));
+}
+
+function structuredDataForPage(page) {
+  const canonical = absoluteUrl(SITE_ORIGIN, page.path);
+  const alternatePath = page.language === 'de' ? page.alternatePaths.hr : page.alternatePaths.de;
+  const homePath = page.language === 'hr' ? '/hr/' : '/';
+  const currentWebPageId = `${canonical}#webpage`;
+  const alternatePage = getPageByPath(alternatePath);
+  const homePage = getPageByPath(homePath);
+  const faqItems = page.faq?.items ?? page.faq ?? [];
+  const confirmedServicePaths = new Set([
+    '/buchhaltung-wien',
+    '/hr/knjigovodstvo-bec',
+    '/steuerberatung-wien',
+    '/hr/porezni-savjetnik-bec',
+  ]);
+  // Keep this allowlist limited to confirmed services; enable the remaining service routes after client confirmation.
+  const hasConfirmedService = page.kind === 'service' && confirmedServicePaths.has(page.path);
+  const serviceId = `${canonical}#service`;
+  const faqId = `${canonical}#faq`;
+  const breadcrumbId = `${canonical}#breadcrumb`;
+  const organization = {
+    '@type': ['Organization', 'AccountingService'],
+    '@id': organizationId,
+    name: SITE_NAME,
+    url: absoluteUrl(SITE_ORIGIN, '/'),
+    telephone: OFFICE_PHONE,
+    email: CONTACT_EMAIL,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: OFFICE_STREET,
+      postalCode: OFFICE_POSTAL_CODE,
+      addressLocality: OFFICE_CITY,
+      addressCountry: OFFICE_COUNTRY,
+    },
+    openingHoursSpecification: openingHoursSpecification(),
+    availableLanguage: [...verifiedBusinessFacts.consultationLanguages],
+    areaServed: { '@type': 'City', name: OFFICE_CITY },
+    ...(verifiedBusinessFacts.professionalTitle ? { employee: { '@id': personId } } : {}),
+  };
+  const website = {
+    '@type': 'WebSite',
+    '@id': websiteId,
+    name: SITE_NAME,
+    url: absoluteUrl(SITE_ORIGIN, '/'),
+    inLanguage: ['de-AT', 'hr'],
+    publisher: { '@id': organizationId },
+  };
+  const person = verifiedBusinessFacts.professionalTitle ? {
+    '@type': 'Person',
+    '@id': personId,
+    name: verifiedBusinessFacts.principalNameAsCurrentlyPublished,
+    jobTitle: verifiedBusinessFacts.professionalTitleByLanguage[page.language] ?? verifiedBusinessFacts.professionalTitle,
+    worksFor: { '@id': organizationId },
+  } : null;
+
+  const pageNodes = [
+    webPageNode(page),
+    ...(alternatePage ? [linkedPageNode(alternatePage)] : []),
+    ...(page.kind === 'service' && homePage ? [linkedPageNode(homePage)] : []),
+  ];
+  const currentPageNode = pageNodes.find((node) => node['@id'] === currentWebPageId);
+  if (hasConfirmedService) currentPageNode.mainEntity = { '@id': serviceId };
+  if (faqItems.length >= 2) currentPageNode.hasPart = { '@id': faqId };
+
+  const graph = [organization, website, ...(person ? [person] : []), ...pageNodes];
+
+  if (hasConfirmedService) {
+    graph.push({
+      '@type': 'Service',
+      '@id': serviceId,
+      name: page.h1,
+      serviceType: page.h1,
+      description: page.intro,
+      provider: { '@id': organizationId },
+      areaServed: { '@type': 'City', name: OFFICE_CITY },
+    });
+  }
+
+  if (faqItems.length >= 2) {
+    graph.push({
       '@type': 'FAQPage',
-      inLanguage: page.language,
+      '@id': faqId,
+      inLanguage: page.language === 'de' ? 'de-AT' : 'hr',
+      isPartOf: { '@id': currentWebPageId },
       mainEntity: faqItems.map((item) => ({
         '@type': 'Question',
         name: item.question,
@@ -119,60 +195,47 @@ function structuredDataForPage(page) {
     });
   }
 
-  return schemas;
+  if (page.kind === 'service') {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      '@id': breadcrumbId,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: verifiedBusinessFacts.companyName,
+          item: { '@id': `${absoluteUrl(SITE_ORIGIN, homePath)}#webpage` },
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: page.h1,
+          item: { '@id': currentWebPageId },
+        },
+      ],
+    });
+    if (!homePage) throw new Error(`Missing ${page.language} homepage for ${page.path} breadcrumb`);
+  }
+
+  return { '@context': 'https://schema.org', '@graph': graph };
 }
 
-function plainHeading(page) {
-  if (page.h1) return page.h1;
-  const heroTitle = page.hero?.title;
-  if (typeof heroTitle === 'string') return heroTitle;
-  return heroTitle?.map((part) => part.text).join('') ?? SITE_NAME;
-}
-
-function staticFallbackForPage(page) {
-  const isCroatian = page.language === 'hr';
-  const homePath = isCroatian ? '/hr/' : '/';
-  const contactHref = `${outputHref(homePath)}#contact`;
-  const servicePages = allPages.filter((candidate) => candidate.language === page.language && candidate.kind === 'service');
-  const intro = page.intro ?? page.hero?.body ?? page.metaDescription;
-  const labels = isCroatian
-    ? { nav: 'Glavna navigacija', home: 'Početna', services: 'Usluge', contact: 'Kontakt', language: 'Deutsch', legal: 'Pravne informacije', maps: 'Otvori adresu u Google Mapsu', email: 'E-pošta', phone: 'Telefon' }
-    : { nav: 'Hauptnavigation', home: 'Startseite', services: 'Leistungen', contact: 'Kontakt', language: 'Hrvatski', legal: 'Rechtliches', maps: 'Adresse in Google Maps öffnen', email: 'E-Mail', phone: 'Telefon' };
-  const otherHome = isCroatian ? '/' : '/hr/';
-  const imprintPath = isCroatian ? '/hr/impressum' : '/impressum';
-  const privacyPath = isCroatian ? '/hr/pravila-privatnosti' : '/datenschutzerklaerung';
-
-  return [
-    '    <!-- STATIC_FALLBACK_START -->',
-    '    <noscript>',
-    `      <main class="static-fallback" lang="${page.language}">`,
-    `        <nav aria-label="${labels.nav}"><a href="${outputHref(homePath)}">${labels.home}</a><a href="${contactHref}">${labels.contact}</a><a href="${outputHref(otherHome)}" lang="${isCroatian ? 'de' : 'hr'}">${labels.language}</a></nav>`,
-    `        <h1>${escapeHtml(plainHeading(page))}</h1>`,
-    `        <p>${escapeHtml(intro)}</p>`,
-    `        <section><h2>${labels.services}</h2><div class="static-fallback-links">${servicePages.map((service) => `<a href="${outputHref(service.path)}">${escapeHtml(service.eyebrow ?? service.h1)}</a>`).join('')}</div></section>`,
-    `        <section id="contact"><h2>${labels.contact}</h2><p>${labels.email}: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a><br />${labels.phone}: <a href="${OFFICE_PHONE_HREF}">${OFFICE_PHONE}</a><br />${OFFICE_ADDRESS}</p><p><a href="${MAP_EXTERNAL_URL}" rel="noopener noreferrer">${labels.maps}</a></p></section>`,
-    `        <section><h2>${labels.legal}</h2><div class="static-fallback-links"><a href="${outputHref(imprintPath)}">${isCroatian ? 'Impresum' : 'Impressum'}</a><a href="${outputHref(privacyPath)}">${isCroatian ? 'Pravila privatnosti' : 'Datenschutz'}</a></div></section>`,
-    '      </main>',
-    '    </noscript>',
-    '    <!-- STATIC_FALLBACK_END -->',
-  ].join('\n');
-}
-
-function applyPageMetadata(baseHtml, page) {
-  const canonical = absoluteUrl(siteUrl, page.path);
-  const deUrl = absoluteUrl(siteUrl, page.alternatePaths.de);
-  const hrUrl = absoluteUrl(siteUrl, page.alternatePaths.hr);
+function applyPageMetadata(baseHtml, page, copyrightYear) {
+  const canonical = absoluteUrl(SITE_ORIGIN, page.path);
+  const deUrl = absoluteUrl(SITE_ORIGIN, page.alternatePaths.de);
+  const hrUrl = absoluteUrl(SITE_ORIGIN, page.alternatePaths.hr);
   const locale = page.language === 'de' ? 'de_AT' : 'hr_HR';
   const alternateLocale = page.language === 'de' ? 'hr_HR' : 'de_AT';
   let html = baseHtml
-    .replace(/<html\s+lang="[^"]*"/i, `<html lang="${page.language}"`)
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(page.title)}</title>`)
+    .replace(/<html\s+lang="[^"]*"/i, `<html lang="${page.language === 'de' ? 'de-AT' : 'hr'}"`)
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(page.title ?? page.pageTitle)}</title>`)
     .replace(/\s*<link\s+rel="alternate"[\s\S]*?>/gi, '')
     .replace(/\s*<script\s+type="application\/ld\+json"[\s\S]*?<\/script>/gi, '');
 
+  html = html.replace(/<div id="root"(?: data-copyright-year="\d+")?>/i, `<div id="root" data-copyright-year="${copyrightYear}">`);
   html = upsertMeta(html, 'name', 'description', page.metaDescription);
   html = upsertMeta(html, 'name', 'robots', isPreviewBuild ? 'noindex, nofollow' : 'index, follow');
-  html = upsertMeta(html, 'property', 'og:title', page.title);
+  html = upsertMeta(html, 'property', 'og:title', page.title ?? page.pageTitle);
   html = upsertMeta(html, 'property', 'og:description', page.metaDescription);
   html = upsertMeta(html, 'property', 'og:type', 'website');
   html = upsertMeta(html, 'property', 'og:url', canonical);
@@ -180,7 +243,7 @@ function applyPageMetadata(baseHtml, page) {
   html = upsertMeta(html, 'property', 'og:locale', locale);
   html = upsertMeta(html, 'property', 'og:locale:alternate', alternateLocale);
   if (SOCIAL_IMAGE_PATH) {
-    const socialImageUrl = absoluteUrl(siteUrl, SOCIAL_IMAGE_PATH);
+    const socialImageUrl = absoluteUrl(SITE_ORIGIN, SOCIAL_IMAGE_PATH);
     html = upsertMeta(html, 'property', 'og:image', socialImageUrl);
     html = upsertMeta(html, 'name', 'twitter:image', socialImageUrl);
     html = upsertMeta(html, 'name', 'twitter:card', 'summary_large_image');
@@ -189,7 +252,7 @@ function applyPageMetadata(baseHtml, page) {
     html = removeMeta(html, 'name', 'twitter:image');
     html = upsertMeta(html, 'name', 'twitter:card', 'summary');
   }
-  html = upsertMeta(html, 'name', 'twitter:title', page.title);
+  html = upsertMeta(html, 'name', 'twitter:title', page.title ?? page.pageTitle);
   html = upsertMeta(html, 'name', 'twitter:description', page.metaDescription);
   html = upsertCanonical(html, canonical);
 
@@ -198,21 +261,25 @@ function applyPageMetadata(baseHtml, page) {
     `<link rel="alternate" hreflang="hr" href="${escapeHtml(hrUrl)}" />`,
     `<link rel="alternate" hreflang="x-default" href="${escapeHtml(deUrl)}" />`,
   ].join('\n    ');
-  const schemas = structuredDataForPage(page)
-    .map((schema) => `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`)
-    .join('\n    ');
-
-  html = html.replace(/<\/head>/i, `    ${alternates}\n    ${schemas}\n  </head>`);
-  return html.replace(/\s*<!-- STATIC_FALLBACK_START -->[\s\S]*?<!-- STATIC_FALLBACK_END -->/i, `\n${staticFallbackForPage(page)}`);
+  const graph = structuredDataForPage(page);
+  const schema = `<script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script>`;
+  html = html.replace(/<\/head>/i, `    ${alternates}\n    ${schema}\n  </head>`);
+  const note = page.language === 'de'
+    ? 'Für Terminanfragen und das Laden der Karte ist JavaScript erforderlich.'
+    : 'Za slanje upita za termin i učitavanje karte potreban je JavaScript.';
+  // Keep the visible copy intact while removing template indentation between tags.
+  return html
+    .replace(/<\/body>/i, `    <noscript><p lang="${page.language === 'de' ? 'de-AT' : 'hr'}">${note}</p></noscript>\n  </body>`)
+    .replace(/>\r?\n[ \t]+</g, '><');
 }
 
 function sitemapXml() {
   const entries = routePairs.flatMap((pair) => [pair.de, pair.hr].map((page) => {
-    const deUrl = absoluteUrl(siteUrl, pair.de.path);
-    const hrUrl = absoluteUrl(siteUrl, pair.hr.path);
+    const deUrl = absoluteUrl(SITE_ORIGIN, pair.de.path);
+    const hrUrl = absoluteUrl(SITE_ORIGIN, pair.hr.path);
     return [
       '  <url>',
-      `    <loc>${escapeXml(absoluteUrl(siteUrl, page.path))}</loc>`,
+      `    <loc>${escapeXml(absoluteUrl(SITE_ORIGIN, page.path))}</loc>`,
       `    <xhtml:link rel="alternate" hreflang="de-AT" href="${escapeXml(deUrl)}" />`,
       `    <xhtml:link rel="alternate" hreflang="hr" href="${escapeXml(hrUrl)}" />`,
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(deUrl)}" />`,
@@ -229,30 +296,26 @@ function sitemapXml() {
   ].join('\n');
 }
 
-const baseHtml = await readFile(indexFile, 'utf8');
-
-await Promise.all(allPages.map(async (page) => {
-  const html = applyPageMetadata(baseHtml, page);
-  if (page.path === '/') {
-    await writeFile(indexFile, html);
-    return;
-  }
-
-  const routeDir = resolve(distDir, page.path.replace(/^\//, '').replace(/\/$/, ''));
-  await mkdir(routeDir, { recursive: true });
-  await writeFile(resolve(routeDir, 'index.html'), html);
-}));
+for (const page of allPages) {
+  const file = routeFile(page.path);
+  const prerenderedHtml = await readFile(file, 'utf8').catch(() => {
+    throw new Error(`Prerendered HTML is missing for ${page.path}. Run scripts/prerender-pages.mjs before this script.`);
+  });
+  const copyrightYear = Number(prerenderedHtml.match(/<div id="root" data-copyright-year="(\d+)"/i)?.[1]);
+  if (!copyrightYear) throw new Error(`${page.path}: prerendered root has no copyright-year hydration value.`);
+  await writeFile(file, applyPageMetadata(prerenderedHtml, page, copyrightYear));
+}
 
 await writeFile(resolve(distDir, 'sitemap.xml'), sitemapXml());
 await writeFile(
   resolve(distDir, 'robots.txt'),
   isPreviewBuild
     ? 'User-agent: *\nDisallow: /\n'
-    : `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl(siteUrl, '/sitemap.xml')}\n`,
+    : `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl(SITE_ORIGIN, '/sitemap.xml')}\n`,
 );
 
 if (isPreviewBuild || usesProjectPages) {
   await rm(resolve(distDir, 'CNAME'), { force: true });
 } else {
-  await writeFile(resolve(distDir, 'CNAME'), `${new URL(siteUrl).hostname}\n`);
+  await writeFile(resolve(distDir, 'CNAME'), `${new URL(SITE_ORIGIN).hostname}\n`);
 }

@@ -73,7 +73,7 @@ try {
   check(await menuButton.evaluate((element) => document.activeElement === element), 'Closing mobile menu restores its button focus');
 
   const hiddenSticky = page.locator('.delayed-sticky-header');
-  check(await hiddenSticky.getAttribute('aria-hidden') === 'true' && await hiddenSticky.getAttribute('inert') !== null, 'Hidden sticky navigation is aria-hidden and inert');
+  check(await hiddenSticky.count() === 0, 'Sticky navigation is not rendered before it becomes visible');
   const primaryLanguageLink = page.locator('.site-header .language-switcher a[lang="de"]');
   await primaryLanguageLink.focus();
   await page.evaluate(() => window.scrollTo(0, document.querySelector('#services').offsetTop + 700));
@@ -87,7 +87,7 @@ try {
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.activeElement?.closest('#sticky-mobile-menu') !== null);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForFunction(() => document.querySelector('.delayed-sticky-header')?.getAttribute('aria-hidden') === 'true');
+  await page.waitForFunction(() => document.querySelector('.delayed-sticky-header') === null);
   check(await page.evaluate(() => document.activeElement === document.querySelector('.site-header .hamburger-button') && document.activeElement?.closest('[inert]') === null), 'Closing the sticky mobile-menu tree during handoff restores focus to the exposed primary menu button');
 
   for (const scrollPastHero of [true, false, true, false]) {
@@ -219,9 +219,9 @@ try {
   await page.waitForTimeout(50);
   const anchorPosition = await page.evaluate(() => ({
     targetTop: document.querySelector('#services').getBoundingClientRect().top,
-    stickyHeight: document.querySelector('.delayed-sticky-header').getBoundingClientRect().height,
+    headerHeight: document.querySelector('.site-header').getBoundingClientRect().height,
   }));
-  check(anchorPosition.targetTop >= anchorPosition.stickyHeight && anchorPosition.targetTop <= anchorPosition.stickyHeight + 32, 'Sticky-header offset keeps the services heading visible after anchor navigation');
+  check(anchorPosition.targetTop >= anchorPosition.headerHeight && anchorPosition.targetTop <= anchorPosition.headerHeight + 32, 'Header offset keeps the services heading visible after anchor navigation');
 
   for (const path of ['/', '/steuerberatung-wien', '/impressum', '/datenschutzerklaerung']) {
     await goto(page, path);

@@ -3,15 +3,19 @@ import { MAP_EMBED_URL } from '../config/site.js';
 import { readPrivacyPreferences, subscribeToPrivacyPreferences, updatePrivacyPreferences } from './preferences.js';
 
 export default function ConsentControlledMap({ content }) {
-  const [googleMapsEnabled, setGoogleMapsEnabled] = useState(() => readPrivacyPreferences().googleMaps);
+  const [googleMapsEnabled, setGoogleMapsEnabled] = useState(false);
   const [mapStatus, setMapStatus] = useState('loading');
   const [mapAttempt, setMapAttempt] = useState(0);
   const iframeRef = useRef(null);
 
-  useEffect(() => subscribeToPrivacyPreferences((preferences) => {
-    setGoogleMapsEnabled(preferences.googleMaps);
-    if (preferences.googleMaps) setMapStatus('loading');
-  }), []);
+  useEffect(() => {
+    const unsubscribe = subscribeToPrivacyPreferences((preferences) => {
+      setGoogleMapsEnabled(preferences.googleMaps);
+      if (preferences.googleMaps) setMapStatus('loading');
+    });
+    setGoogleMapsEnabled(readPrivacyPreferences().googleMaps);
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     if (!googleMapsEnabled || mapStatus !== 'loading') return undefined;

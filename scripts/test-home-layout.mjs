@@ -1,4 +1,5 @@
 import { access, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import React from 'react';
@@ -6,8 +7,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer, preview } from 'vite';
 import { allPages, homeContentByLanguage, servicePagesByLanguage } from '../src/config/routes.js';
 import { filterPublishedServices } from '../src/config/services.js';
+import { services } from '../src/config/services.js';
 import { HERO_IMAGE, heroImageBuildNotice, heroImagePath } from '../src/config/heroImage.js';
 import { getPublishedReviews, reviewDate, reviewRatingText, reviews } from '../src/config/reviews.js';
+import deHome from '../src/content/de/home.js';
+import hrHome from '../src/content/hr/home.js';
 import { formatMeetingHours, OFFICE_PHONE_HREF } from '../src/config/site.js';
 
 const failures = [];
@@ -36,14 +40,17 @@ try {
     check((html.match(/<blockquote>/g) ?? []).length === 3 && !html.includes('Synthetic test quote 3'), `${language}: fixture renders at most three quotes`);
     check(html.includes(t.reviews.source.replace('{updatedAt}', reviewDate(fixture.updatedAt, language))), `${language}: fixture source line has localized update date`);
     check(html.includes(fixture.profileUrl) && html.includes(t.reviews.all), `${language}: fixture links to its source`);
+    check(html.includes('target="_blank"') && html.includes('rel="noopener noreferrer"') && html.includes(t.meta.newWindow), `${language}: review source link announces its new window safely`);
     const trust = renderToStaticMarkup(React.createElement(HeroTrust, { t, reviewData: fixture }));
     check((trust.match(/<li>/g) ?? []).length === 3 && trust.indexOf('4,5') < trust.indexOf('Mag.'), `${language}: enabled rating is first in the three-item trust row`);
   }
 } finally { await ssr.close(); }
 check(getPublishedReviews(reviews) === null && getPublishedReviews({ ...fixture, enabled: false }) === null, 'Disabled records cannot leak into either component');
+check(new Set(services.map((service) => service.icon)).size === services.length, 'Every registered service has its own icon');
 check(getPublishedReviews({ ...fixture, rating: null }) === null && getPublishedReviews({ ...fixture, profileUrl: null }) === null, 'Incomplete reviews are withheld');
 check(!HERO_IMAGE.isPlaceholder || heroImageBuildNotice()?.startsWith('Notice:'), 'Placeholder emits a non-failing build notice');
-check((await readFile('scripts/prerender-pages.mjs', 'utf8')).includes('console.info(heroImageBuildNotice())'), 'Prerender prints the placeholder notice');
+const buildResult = spawnSync('npm run build', { shell: true, encoding: 'utf8', cwd: process.cwd(), env: { ...process.env, NODE_ENV: 'production' }, timeout: 180_000 });
+check(buildResult.status === 0 && `${buildResult.stdout}${buildResult.stderr}`.includes(heroImageBuildNotice()), `A successful build prints the placeholder notice (exit ${buildResult.status}; ${String(buildResult.stderr).slice(-180)})`);
 for (const path of [HERO_IMAGE.src, ...HERO_IMAGE.widths.flatMap((width) => ['webp', 'jpg'].map((format) => heroImagePath(width, format)))]) {
   check((await stat(resolve('public', path.slice(1)))).size < 120_000, `${path} stays below 120 KB`);
 }
@@ -71,7 +78,7 @@ const browser = await chromium.launch({ executablePath, headless: true });
 try {
   for (const language of ['de', 'hr']) {
     const t = homeContentByLanguage[language];
-    for (const width of [390, 1440]) {
+    for (const width of [390, 1024, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       await page.addInitScript(() => {
@@ -81,8 +88,12 @@ try {
         }).observe({ type: 'largest-contentful-paint', buffered: true });
       });
       await page.goto(url(language === 'de' ? '/' : '/hr/'), { waitUntil: 'networkidle' });
+      check(await page.locator('.hero-lead').innerText() === (language === 'de' ? deHome.hero.body : hrHome.hero.body), `${language}/${width}: rendered hero subline matches localized content source`);
       await page.evaluate(() => document.fonts.ready);
       metrics.push({ language, width, ...await page.evaluate(() => window.__lcp) });
+      const headingLines = await page.locator('.home-hero h1').evaluate((heading) => Math.round(heading.getBoundingClientRect().height / parseFloat(getComputedStyle(heading).lineHeight)));
+      metrics.at(-1).headingLines = headingLines;
+      if (width === 1440 && language === 'de') check(headingLines === 2, 'German H1 occupies two lines at 1440px');
       const image = page.locator('.hero-visual img');
       check(await image.evaluate((img) => img.complete && img.naturalWidth > 0 && Number(img.getAttribute('width')) > 0 && Number(img.getAttribute('height')) > 0 && Boolean(img.alt) && img.loading !== 'lazy' && img.fetchPriority === 'high'), `${language}/${width}: eager hero image has dimensions, alt and high priority`);
       check(await page.locator('.hero-visual source[type="image/webp"]').count() === 1 && (await image.getAttribute('srcset')).split(',').length === HERO_IMAGE.widths.length, `${language}/${width}: picture supplies responsive WebP and JPEG`);
@@ -93,11 +104,23 @@ try {
       const cards = page.locator('.service-row');
       check(await cards.count() === expected.length, `${language}/${width}: card count matches registry`);
       check(await cards.evaluateAll((nodes) => nodes.every((node) => node.querySelectorAll('a').length === 1)), `${language}/${width}: each box has exactly one stretched link`);
+      for (let index = 0; index < expected.length; index++) {
+        const clickPage = await context.newPage();
+        await clickPage.goto(url(language === 'de' ? '/' : '/hr/'), { waitUntil: 'domcontentloaded' });
+        if (process.env.DISABLE_STRETCHED_LINK === '1') await clickPage.addStyleTag({ content: '.service-row a::after{display:none!important}' });
+        const card = clickPage.locator('.service-row').nth(index);
+        await card.scrollIntoViewIfNeeded();
+        const bounds = await card.boundingBox();
+        await clickPage.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+        await clickPage.waitForURL(`**/minoconsult${expected[index][language].route}/`, { timeout: process.env.DISABLE_STRETCHED_LINK === '1' ? 100 : 2000 }).catch(() => {});
+        check(new URL(clickPage.url()).pathname === `/minoconsult${expected[index][language].route}/`, `${language}/${width}: clicking the centre of box ${index + 1} opens its service`);
+        await clickPage.close();
+      }
       check(await cards.evaluateAll((nodes) => nodes.every((node) => {
         const icon = node.querySelector(':scope > svg');
         return icon?.getAttribute('width') === '24' && icon.getAttribute('stroke-width') === '1.5' && icon.getAttribute('stroke') === 'currentColor' && icon.getAttribute('aria-hidden') === 'true';
       })), `${language}/${width}: service icons share size, stroke and decorative semantics`);
-      check(JSON.stringify(await cards.locator('a').allTextContents()) === JSON.stringify(expected.map((service) => service[language].shortName)), `${language}/${width}: card names and order match registry`);
+      check(JSON.stringify((await cards.locator('a').allTextContents()).map((value) => value.replace(/\u00ad/g, ''))) === JSON.stringify(expected.map((service) => service[language].shortName)), `${language}/${width}: card names and order match registry`);
       check(JSON.stringify(await cards.locator('a').evaluateAll((links) => links.map((link) => new URL(link.href).pathname))) === JSON.stringify(expected.map((service) => `/minoconsult${service[language].route}/`)), `${language}/${width}: every card links to its published route`);
       if (width === 1440 && expected.length === 5) check(await cards.evaluateAll((nodes) => new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().top))).size === 1), `${language}: five service boxes fit one desktop row`);
       if (capture) {
@@ -165,6 +188,12 @@ try {
     check(await fixturePage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${language}: review fixture fits at 390px`);
     if (capture) await fixturePage.locator('#reviews').screenshot({ path: resolve(out, `reviews-fixture-${language}-390.png`) });
     await fixturePage.close();
+  }
+  if (capture) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(url(servicePagesByLanguage.de[0].path), { waitUntil: 'networkidle' });
+    await page.screenshot({ path: resolve(out, 'service-de-1440.png'), fullPage: true });
+    await page.close();
   }
 } finally { await browser.close(); await server.close(); }
 if (capture) await writeFile(resolve(out, 'lcp.json'), JSON.stringify(metrics, null, 2));

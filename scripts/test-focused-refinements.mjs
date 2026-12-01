@@ -74,7 +74,7 @@ try {
       language: 'hr',
       heroTitle: 'Porezno savjetovanje i knjigovodstvo u Beču',
       heroBody: homeContentByLanguage.hr.hero.body,
-      role: 'Porezni savjetnik',
+      role: 'Steuerberater (porezni savjetnik)',
       aboutSummary: 'Savjetuje privatne osobe i poduzeća o knjigovodstvu i poreznim pitanjima.',
       legalPath: '/minoconsult/hr/impressum/',
       hours: formatMeetingHours('hr'),
@@ -112,7 +112,7 @@ try {
     const about = mobilePage.locator('#about');
     check(await about.locator('.about-eyebrow').count() === 0, `${language.path} About has no eyebrow label`);
     check(await about.locator('h2').filter({ hasText: /^Mag\. Tomislav Siketic$/ }).count() === 1, `${language.path} About heading names Mag. Tomislav Siketic`);
-    check(await about.locator('.principal-role').filter({ hasText: new RegExp(`^${language.role}$`) }).count() === 1, `${language.path} About role is correctly localized`);
+    check(await about.locator('.principal-role').filter({ hasText: new RegExp(`^${language.role.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).count() === 1, `${language.path} About role is correctly localized`);
     check(await about.getByText(language.aboutSummary, { exact: true }).count() === 1, `${language.path} About uses the concise verified service summary`);
     check(await about.locator('.about-facts').count() === 0, `${language.path} About contains no duplicated address or language facts`);
     check((await about.locator('.about-legal-link').getAttribute('href')) === language.legalPath, `${language.path} About retains the localized Impressum link`);
@@ -189,10 +189,10 @@ try {
     sectionBracket: getComputedStyle(document.querySelector('.section-spacious > .section-shell'), '::after').content,
   }));
   check(refinementStyles.bodySurface === 'rgb(255, 255, 255)', 'The page background is white');
-  check(refinementStyles.heroSurface === 'rgb(244, 240, 231)', 'Hero uses the existing soft surface token');
-  check(refinementStyles.servicesSurface === 'rgb(244, 240, 231)', 'Services use the single soft band');
+  check(refinementStyles.heroSurface === 'rgb(216, 230, 219)', 'Hero uses the owner-approved mint surface token');
+  check(refinementStyles.servicesSurface === 'rgb(255, 255, 255)', 'Services use the white section background');
   const distinctSurfaces = new Set(refinementStyles.sectionSurfaces.map((value) => (value === 'rgba(0, 0, 0, 0)' ? 'rgb(255, 255, 255)' : value)));
-  check(distinctSurfaces.size <= 2 && !distinctSurfaces.has('rgb(222, 236, 230)'), 'Homepage uses at most two section backgrounds and no mint');
+  check(distinctSurfaces.size === 2 && distinctSurfaces.has('rgb(255, 255, 255)') && distinctSurfaces.has('rgb(216, 230, 219)'), 'Homepage uses exactly white and owner-approved mint section backgrounds');
   check(Boolean(refinementStyles.controlShadowToken && refinementStyles.panelShadowToken) && !refinementStyles.controlShadow.includes('4px 4px'), 'Controls and panels use consolidated subtle shadow tokens');
   check([refinementStyles.sectionRule, refinementStyles.sectionBracket].every((content) => content === 'none'), 'Section boundaries draw no decorative hairlines or brackets');
   check(await desktopPage.locator('.architect-grid, .tag-pill, .footer-accent-line, .map-placeholder-mark').count() === 0, 'Template grid, filled pills, accent stroke and pseudo-map drawing are absent');

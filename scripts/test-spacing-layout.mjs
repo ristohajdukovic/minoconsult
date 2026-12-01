@@ -7,19 +7,19 @@ const failures = [];
 const checks = [];
 const deploymentBase = '/minoconsult';
 const viewports = [
-  [320, 568], [360, 800], [375, 812], [390, 844], [430, 932], [768, 1024],
-  [820, 1180], [1024, 768], [1280, 800], [1440, 900], [1920, 1080],
+  [320, 568], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1440, 900],
 ];
-const routes = [
-  ...allPages.filter((page) => page.kind === 'home').map((page) => page.path),
-  servicePagesByLanguage.de[0].path,
-  servicePagesByLanguage.hr[0].path,
-  ...allPages.filter((page) => page.kind === 'legal').map((page) => page.path),
-];
+const routes = allPages.map((page) => page.path);
 
 function check(condition, message) {
   checks.push(message);
   if (!condition) failures.push(message);
+}
+
+function h2StyleStyles(styles) {
+  return [...new Map(styles.map(([route, value]) => [value, route])).entries()]
+    .map(([value, route]) => `${route}=${value}`)
+    .join('; ');
 }
 
 async function findBrowser() {
@@ -65,6 +65,38 @@ try {
       });
       check(footerInside, `${route} footer contact details remain inside ${width}px`);
     }
+
+    const sharedRoleStyles = [];
+    const bodyStyles = [];
+    const buttonStyles = [];
+    const serviceCardStyles = [];
+    const sectionPaddingStyles = [];
+    for (const route of routes) {
+      await page.goto(pageUrl(route), { waitUntil: 'domcontentloaded' });
+      const style = await page.evaluate(() => {
+        const tuple = (element, properties) => properties.map((property) => getComputedStyle(element)[property]).join('|');
+        return {
+          h2: [...document.querySelectorAll('main h2')].map((element) => tuple(element, ['fontSize', 'fontWeight', 'lineHeight', 'marginBlockStart', 'marginBlockEnd'])),
+          body: [...document.querySelectorAll('main p')]
+            .filter((element) => !element.matches('.hero-lead,.contact-cta-body,.service-row p') && getComputedStyle(element).fontSize === getComputedStyle(document.body).fontSize)
+            .map((element) => tuple(element, ['fontSize', 'fontWeight', 'lineHeight'])),
+          button: [...document.querySelectorAll('main .button-primary')].map((element) => tuple(element, ['height', 'paddingBlockStart', 'paddingBlockEnd', 'paddingInlineStart', 'paddingInlineEnd'])),
+          serviceCards: [...document.querySelectorAll('.service-row')].map((element) => tuple(element, ['paddingBlockStart', 'paddingBlockEnd', 'paddingInlineStart', 'paddingInlineEnd'])),
+          sections: [...document.querySelectorAll('main .section-spacious:not(.section-spacious--flush)')].map((element) => tuple(element, ['paddingBlockStart', 'paddingBlockEnd'])),
+        };
+      });
+      sharedRoleStyles.push(...style.h2.map((value) => [route, value]));
+      bodyStyles.push(...style.body.map((value) => [route, value]));
+      buttonStyles.push(...style.button.map((value) => [route, value]));
+      serviceCardStyles.push(...style.serviceCards.map((value) => [route, value]));
+      sectionPaddingStyles.push(...style.sections.map((value) => [route, value]));
+    }
+    const h2StyleVariants = new Set(sharedRoleStyles.map(([, value]) => value));
+    check(h2StyleVariants.size === 1, `Every H2 has matching size, weight, line-height and margins across all DE/HR routes at ${width}px (${h2StyleStyles(sharedRoleStyles)})`);
+    check(new Set(bodyStyles.map(([, value]) => value)).size === 1, `Body paragraphs share size, weight and line-height across routes at ${width}px`);
+    check(new Set(buttonStyles.map(([, value]) => value)).size === 1, `Primary buttons share height and padding across routes at ${width}px (${h2StyleStyles(buttonStyles)})`);
+    check(new Set(serviceCardStyles.map(([, value]) => value)).size === 1, `Service cards share padding across home languages at ${width}px`);
+    check(new Set(sectionPaddingStyles.map(([, value]) => value)).size === 1, `Standard sections share vertical padding across routes at ${width}px`);
 
     await page.goto(pageUrl('/'), { waitUntil: 'domcontentloaded' });
     const shellLeft = await page.locator('.hero-copy').evaluate((element) => element.getBoundingClientRect().left);

@@ -50,6 +50,8 @@ const captures = [
   { name: 'appointment-390', path: '/', width: 390, height: 844, dialog: true },
   { name: 'appointment-1440', path: '/', width: 1440, height: 900, dialog: true },
   { name: 'legal-de-1440', path: '/datenschutzerklaerung', width: 1440, height: 900, selector: 'main' },
+  { name: 'impressum-de-390', path: '/impressum', width: 390, height: 844, fullPage: true },
+  { name: 'impressum-de-1440', path: '/impressum', width: 1440, height: 900, fullPage: true },
 ];
 
 await mkdir(outputDir, { recursive: true });

@@ -1,9 +1,29 @@
 import { readFile } from 'node:fs/promises';
+import postcss from 'postcss';
 
 const css = await readFile('src/index.css', 'utf8');
+const cssRoot = postcss.parse(css);
 const failures = [];
 const advisories = [];
 const primitiveValues = new Set(['0', '0.25rem', '0.5rem', '0.75rem', '1rem', '1.5rem', '2rem', '3rem', '4rem', '6rem', '8rem', '10rem']);
+const spacingProperties = new Set(['margin', 'margin-block', 'margin-block-start', 'margin-block-end', 'margin-inline', 'margin-inline-start', 'margin-inline-end', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'padding', 'padding-block', 'padding-block-start', 'padding-block-end', 'padding-inline', 'padding-inline-start', 'padding-inline-end', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'gap', 'row-gap', 'column-gap']);
+const typeProperties = new Set(['font-size', 'line-height', 'font-weight', 'letter-spacing']);
+
+cssRoot.walkRules((rule) => {
+  if (rule.selector === ':root') return;
+  rule.walkDecls((declaration) => {
+    if (spacingProperties.has(declaration.prop) && !declaration.value.includes('var(--') && /(?:\d+(?:\.\d+)?(?:rem|px)|clamp\()/i.test(declaration.value)) {
+      failures.push(`Raw spacing value outside :root tokens at line ${declaration.source.start.line}: ${declaration.prop}: ${declaration.value}`);
+    }
+    if (typeProperties.has(declaration.prop) && /\d+(?:\.\d+)?(?:rem|px)/i.test(declaration.value)) {
+      failures.push(`Raw type value outside :root tokens at line ${declaration.source.start.line}: ${declaration.prop}: ${declaration.value}`);
+    }
+  });
+});
+
+for (const match of css.matchAll(/(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap)-\[[^\]]*(?:rem|px)[^\]]*\]/g)) {
+  failures.push(`Raw arbitrary spacing utility is not allowed: ${match[0]}`);
+}
 
 const spacingVariables = [...css.matchAll(/(--(?:space|page-gutter|section-space|content-gap|column-gap|prose-gap|heading-gap|action-gap|footer-space)[\w-]*)\s*:/g)]
   .map((match) => match[1]);

@@ -518,7 +518,7 @@ function DelayedStickyHeader({ t, page, onBook, isVisible, routePath }) {
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitcher page={page} label={t.meta.languageLabel} />
           <div className="hidden sm:block">
-            <BookingLink className="button-primary py-2.5" onBook={onBook} trigger="sticky-header">
+            <BookingLink className="button-primary" onBook={onBook} trigger="sticky-header">
               {t.cta.book}
             </BookingLink>
           </div>

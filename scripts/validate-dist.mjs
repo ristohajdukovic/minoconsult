@@ -13,6 +13,15 @@ const usesProjectPages = SITE_BASE_URL.includes('ristohajdukovic.github.io/minoc
 const failures = [];
 const titles = new Set();
 const descriptions = new Set();
+const restrictedCopy = [
+  ['Steuer', 'berater'].join(''),
+  ['Steuer', 'beratung'].join(''),
+  ['Steuer', 'beratungs', '-'].join(''),
+  ['porezni', ' ', 'savjetnik'].join(''),
+  ['porezno', ' ', 'savjetovanje'].join(''),
+  ['Mag', '.'].join(''),
+];
+const restrictedCopyPatterns = restrictedCopy.map((phrase) => new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
 function routeFile(path) {
   return path === '/'
     ? resolve(distDir, 'index.html')
@@ -158,7 +167,12 @@ for (const page of allPages) {
         }
         if (page.kind === 'service' && nodesByType('BreadcrumbList').length !== 1) failures.push(`${page.path}: service route is missing its BreadcrumbList`);
         if (page.kind !== 'service' && nodesByType('BreadcrumbList').length !== 0) failures.push(`${page.path}: non-service route has a BreadcrumbList`);
-        if (verifiedBusinessFacts.professionalTitle && nodesByType('Person').length !== 1) failures.push(`${page.path}: confirmed adviser Person node is missing`);
+        const principal = nodesByType('Person')[0];
+        if (verifiedBusinessFacts.professionalTitle && (nodesByType('Person').length !== 1
+          || principal?.name !== verifiedBusinessFacts.principalName
+          || principal?.jobTitle !== verifiedBusinessFacts.professionalTitle)) {
+          failures.push(`${page.path}: configured principal Person is missing or incorrect`);
+        }
       }
     } catch {
       failures.push(`${page.path}: structured data is not valid JSON`);
@@ -249,6 +263,9 @@ for (const file of await collectTextFiles(distDir)) {
   const contents = await readFile(file, 'utf8');
   for (const [label, pattern] of prohibitedPatterns) {
     if (pattern.test(contents)) failures.push(`${file.replace(`${distDir}\\`, '')}: contains prohibited ${label}`);
+  }
+  for (const pattern of restrictedCopyPatterns) {
+    if (pattern.test(contents)) failures.push(`${file.replace(`${distDir}\\`, '')}: contains withdrawn professional wording`);
   }
   if (/\[TODO\]/i.test(contents)) failures.push(`${file.replace(`${distDir}\\`, '')}: contains visible [TODO] text`);
 }

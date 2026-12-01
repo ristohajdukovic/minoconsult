@@ -16,6 +16,8 @@ export function filterTodoClientContent(value) {
 
   if (!value || typeof value !== 'object') return value;
 
+  if ('title' in value && containsClientTodo(value.title)) return undefined;
+
   if ('question' in value && 'answer' in value && containsClientTodo(value.answer)) {
     return undefined;
   }

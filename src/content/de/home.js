@@ -3,8 +3,8 @@ import { verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 
 const home = {
   language: 'de',
-  pageTitle: 'MINO Consulting KG | Steuerberatung und Buchhaltung in Wien',
-  metaDescription: 'Steuerberatung, Arbeitnehmerveranlagung, Steuererklärungen und Buchhaltung in Wien. Mag. Tomislav Siketic berät Sie auf ' + CONSULTATION_LANGUAGE_LABELS.de + '.',
+  pageTitle: 'Bilanzbuchhaltung Wien | MINO Consulting KG',
+  metaDescription: 'Bilanzbuchhaltung Wien: Buchhaltung und Lohnverrechnung in Wien. Tomislav Siketic, Geschäftsführer, auf Deutsch und Kroatisch (BKS).',
   meta: {
     languageLabel: 'Sprache',
     menuLabel: 'Navigation umschalten',
@@ -26,15 +26,15 @@ const home = {
     callAria: 'MINO Consulting anrufen',
   },
   hero: {
-    title: 'Steuerberatung und Buchhaltung in Wien',
-    body: 'Wir übernehmen Ihre Arbeitnehmerveranlagung, Steuererklärung und Buchhaltung.',
+    title: 'Bilanzbuchhaltung in Wien',
+    body: 'Wir bieten Buchhaltung und Lohnverrechnung in Wien auf Deutsch und Kroatisch (BKS) an.',
     languages: 'Beratung auf ' + CONSULTATION_LANGUAGE_LABELS.de,
   },
   reviews: {
     title: 'Bewertungen', rating: '{rating} auf Google · {count} Bewertungen', stars: '{rating} von 5 Sternen',
     all: 'Alle Bewertungen auf Google', source: 'Bewertungen aus dem Google-Unternehmensprofil, Stand {updatedAt}',
   },
-  footer: { description: 'Steuerberatung und Buchhaltung in Wien', mapLink: 'In Google Maps öffnen' },
+  footer: { description: 'Bilanzbuchhaltung und Buchhaltung in Wien · Tomislav Siketic, Geschäftsführer', mapLink: 'In Google Maps öffnen' },
   mobileAction: { label: 'Kontakt aufnehmen', book: 'Erstgespräch anfragen' },
   servicesIntro: {
     title: 'Leistungen',
@@ -45,8 +45,8 @@ const home = {
       body: `Wir buchen Ihre Belege, gleichen Bankbewegungen ab und ${verifiedBusinessFacts.confirmedServiceScope.bookkeepingPreparesUva ? 'bereiten die UVA vor.' : 'verbuchen Ihre Belege.'}`,
     },
     {
-      id: 'tax-advice', title: 'Steuererklärungen', subtitle: 'Einkommensteuer und Arbeitnehmerveranlagung',
-      body: `Wir erstellen Ihre Einkommensteuererklärung oder Arbeitnehmerveranlagung${verifiedBusinessFacts.confirmedServiceScope.taxDeclarationsIncludeFinanzamtContact ? ' und übernehmen den Kontakt mit dem Finanzamt.' : '.'}`,
+      id: 'business-consulting', title: 'Unternehmensberatung', subtitle: 'Rechtsform, Rechnungen und Buchhaltung',
+      body: 'Wir besprechen Fragen zu Rechtsform, Rechnungen und FinanzOnline.',
     },
     {
       id: 'payroll', title: 'Lohnverrechnung', subtitle: 'Stammdaten und Monatsänderungen',
@@ -57,14 +57,14 @@ const home = {
       body: 'Wir bereiten Ihre Abschlussunterlagen anhand der Belege und Konten vor.',
     },
     {
-      id: 'company-formation', title: 'Unternehmensgründung', subtitle: 'Steuerfragen und Belegablage',
-      body: 'Wir klären Steuerfragen vor und nach dem Start und richten die Belegablage ein.',
+      id: 'company-formation', title: 'Unternehmensgründung', subtitle: 'Gründung und Buchhaltung',
+      body: 'Wir besprechen Ihre geplante Gründung und die dazugehörigen Fragen zur Buchhaltung.',
     },
   ],
   about: {
-    principalName: 'Mag. Tomislav Siketic',
-    principalRole: 'Steuerberater',
-    summary: 'Er berät Privatpersonen und Unternehmen zu Buchhaltung und Steuerfragen.',
+    principalName: 'Tomislav Siketic',
+    principalRole: 'Geschäftsführer',
+    summary: 'Er ist Geschäftsführer der MINO Consulting KG.',
     legalLinkLabel: 'Berufs- und Unternehmensangaben im Impressum',
   },
   faq: {
@@ -74,7 +74,7 @@ const home = {
       { question: 'Welche Unterlagen brauche ich für die Buchhaltung?', answer: 'Bringen Sie Ein- und Ausgangsrechnungen, Kontoauszüge, ein Kassabuch (falls vorhanden) und Verträge mit.' },
       { question: 'Was passiert nach meiner Terminanfrage?', answer: 'Sie prüfen die vorbereitete E-Mail und senden sie aus Ihrem E-Mail-Programm.' },
       { question: 'Kann ich ein Online- oder Telefongespräch anfragen?', answer: 'TODO_CLIENT' },
-      { question: 'In welchen Sprachen berät Mag. Tomislav Siketic?', answer: 'Die Beratung findet auf ' + CONSULTATION_LANGUAGE_LABELS.de + ' statt.' },
+      { question: 'In welchen Sprachen berät Tomislav Siketic?', answer: 'Die Gespräche finden auf ' + CONSULTATION_LANGUAGE_LABELS.de + ' statt.' },
       { question: 'Wann finden Gespräche statt?', answer: 'Gesprächstermine finden statt: ' + formatMeetingHours('de') + '.' },
       { question: 'Was kostet die Arbeitnehmerveranlagung?', answer: 'TODO_CLIENT' },
       { question: 'Nimmt MINO Consulting KG neue Mandate an?', answer: 'TODO_CLIENT' },

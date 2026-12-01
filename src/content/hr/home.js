@@ -3,8 +3,8 @@ import { verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 
 const home = {
   language: 'hr',
-  pageTitle: 'MINO Consulting KG | Porezno savjetovanje i knjigovodstvo u Beču',
-  metaDescription: 'Porezno savjetovanje, Arbeitnehmerveranlagung, porezne prijave i knjigovodstvo u Beču. Mag. Tomislav Siketic savjetuje na ' + CONSULTATION_LANGUAGE_PHRASES.hr + '.',
+  pageTitle: 'Računovodstvo u Beču | MINO Consulting KG',
+  metaDescription: 'Računovodstvo i obračun plaća u Beču. Tomislav Siketic, direktor (Geschäftsführer), razgovara na njemačkom i hrvatskom (BKS).',
   meta: {
     languageLabel: 'Jezik', menuLabel: 'Otvori navigaciju',
     appointmentAria: 'Zatražite prvi razgovor s MINO Consulting KG',
@@ -25,15 +25,15 @@ const home = {
     callAria: 'Nazovite MINO Consulting',
   },
   hero: {
-    title: 'Porezno savjetovanje i knjigovodstvo u Beču',
-    body: 'Pripremamo Arbeitnehmerveranlagung (godišnji obračun poreza za zaposlene), porezne prijave i vodimo knjigovodstvo.',
+    title: 'Računovodstvo u Beču',
+    body: 'Nudimo knjigovodstvo i obračun plaća u Beču na njemačkom i hrvatskom (BKS).',
     languages: 'Savjetovanje na ' + CONSULTATION_LANGUAGE_PHRASES.hr,
   },
   reviews: {
     title: 'Recenzije', rating: '{rating} na Googleu · {count} recenzija', stars: '{rating} od 5 zvjezdica',
     all: 'Sve recenzije na Googleu', source: 'Recenzije s Google poslovnog profila, stanje na dan {updatedAt}',
   },
-  footer: { description: 'Porezno savjetovanje i knjigovodstvo u Beču', mapLink: 'Otvori u Google Mapsu' },
+  footer: { description: 'Računovodstvo i knjigovodstvo u Beču · Tomislav Siketic, direktor (Geschäftsführer)', mapLink: 'Otvori u Google Mapsu' },
   mobileAction: { label: 'Kontaktirajte nas', book: 'Zatražite prvi razgovor' },
   servicesIntro: {
     title: 'Usluge',
@@ -44,8 +44,8 @@ const home = {
       body: `Knjižimo Vaše dokumente, usklađujemo bankovne transakcije i ${verifiedBusinessFacts.confirmedServiceScope.bookkeepingPreparesUva ? 'pripremamo prijavu UVA-e (austrijsku prijavu PDV-a).' : 'knjižimo račune.'}`,
     },
     {
-      id: 'tax-advice', title: 'Porezne prijave', subtitle: 'Porez na dohodak i Arbeitnehmerveranlagung',
-      body: `Pripremamo prijavu poreza na dohodak ili Arbeitnehmerveranlagung${verifiedBusinessFacts.confirmedServiceScope.taxDeclarationsIncludeFinanzamtContact ? ' i preuzimamo komunikaciju s Finanzamtom (austrijskom poreznom upravom).' : '.'}`,
+      id: 'business-consulting', title: 'Poslovno savjetovanje', subtitle: 'Pravni oblik, računi i knjigovodstvo',
+      body: 'Razgovaramo o pravnom obliku, računima, sustavu FinanzOnline i knjigovodstvu.',
     },
     {
       id: 'payroll', title: 'Obračun plaća', subtitle: 'Matični podaci i mjesečne promjene',
@@ -56,14 +56,14 @@ const home = {
       body: 'Pripremamo završnu dokumentaciju na temelju knjigovodstvenih dokumenata i konta.',
     },
     {
-      id: 'company-formation', title: 'Osnivanje poduzeća', subtitle: 'Porezna pitanja i dokumentacija',
-      body: 'Razgovaramo o poreznim pitanjima prije i nakon početka poslovanja te organiziramo dokumentaciju za knjigovodstvo.',
+      id: 'company-formation', title: 'Osnivanje poduzeća', subtitle: 'Osnivanje i knjigovodstvo',
+      body: 'Razgovaramo o planiranom osnivanju i pitanjima o knjigovodstvu.',
     },
   ],
   about: {
-    principalName: 'Mag. Tomislav Siketic',
-    principalRole: 'Steuerberater (porezni savjetnik)',
-    summary: 'Savjetuje privatne osobe i poduzeća o knjigovodstvu i poreznim pitanjima.',
+    principalName: 'Tomislav Siketic',
+    principalRole: 'direktor (Geschäftsführer)',
+    summary: 'Direktor je društva MINO Consulting KG.',
     legalLinkLabel: 'Strukovni i poslovni podaci u impresumu',
   },
   faq: {
@@ -73,7 +73,7 @@ const home = {
       { question: 'Koji su mi dokumenti potrebni za knjigovodstvo?', answer: 'Ponesite ulazne i izlazne račune, bankovne izvode, blagajničku knjigu (ako je vodite) i ugovore.' },
       { question: 'Što se događa nakon upita za termin?', answer: 'Provjerite pripremljenu e-poruku i pošaljite je iz svojeg programa za e-poštu.' },
       { question: 'Mogu li zatražiti razgovor putem interneta ili telefonom?', answer: 'TODO_CLIENT' },
-      { question: 'Na kojim jezicima savjetuje Mag. Tomislav Siketic?', answer: 'Savjetovanje je na ' + CONSULTATION_LANGUAGE_PHRASES.hr + '.'},
+      { question: 'Na kojim jezicima razgovara Tomislav Siketic?', answer: 'Razgovori su na ' + CONSULTATION_LANGUAGE_PHRASES.hr + '.'},
       { question: 'Kada se održavaju razgovori?', answer: 'Termini za razgovor: ' + formatMeetingHours('hr') + '.' },
       { question: 'Koliko stoji Arbeitnehmerveranlagung?', answer: 'TODO_CLIENT' },
       { question: 'Prima li MINO Consulting KG nove klijente?', answer: 'TODO_CLIENT' },

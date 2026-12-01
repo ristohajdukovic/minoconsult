@@ -149,7 +149,7 @@ function structuredDataForPage(page) {
   const person = verifiedBusinessFacts.professionalTitle ? {
     '@type': 'Person',
     '@id': personId,
-    name: verifiedBusinessFacts.principalNameAsCurrentlyPublished,
+    name: verifiedBusinessFacts.principalName,
     jobTitle: verifiedBusinessFacts.professionalTitle,
     worksFor: { '@id': organizationId },
   } : null;

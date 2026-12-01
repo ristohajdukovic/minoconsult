@@ -47,6 +47,28 @@ function stringsForKeys(value, keyPattern, matches = []) {
   return matches;
 }
 
+function sourceFilesUnder(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = resolve(directory, entry.name);
+    return entry.isDirectory() ? sourceFilesUnder(path) : [path];
+  });
+}
+
+const withdrawnPhrases = [
+  ['Steuer', 'berater'].join(''),
+  ['Steuer', 'beratung'].join(''),
+  ['Steuer', 'beratungs', '-'].join(''),
+  ['porezni', ' ', 'savjetnik'].join(''),
+  ['porezno', ' ', 'savjetovanje'].join(''),
+  ['Mag', '.'].join(''),
+];
+const withdrawnPatterns = withdrawnPhrases.map((phrase) => new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+const contentSource = sourceFilesUnder(resolve('src/content'))
+  .filter((path) => /\.(?:js|jsx|ts|tsx)$/i.test(path))
+  .map((path) => readFileSync(path, 'utf8'))
+  .join('\n');
+check(withdrawnPatterns.every((pattern) => !pattern.test(contentSource)), 'Withdrawn profession wording is absent from both language content trees');
+
 const marketingPages = allPages.filter((page) => page.kind !== 'legal');
 const marketingText = marketingPages.flatMap(stringsIn).join('\n');
 const allContentText = allPages.flatMap(stringsIn).join('\n');
@@ -66,6 +88,7 @@ const prohibitedGenericPhrases = [
 
 check(!/\b(?:TODO|TBD|Lorem ipsum|PLACEHOLDER)\b/i.test(marketingText), 'Public marketing content has no visible placeholder or TODO text');
 check(!/\bTODO_CLIENT\b/.test(allContentText), 'Unconfirmed client content is filtered from all route data');
+check(!/(?:Einkommensteuer)?erkl[aä]rung|porezn\w*\s+prijav/i.test(marketingText), 'Public copy makes no tax-return preparation claims');
 check(!/\[(?:ZIELGRUPPE|CILJNA SKUPINA|[A-Z_]{3,})\]/.test(marketingText), 'Public marketing content has no bracketed content variables');
 for (const pattern of prohibitedGenericPhrases) {
   check(!pattern.test(marketingText), `Prohibited generic phrase is absent: ${pattern}`);
@@ -128,6 +151,10 @@ for (const language of ['de', 'hr']) {
 
 const filteredFixture = filterTodoClientContent({
   list: ['Freigegeben', 'TODO_CLIENT'],
+  legalSections: [
+    { title: 'TODO_CLIENT – Berufsangaben', items: ['Unbestätigte Angaben'] },
+    { title: 'Kontakt', items: ['office@example.invalid'] },
+  ],
   faq: [
     { question: 'Offene Frage?', answer: 'TODO_CLIENT' },
     { question: 'Beantwortete Frage?', answer: 'Freigegebene Antwort' },
@@ -135,8 +162,9 @@ const filteredFixture = filterTodoClientContent({
 });
 check(JSON.stringify(filteredFixture) === JSON.stringify({
   list: ['Freigegeben'],
+  legalSections: [{ title: 'Kontakt', items: ['office@example.invalid'] }],
   faq: [{ question: 'Beantwortete Frage?', answer: 'Freigegebene Antwort' }],
-}), 'Shared content filter removes unknown list entries and FAQ items');
+}), 'Shared content filter removes unknown list entries, legal sections and FAQ items');
 
 const publishedServiceFixture = filterPublishedServices([
   { id: 'shown', published: true },
@@ -234,6 +262,14 @@ for (const page of servicePages) {
     const entries = page[key] ?? [];
     const firstWords = entries.map((entry) => entry.toLocaleLowerCase(page.language).match(/[\p{L}\p{N}]+/u)?.[0]);
     check(firstWords.every((word, index) => index === 0 || word !== firstWords[index - 1]), `${page.path} ${key} avoids repeated list openings`);
+  }
+}
+
+const pagesByPath = new Map(allPages.map((page) => [page.path, page]));
+for (const page of servicePages.filter((entry) => entry.language === 'de')) {
+  const counterpart = pagesByPath.get(page.alternatePaths.hr);
+  for (const key of ['whoFor', 'included', 'clientProvides', 'process', 'faq']) {
+    check((page[key]?.length ?? 0) === (counterpart?.[key]?.length ?? 0), `${page.path} and ${counterpart?.path} keep ${key} list parity`);
   }
 }
 

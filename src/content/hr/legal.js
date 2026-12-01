@@ -5,7 +5,7 @@ export const legalPages = [
   {
     "path": "/hr/impressum",
     "title": "Impresum | MINO Consulting KG",
-    "metaDescription": "Impresum u Beču: poslovni i strukovni podaci društva MINO Consulting KG. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
+    "metaDescription": "Impresum u Beču: MINO Consulting KG, FN 157894y, Handelsgericht Wien. Tomislav Siketic, direktor (Geschäftsführer). U Austriji.",
     "h1": "Impresum",
     "intro": "Objava podataka u skladu s austrijskim propisima, osobito § 5 E-Commerce-Gesetz (ECG), § 14 UGB i § 25 Mediengesetz.",
     "sections": [
@@ -32,53 +32,33 @@ export const legalPages = [
           "Broj u sudskom registru: " + verifiedBusinessFacts.commercialRegisterNumber,
           "Sud: " + verifiedBusinessFacts.commercialRegisterCourt,
           "Pravni oblik: " + verifiedBusinessFacts.legalForm,
+          "Registrirana djelatnost: " + verifiedBusinessFacts.registeredBusinessActivity,
+          verifiedBusinessFacts.principalName + ", direktor (" + verifiedBusinessFacts.professionalTitle + ")",
           "Sjedište: " + verifiedBusinessFacts.registeredOffice,
           "Upisano od: " + formatRegisteredSince('hr')
         ]
       },
       {
-        "title": "PDV identifikacijski broj",
+        "title": "TODO_CLIENT – PDV identifikacijski broj",
         "items": [
           "UID: ATU10543606"
         ]
       },
       {
-        "title": "Neograničeno odgovorni članovi",
+        "title": "TODO_CLIENT – Neograničeno odgovorni članovi",
         "items": [
           "Rulas GmbH (upisano 28. travnja 2022.)",
-          verifiedBusinessFacts.principalNameAsCurrentlyPublished
+          verifiedBusinessFacts.principalName
         ]
       },
       {
-        "title": "Podaci o reguliranoj profesiji",
+        "title": "TODO_CLIENT – Strukovni podaci",
         "items": [
-          "Naziv profesije: " + verifiedBusinessFacts.professionalTitle + " (porezni savjetnik)",
-          "Država dodjele: Austrija",
-          "Profesionalna skupina prema austrijskom Wirtschaftstreuhandberufsgesetzu 2017 (WTBG 2017)"
-        ]
-      },
-      {
-        "title": "Članstvo",
-        "items": [
-          verifiedBusinessFacts.professionalBody,
-          "Schönbrunner Straße 222-228 / Stiege 1 / 6. OG",
-          "1120 Wien",
-          "www.ksw.or.at"
-        ]
-      },
-      {
-        "title": "Nadzorno tijelo",
-        "items": [
-          verifiedBusinessFacts.professionalBody
-        ]
-      },
-      {
-        "title": "Primjenjivi profesionalni propisi",
-        "items": [
-          "Wirtschaftstreuhandberufsgesetz 2017 (WTBG 2017)",
-          "Wirtschaftstreuhandberufs-Ausübungsrichtlinie (WT-ARL)",
-          "Profesionalna pravila KSW-a",
-          "Dostupno na: www.ksw.or.at"
+          "Strukovno ovlaštenje: Bilanzbuchhalter prema BiBuG-u, javno imenovan",
+          "Nadležno tijelo: predsjednik Austrijske gospodarske komore, ured za ovlaštenja Bilanzbuchhaltung, Wiedner Hauptstraße 63, 1045 Beč",
+          "Obrt: Unternehmensberatung; nadležno obrtno tijelo treba potvrditi",
+          "Članstvo u komori: WKO Wien, Fachgruppe UBIT",
+          "Primjenjivi zakoni: BiBuG i GewO; dostupni na https://www.ris.bka.gv.at"
         ]
       },
       {
@@ -110,7 +90,7 @@ export const legalPages = [
   {
     "path": "/hr/pravila-privatnosti",
     "title": "Pravila privatnosti | MINO Consulting KG",
-    "metaDescription": "Pravila privatnosti društva MINO Consulting KG u Beču: kontakt i postavke privatnosti. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).",
+    "metaDescription": "Pravila privatnosti društva MINO Consulting KG u Beču: kontakt, upiti e-poštom i postavke privatnosti. Informacije na njemačkom i hrvatskom (BKS).",
     "h1": "Pravila privatnosti",
     "intro": "Ove informacije opisuju tehničku obradu podataka pri pristupu i kontaktu s društvom MINO Consulting KG.",
     "tableOfContentsTitle": "Sadržaj",
@@ -193,7 +173,7 @@ export const legalPages = [
       {
         "title": "12. Vanjske poveznice",
         "paragraphs": [
-          "Vanjske poveznice vode, primjerice, na Google Maps ili KSW. Veza s tim pružateljem nastaje kada otvorite poveznicu. Zatim vrijede njegove informacije o privatnosti."
+          "Vanjske poveznice vode, primjerice, na Google Maps. Veza s tim pružateljem nastaje kada otvorite poveznicu. Zatim vrijede njegove informacije o privatnosti."
         ]
       },
       {

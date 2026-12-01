@@ -1,8 +1,3 @@
-/* NOTE: Firmenbuch Geschäftszweig is currently registered as
-   "Unternehmensberatung". Steuerberatung services are legally
-   provided based on the principal's KSW credential. Consider
-   updating the Firmenbuch entry to add Steuerberatung at next
-   Notar appointment. Not blocking for website launch. */
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   getPageByPath,
@@ -183,7 +178,7 @@ function ImageSlot({ src, alt, width, height, className = '', ...imgProps }) {
   );
 }
 
-const germanTerms = /(Finanzamt|FinanzOnline|Arbeitnehmerveranlagung|Kleinunternehmer|Steuerberater|WTBG 2017|WT-ARL|Liebhaberei|WEG)/g;
+const germanTerms = /(Finanzamt|FinanzOnline|Arbeitnehmerveranlagung|Kleinunternehmer|Liebhaberei|WEG)/g;
 
 function LocalizedText({ text, language }) {
   if (language !== 'hr' || !germanTerms.test(text)) {
@@ -679,7 +674,7 @@ export function HeroTrust({ t, reviewData }) {
   const publishedReviews = getPublishedReviews(reviewData);
   const items = [
     ...(publishedReviews ? [{ icon: 'star', text: reviewRatingText(publishedReviews, t.reviews) }] : []),
-    { icon: 'briefcase', text: `${verifiedBusinessFacts.principalNameAsCurrentlyPublished}, ${verifiedBusinessFacts.professionalTitle}` },
+    { icon: 'briefcase', text: `${verifiedBusinessFacts.principalName}, ${verifiedBusinessFacts.professionalTitle}` },
     { icon: 'check', text: t.hero.languages },
     { icon: 'map', text: OFFICE_ADDRESS },
   ].slice(0, 3);

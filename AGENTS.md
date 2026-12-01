@@ -4,7 +4,7 @@ Single instruction file for Claude Code and Codex. Do not add a CLAUDE.md.
 
 ## Project
 
-Bilingual (German/Croatian) marketing site for MINO Consulting KG, a tax adviser and accounting office in 1170 Wien. It is a Vite + React site deployed to GitHub Pages under `/minoconsult/`. The postbuild chain renders all 18 routes to HTML with React DOM Server, then adds route metadata, canonical, hreflang, one linked JSON-LD graph and a short `<noscript>` note. The browser hydrates that markup. Its job is to turn local search visitors into appointment requests, using only verified facts. Make scoped, incremental changes; do not rebuild the site from scratch. Internal audits and review notes are in `docs/internal/`.
+Bilingual (German/Croatian) marketing site for MINO Consulting KG, a bookkeeping and business consulting office in 1170 Wien. It is a Vite + React site deployed to GitHub Pages under `/minoconsult/`. The postbuild chain renders all 18 routes to HTML with React DOM Server, then adds route metadata, canonical, hreflang, one linked JSON-LD graph and a short `<noscript>` note. The browser hydrates that markup. Its job is to turn local search visitors into appointment requests, using only verified facts. Make scoped, incremental changes; do not rebuild the site from scratch. Internal audits and review notes are in `docs/internal/`.
 
 ## Commands
 

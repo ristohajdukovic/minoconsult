@@ -61,10 +61,10 @@ try {
     {
       path: '/',
       language: 'de',
-      heroTitle: 'Steuerberatung und Buchhaltung in Wien',
+      heroTitle: 'Bilanzbuchhaltung in Wien',
       heroBody: homeContentByLanguage.de.hero.body,
-      role: 'Steuerberater',
-      aboutSummary: 'Er berät Privatpersonen und Unternehmen zu Buchhaltung und Steuerfragen.',
+      role: 'Geschäftsführer',
+      aboutSummary: 'Er ist Geschäftsführer der MINO Consulting KG.',
       legalPath: '/minoconsult/impressum/',
       hours: formatMeetingHours('de'),
       languages: 'Deutsch und Kroatisch (BKS)',
@@ -72,10 +72,10 @@ try {
     {
       path: '/hr/',
       language: 'hr',
-      heroTitle: 'Porezno savjetovanje i knjigovodstvo u Beču',
+      heroTitle: 'Računovodstvo u Beču',
       heroBody: homeContentByLanguage.hr.hero.body,
-      role: 'Steuerberater (porezni savjetnik)',
-      aboutSummary: 'Savjetuje privatne osobe i poduzeća o knjigovodstvu i poreznim pitanjima.',
+      role: 'direktor (Geschäftsführer)',
+      aboutSummary: 'Direktor je društva MINO Consulting KG.',
       legalPath: '/minoconsult/hr/impressum/',
       hours: formatMeetingHours('hr'),
       languages: 'njemački i hrvatski (BKS)',
@@ -111,7 +111,7 @@ try {
 
     const about = mobilePage.locator('#about');
     check(await about.locator('.about-eyebrow').count() === 0, `${language.path} About has no eyebrow label`);
-    check(await about.locator('h2').filter({ hasText: /^Mag\. Tomislav Siketic$/ }).count() === 1, `${language.path} About heading names Mag. Tomislav Siketic`);
+    check(await about.locator('h2').filter({ hasText: /^Tomislav Siketic$/ }).count() === 1, `${language.path} About heading uses the client's name`);
     check(await about.locator('.principal-role').filter({ hasText: new RegExp(`^${language.role.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).count() === 1, `${language.path} About role is correctly localized`);
     check(await about.getByText(language.aboutSummary, { exact: true }).count() === 1, `${language.path} About uses the concise verified service summary`);
     check(await about.locator('.about-facts').count() === 0, `${language.path} About contains no duplicated address or language facts`);

@@ -42,7 +42,7 @@ try {
     check(html.includes(fixture.profileUrl) && html.includes(t.reviews.all), `${language}: fixture links to its source`);
     check(html.includes('target="_blank"') && html.includes('rel="noopener noreferrer"') && html.includes(t.meta.newWindow), `${language}: review source link announces its new window safely`);
     const trust = renderToStaticMarkup(React.createElement(HeroTrust, { t, reviewData: fixture }));
-    check((trust.match(/<li>/g) ?? []).length === 3 && trust.indexOf('4,5') < trust.indexOf('Mag.'), `${language}: enabled rating is first in the three-item trust row`);
+    check((trust.match(/<li>/g) ?? []).length === 3 && trust.indexOf('4,5') < trust.indexOf('Tomislav Siketic'), `${language}: enabled rating precedes the principal in the three-item trust row`);
   }
 } finally { await ssr.close(); }
 check(getPublishedReviews(reviews) === null && getPublishedReviews({ ...fixture, enabled: false }) === null, 'Disabled records cannot leak into either component');

@@ -16,7 +16,7 @@ export default {
         display: ['"Source Serif 4"', 'Georgia', '"Times New Roman"', 'serif'],
       },
       boxShadow: {
-        soft: '0 18px 50px rgba(10, 28, 26, 0.10)',
+        soft: 'var(--shadow-soft)',
       },
     },
   },

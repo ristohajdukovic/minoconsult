@@ -30,13 +30,15 @@ The body measure is `--measure-copy: 44rem` (about 70 characters at the body fon
 | Card and actions | `--card-padding`, `--button-height`, `--button-padding-inline`, `--input-height` | 24px; 44px; 24px; 44px |
 | Icons | `--icon-size` | 24px |
 | Radii | `--radius-control`, `--radius-panel` | 6px / 8px |
+| Sizing roles | `--hero-min-block-size`, `--measure-*`, `--map-block-size-*`, `--brand-logo-*`, `--control-min-height`, `--input-height`, `--button-height*`, `--footer-*` | Named hero, copy, media, logo, control and footer geometry |
+| Strokes and motion | `--border-width-*`, `--focus-outline-*`, `--header-backdrop-blur`, `--mobile-menu-motion-offset` | Shared stroke, focus, blur and state-transition values |
 
 ## One-off values and near-duplicates found
 
-The initial inventory found raw type declarations at 12px, 0.75rem, 0.8125rem, 0.875rem, 0.95rem, 1rem, 1.125rem, and 2rem, plus local line heights 1.2, 1.35, 1.4, 1.45, 1.5, and 1.55. These were consolidated under shared type roles; all body-sized text remains at least 16px. Raw spacing included 0.15rem, 0.3rem, 0.4rem, 0.45rem, 0.55rem, 0.65rem, and 1.25rem, plus four distinct spacing clamps. Declarations now use 4px-based tokens or named fluid role tokens. Geometry values such as 18/20/24rem map heights, 25/32/36/38/40rem measures, logo widths and 2.5/2.75/3.5rem controls remain candidates for named sizing tokens as they are touched.
+The initial inventory found type declarations at 12px, 0.75rem, 0.8125rem, 0.875rem, 0.95rem, 1rem, 1.125rem and 2rem, plus line heights 1.2, 1.35, 1.4, 1.45, 1.5 and 1.55. These now use shared type roles; body copy remains at least 16px. Raw spacing included 0.15rem, 0.3rem, 0.4rem, 0.45rem, 0.55rem, 0.65rem and 1.25rem, plus four different spacing clamps. Those declarations now use 4px-based tokens or named fluid role tokens; the former 1.25rem form-list indent now uses the 24px spacing token. The former 18/20/24rem map heights, 25/32/36/38/40/44rem measures, logo widths, 2.5/2.75/3.5rem controls, outline strokes, borders and header blur now use named sizing or stroke tokens.
 
-Tailwind utilities use the default 4px spacing scale and shared component classes. The review found no separately configured Tailwind spacing scale; `tailwind.config.js` only extends colors, fonts and shadows. Tailwind `w-*`, `h-*`, `text-*`, `rounded-*`, `leading-*`, `tracking-*` and arbitrary-value classes are captured by the class inventory and will be subject to the same named-role checks as component CSS.
+Tailwind utilities use the default spacing scale and shared component classes. `tailwind.config.js` uses the CSS shadow token and extends colors and fonts. The validator rejects raw `px` or `rem` declarations outside `:root`, raw physical dimensions in arbitrary utilities, and unlisted media-query breakpoints. Default Tailwind utility classes remain subject to the computed-style checks across routes and viewport widths.
 
 ## Exceptions
 
-1px borders and focus outlines, percentage/circle radii, 100%/auto/fit-content sizing, viewport/safe-area calculations, image aspect ratios, and the 320px minimum supported viewport are geometry or browser constraints, not spacing-scale values. Keep them commented at the declaration or in `docs/internal/SPACING_TOKEN_EXCEPTIONS.md` when they cannot use a role token.
+No raw `px` or `rem` declarations remain outside token rules in `src/index.css` or the standalone 404 stylesheet. The only approved raw CSS dimensions are the seven `@media` breakpoints listed in `docs/internal/SPACING_TOKEN_EXCEPTIONS.md`; the validator checks them. Percentages, `auto`, `fit-content`, viewport units, safe-area insets, image aspect ratios and `ch` measures remain intrinsic layout values rather than spacing tokens.

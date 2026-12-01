@@ -57,6 +57,14 @@ try {
       await page.locator('main h1').first().waitFor();
       check(Boolean(response?.ok()), `${route} responds at ${width}x${height}`);
       check(!(await hasHorizontalOverflow(page)), `${route} has no horizontal overflow at ${width}x${height}`);
+      const legalSectionsInside = await page.locator('.legal-section').evaluateAll((sections) => sections.every((section) => {
+        const rect = section.getBoundingClientRect();
+        const heading = section.querySelector('h2');
+        return rect.left >= -1
+          && rect.right <= document.documentElement.clientWidth + 1
+          && (!heading || heading.scrollWidth <= heading.clientWidth + 1);
+      }));
+      check(legalSectionsInside, `${route} legal cards and headings fit within ${width}px`);
       const routeGutter = await page.locator('.section-shell').first().evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingLeft));
       check(routeGutter >= 20, `${route} retains at least the configured minimum gutter at ${width}px`);
       const footerInside = await page.locator('.footer-contact-list').evaluate((element) => {
@@ -76,7 +84,9 @@ try {
       const style = await page.evaluate(() => {
         const tuple = (element, properties) => properties.map((property) => getComputedStyle(element)[property]).join('|');
         return {
-          h2: [...document.querySelectorAll('main h2')].map((element) => tuple(element, ['fontSize', 'fontWeight', 'lineHeight', 'marginBlockStart', 'marginBlockEnd'])),
+          // Service-info labels are semantic H2s with their own compact 14px label role,
+          // asserted separately in test-focused-refinements.mjs.
+          h2: [...document.querySelectorAll('main h2:not(.seo-info-heading)')].map((element) => tuple(element, ['fontSize', 'fontWeight', 'lineHeight', 'marginBlockStart', 'marginBlockEnd'])),
           body: [...document.querySelectorAll('main p')]
             .filter((element) => !element.matches('.hero-lead,.contact-cta-body,.service-row p') && getComputedStyle(element).fontSize === getComputedStyle(document.body).fontSize)
             .map((element) => tuple(element, ['fontSize', 'fontWeight', 'lineHeight'])),

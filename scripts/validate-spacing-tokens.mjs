@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import postcss from 'postcss';
 
 const css = await readFile('src/index.css', 'utf8');
@@ -12,6 +13,9 @@ const typeProperties = new Set(['font-size', 'line-height', 'font-weight', 'lett
 cssRoot.walkRules((rule) => {
   if (rule.selector === ':root') return;
   rule.walkDecls((declaration) => {
+    if (/\d+(?:\.\d+)?(?:rem|px)\b/i.test(declaration.value)) {
+      failures.push(`Raw CSS dimension outside :root tokens at line ${declaration.source.start.line}: ${declaration.prop}: ${declaration.value}`);
+    }
     if (spacingProperties.has(declaration.prop) && !declaration.value.includes('var(--') && /(?:\d+(?:\.\d+)?(?:rem|px)|clamp\()/i.test(declaration.value)) {
       failures.push(`Raw spacing value outside :root tokens at line ${declaration.source.start.line}: ${declaration.prop}: ${declaration.value}`);
     }
@@ -21,8 +25,61 @@ cssRoot.walkRules((rule) => {
   });
 });
 
-for (const match of css.matchAll(/(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap)-\[[^\]]*(?:rem|px)[^\]]*\]/g)) {
-  failures.push(`Raw arbitrary spacing utility is not allowed: ${match[0]}`);
+cssRoot.walkAtRules('apply', (rule) => {
+  for (const match of rule.params.matchAll(/[\w:-]+-\[[^\]\r\n]*(?:rem|px)[^\]\r\n]*\]/g)) {
+    failures.push(`Raw arbitrary Tailwind value is not allowed: ${match[0]}`);
+  }
+});
+
+const approvedMediaBreakpoints = new Set(['359px', '639px', '640px', '700px', '767px', '1024px', '1280px']);
+cssRoot.walkAtRules('media', (rule) => {
+  for (const match of rule.params.matchAll(/\d+(?:\.\d+)?(?:px|rem)\b/gi)) {
+    if (!approvedMediaBreakpoints.has(match[0])) failures.push(`Unlisted media-query breakpoint: ${match[0]}`);
+  }
+});
+
+const fallbackHtml = await readFile('public/404.html', 'utf8');
+const fallbackCss = fallbackHtml.split('<style>')[1]?.split('</style>')[0];
+if (!fallbackCss) failures.push('public/404.html has no self-contained stylesheet.');
+else {
+  const fallbackRoot = postcss.parse(fallbackCss);
+  fallbackRoot.walkRules((rule) => {
+    if (rule.selector === ':root') return;
+    rule.walkDecls((declaration) => {
+      if (/\d+(?:\.\d+)?(?:rem|px)\b/i.test(declaration.value)) {
+        failures.push(`Raw 404 CSS dimension outside its token rule: ${declaration.prop}: ${declaration.value}`);
+      }
+    });
+  });
+  fallbackRoot.walkAtRules('media', (rule) => {
+    for (const match of rule.params.matchAll(/\d+(?:\.\d+)?(?:px|rem)\b/gi)) {
+      if (!approvedMediaBreakpoints.has(match[0])) failures.push(`Unlisted 404 media-query breakpoint: ${match[0]}`);
+    }
+  });
+}
+
+async function sourceFilesUnder(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await sourceFilesUnder(path));
+    else files.push(path);
+  }
+  return files;
+}
+
+for (const path of await sourceFilesUnder(resolve('src'))) {
+  if (!/\.(?:js|jsx|ts|tsx)$/i.test(path)) continue;
+  const source = await readFile(path, 'utf8');
+  for (const match of source.matchAll(/[\w:-]+-\[[^\]\r\n]*(?:rem|px)[^\]\r\n]*\]/g)) {
+    failures.push(`${path}: raw arbitrary class or dimension value is not allowed: ${match[0]}`);
+  }
+}
+
+const tailwindConfig = await readFile('tailwind.config.js', 'utf8');
+if (/\d+(?:\.\d+)?(?:rem|px)\b/i.test(tailwindConfig)) {
+  failures.push('tailwind.config.js contains a raw physical dimension instead of a shared CSS token.');
 }
 
 const spacingVariables = [...css.matchAll(/(--(?:space|page-gutter|section-space|content-gap|column-gap|prose-gap|heading-gap|action-gap|footer-space)[\w-]*)\s*:/g)]
@@ -36,6 +93,10 @@ for (const required of [
   '--space-1', '--space-2', '--space-3', '--space-4', '--space-5', '--space-6', '--space-7', '--space-8', '--space-9', '--space-10', '--space-11',
   '--page-gutter-inline', '--section-space-compact', '--section-space-default', '--section-space-generous',
   '--column-gap-default', '--column-gap-wide', '--container-wide', '--container-default', '--container-prose', '--container-narrow',
+  '--type-h1-size', '--type-h2-size', '--type-h3-size', '--type-lead-size', '--type-body-size', '--type-small-size', '--type-label-size',
+  '--hero-min-block-size', '--measure-hero-copy', '--measure-hero-copy-wide', '--map-block-size-mobile', '--map-block-size-tablet', '--map-block-size-desktop',
+  '--card-padding', '--button-height', '--button-height-large', '--input-height', '--icon-size', '--radius-control', '--radius-panel',
+  '--border-width-thin', '--focus-outline-width', '--focus-outline-offset',
 ]) {
   if (!css.includes(`${required}:`)) failures.push(`Required layout token is missing: ${required}`);
 }

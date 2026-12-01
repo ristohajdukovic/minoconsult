@@ -10,6 +10,7 @@ const iconPaths = {
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>,
   file: <><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></>,
   lock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></>,
+  lightbulb: <><path d="M9 18h6M10 21h4M8 14a7 7 0 1 1 8 0c-.7.7-1 1.4-1 2H9c0-.6-.3-1.3-1-2Z" /></>,
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
   map: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
   phone: <path d="M8.2 3.8 10 8.2 7.8 10a15 15 0 0 0 6.2 6.2l1.8-2.2 4.4 1.8v3a2 2 0 0 1-2 2C10 20.3 3.7 14 3.2 5.8a2 2 0 0 1 2-2Z" />,

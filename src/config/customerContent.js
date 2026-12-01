@@ -8,12 +8,6 @@ export const customerContent = Object.freeze({
   // Keep null while the GitHub Pages origin in .env.production remains canonical.
   productionDomain: null,
   media: Object.freeze({
-    heroImage: Object.freeze({
-      path: null,
-      width: 1400,
-      height: 933,
-      alt: emptyLocalizedValue(),
-    }),
     adviserPortrait: Object.freeze({
       path: null,
       width: 1280,

@@ -1,4 +1,5 @@
 import { access, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { realpathSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -28,6 +29,7 @@ const { build, loadEnv } = await import('vite');
 const failures = [];
 const checks = [];
 const distDir = resolve('dist');
+const projectRoot = process.platform === 'win32' ? realpathSync.native(process.cwd()) : process.cwd();
 const env = loadEnv('production', process.cwd(), '');
 const SITE_BASE_URL = resolveSiteUrl(env, { production: true });
 const usesProjectPages = SITE_BASE_URL.includes('ristohajdukovic.github.io/minoconsult');
@@ -164,7 +166,7 @@ async function createDevelopmentHydrationFixture() {
   try {
     const base = deploymentBase ? `${deploymentBase}/` : '/';
     await build({
-      root: process.cwd(),
+      root: projectRoot,
       mode: 'development',
       base,
       logLevel: 'error',

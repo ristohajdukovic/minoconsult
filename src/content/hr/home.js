@@ -26,8 +26,15 @@ const home = {
   },
   hero: {
     title: 'Porezno savjetovanje i knjigovodstvo u Beču',
-    body: 'Pripremamo Arbeitnehmerveranlagung (ponovni obračun poreza na plaću za zaposlene u Austriji za kalendarsku godinu), porezne prijave i vodimo knjigovodstvo. Za zaposlene i druge privatne osobe, male poduzetnike (Kleinunternehmer) i mala poduzeća u Beču. Mag. Tomislav Siketic savjetuje na ' + CONSULTATION_LANGUAGE_PHRASES.hr + '.',
+    body: 'Pripremamo Arbeitnehmerveranlagung (godišnji obračun poreza za zaposlene), porezne prijave i vodimo knjigovodstvo.',
+    languages: 'Savjetovanje na ' + CONSULTATION_LANGUAGE_PHRASES.hr,
   },
+  reviews: {
+    title: 'Recenzije', rating: '{rating} na Googleu · {count} recenzija', stars: '{rating} od 5 zvjezdica',
+    all: 'Sve recenzije na Googleu', source: 'Recenzije s Google poslovnog profila, stanje na dan {updatedAt}',
+  },
+  footer: { description: 'Porezno savjetovanje i knjigovodstvo u Beču', mapLink: 'Otvori u Google Mapsu' },
+  mobileAction: { label: 'Kontaktirajte nas', book: 'Zatražite prvi razgovor' },
   servicesIntro: {
     title: 'Usluge',
   },
@@ -55,7 +62,7 @@ const home = {
   ],
   about: {
     principalName: 'Mag. Tomislav Siketic',
-    principalRole: 'Porezni savjetnik',
+    principalRole: 'Steuerberater (porezni savjetnik)',
     summary: 'Savjetuje privatne osobe i poduzeća o knjigovodstvu i poreznim pitanjima.',
     legalLinkLabel: 'Strukovni i poslovni podaci u impresumu',
   },
@@ -75,7 +82,7 @@ const home = {
   contact: {
     title: 'Razgovarajmo o Vašem upitu',
     body: 'Navedite temu i željeni termin. Prije slanja provjerite pripremljenu e-poruku ili nas nazovite.',
-    hoursLabel: 'Vrijeme za sastanke', languagesLabel: 'Jezici',
+    hoursLabel: 'Vrijeme za sastanke', languagesLabel: 'Jezici', officePhoneLabel: 'Fiksni telefon',
     cards: [
       { icon: 'mail', label: 'E-pošta', value: CONTACT_EMAIL },
       { icon: 'phone', label: 'Ured', value: OFFICE_PHONE },

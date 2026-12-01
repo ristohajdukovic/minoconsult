@@ -1,3 +1,4 @@
+import { HERO_IMAGE } from '../src/config/heroImage.js';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { allPages, homeContentByLanguage } from '../src/config/routes.js';
@@ -9,7 +10,6 @@ import {
   CONSULTATION_LANGUAGE_PHRASES,
   CONTACT_EMAIL,
   formatMeetingHours,
-  HERO_IMAGE_PATH,
   MEETING_HOURS,
   MOBILE_PHONE,
   OFFICE_ADDRESS,
@@ -79,7 +79,7 @@ for (const language of ['de', 'hr']) {
     : [/\bweb[\s-]?stranica\b/i, /\bstranica\b/i];
   check(selfReferencePatterns.every((pattern) => !pattern.test(languageCopy)), `${language} content has no website or page self-reference`);
   check(home.hero.eyebrow == null && typeof home.hero.title === 'string' && Boolean(home.hero.body) && home.hero.note == null, `${language} hero has a plain H1 and no duplicate booking caveat`);
-  check(!HERO_IMAGE_PATH || Boolean(getApprovedImage('heroImage', language)?.alt), `${language} approved hero photography requires localized alt text`);
+  check(Boolean(HERO_IMAGE.alt[language] && HERO_IMAGE.width > 0 && HERO_IMAGE.height > 0), `${language} hero artwork requires localized alt text and intrinsic dimensions`);
   check(home.about.eyebrow == null && Boolean(home.about.principalName && home.about.principalRole && home.about.summary), `${language} About section uses the adviser hierarchy without an eyebrow label`);
   check(home.about.facts == null && home.about.factsLabel == null, `${language} About keeps contact facts in the shared contact card only`);
   check(home.clientFit == null && home.localServices == null, `${language} home has no client-fit cards or secondary services row`);
@@ -182,7 +182,7 @@ check(builtHtml.length > 0, 'Generated route HTML exists before checking for unc
 check(builtHtml.every((path) => !/\bTODO_CLIENT\b/.test(readFileSync(path, 'utf8'))), 'TODO_CLIENT never reaches generated route HTML');
 
 for (const [label, path] of [
-  ['hero image', HERO_IMAGE_PATH],
+  ['hero image', HERO_IMAGE.src],
   ['adviser portrait', ADVISER_PORTRAIT_PATH],
   ['social image', customerContent.media.socialImage.path],
 ]) {

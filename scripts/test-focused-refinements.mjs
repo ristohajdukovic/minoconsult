@@ -3,7 +3,7 @@ import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { MAP_EXTERNAL_URL, MEETING_HOURS, OFFICE_ADDRESS, OFFICE_PHONE_HREF, formatMeetingHours } from '../src/config/site.js';
 import { filterPublishedServices, services } from '../src/config/services.js';
-import { servicePagesByLanguage } from '../src/config/routes.js';
+import { homeContentByLanguage, servicePagesByLanguage } from '../src/config/routes.js';
 
 const deploymentBase = '/minoconsult';
 const failures = [];
@@ -62,7 +62,7 @@ try {
       path: '/',
       language: 'de',
       heroTitle: 'Steuerberatung und Buchhaltung in Wien',
-      heroBody: 'Wir übernehmen Ihre Arbeitnehmerveranlagung, Steuererklärung und Buchhaltung. Für Privatpersonen, Kleinunternehmer und kleine Unternehmen in Wien. Mag. Tomislav Siketic berät Sie auf Deutsch und Kroatisch (BKS).',
+      heroBody: homeContentByLanguage.de.hero.body,
       role: 'Steuerberater',
       aboutSummary: 'Er berät Privatpersonen und Unternehmen zu Buchhaltung und Steuerfragen.',
       legalPath: '/minoconsult/impressum/',
@@ -73,7 +73,7 @@ try {
       path: '/hr/',
       language: 'hr',
       heroTitle: 'Porezno savjetovanje i knjigovodstvo u Beču',
-      heroBody: 'Pripremamo Arbeitnehmerveranlagung (ponovni obračun poreza na plaću za zaposlene u Austriji za kalendarsku godinu), porezne prijave i vodimo knjigovodstvo. Za zaposlene i druge privatne osobe, male poduzetnike (Kleinunternehmer) i mala poduzeća u Beču. Mag. Tomislav Siketic savjetuje na njemačkom i hrvatskom (BKS).',
+      heroBody: homeContentByLanguage.hr.hero.body,
       role: 'Porezni savjetnik',
       aboutSummary: 'Savjetuje privatne osobe i poduzeća o knjigovodstvu i poreznim pitanjima.',
       legalPath: '/minoconsult/hr/impressum/',
@@ -89,30 +89,19 @@ try {
     check(await hero.getByText(language.heroBody, { exact: true }).count() === 1, `${language.path} hero uses the approved supporting copy`);
     check(await hero.getByRole('link', { name: language.path === '/' ? 'Erstgespräch anfragen' : 'Zatražite prvi razgovor' }).count() === 1, `${language.path} hero retains its primary inquiry CTA`);
     check((await hero.locator('.hero-actions a[href^="tel:"]').getAttribute('href')) === OFFICE_PHONE_HREF, `${language.path} hero call CTA retains the office phone link`);
-    check(await hero.locator('.image-slot, .image-slot-placeholder').count() === 0, `${language.path} hero renders no image frame while photography is pending`);
+    check(await hero.locator('picture img').count() === 1 && await hero.locator('picture img').evaluate((image) => image.complete && image.naturalWidth > 0), `${language.path} hero renders a loaded image rather than an empty frame`);
     check(await hero.locator('img[src*="mino-office-consultation-placeholder"]').count() === 0, `${language.path} hero renders no consultation placeholder`);
-    const card = hero.locator('.hero-contact-card');
-    check(await card.count() === 1, `${language.path} hero renders the contact card`);
-    check(await card.evaluate((element) => element.tagName === 'ASIDE'
-      && Boolean(element.getAttribute('aria-label'))
-      && element.querySelector('dl')?.querySelectorAll('dt').length > 0
-      && element.querySelectorAll('dl > div').length === element.querySelectorAll('dt').length
-      && element.querySelectorAll('dl dd').length === element.querySelectorAll('dt').length), `${language.path} contact card keeps its labelled description-list semantics`);
-    check((await card.locator('a[href^="tel:"]').getAttribute('href')) === OFFICE_PHONE_HREF, `${language.path} contact card links the office phone`);
-    check((await card.locator('a[href^="mailto:"]').getAttribute('href')) === 'mailto:office@mino-consulting.at', `${language.path} contact card links the email`);
-    check(await card.getByText(OFFICE_ADDRESS, { exact: true }).count() === 1, `${language.path} contact card shows the address`);
-    check(await card.getByText(language.hours, { exact: true }).count() === 1, `${language.path} contact card shows the localized meeting hours`);
-    check(await card.getByText(language.languages, { exact: true }).count() === 1, `${language.path} contact card shows the localized languages`);
-    check(await hero.locator('.hero-copy').evaluate((copy) => Boolean(copy.compareDocumentPosition(document.querySelector('.hero-contact-card')) & Node.DOCUMENT_POSITION_FOLLOWING)), `${language.path} mobile order keeps copy and CTAs before the contact card`);
-    const stacked = await mobilePage.evaluate(() => document.querySelector('.hero-contact-card').getBoundingClientRect().top >= document.querySelector('.hero-copy').getBoundingClientRect().bottom - 1);
-    check(stacked, `${language.path} contact card stacks below the hero text at 390px`);
+    check(await hero.locator('.hero-contact-card').count() === 0, `${language.path} home hero removes its contact card`);
+    check(await hero.locator('.hero-copy').evaluate((copy) => Boolean(copy.compareDocumentPosition(document.querySelector('.hero-visual')) & Node.DOCUMENT_POSITION_FOLLOWING)), `${language.path} mobile order keeps copy and CTAs before the image`);
+    const stacked = await mobilePage.evaluate(() => document.querySelector('.hero-visual').getBoundingClientRect().top >= document.querySelector('.hero-copy').getBoundingClientRect().bottom - 1);
+    check(stacked, `${language.path} hero image stacks below the text at 390px`);
 
     const servicesSection = mobilePage.locator('#services');
     const expectedServiceCardCount = filterPublishedServices(services).filter((service) => service[language.language].homeCardTextKey).length;
     check(await servicesSection.locator('.service-row').count() === expectedServiceCardCount, `${language.path} renders registry-published primary service rows`);
     check(await servicesSection.locator('.service-number-rail, .service-editorial-mobile-number').count() === 0, `${language.path} renders no giant service numbers`);
     check(await servicesSection.locator('.service-secondary-nav').count() === 0, `${language.path} has no extra secondary services row`);
-    check(await servicesSection.locator('.service-row small').evaluateAll((labels) => labels.every((label) => {
+    check(await servicesSection.locator('.service-row h3').evaluateAll((labels) => labels.every((label) => {
       const style = getComputedStyle(label);
       return style.textTransform === 'none' && (style.letterSpacing === 'normal' || Number.parseFloat(style.letterSpacing) === 0);
     })), `${language.path} service labels are sentence case without letter-spacing`);
@@ -130,6 +119,20 @@ try {
     check(await about.locator('.image-slot, .image-slot-placeholder').count() === 0, `${language.path} missing portrait renders no image frame`);
     check(await about.locator('img[src*="/images/team/"]').count() === 0, `${language.path} About makes no team-image request while portrait configuration is empty`);
     check(await about.locator('.founder-placeholder, .tag-pill').count() === 0, `${language.path} About removes placeholder and badge decoration wrappers`);
+    await openPage(mobilePage, servicePagesByLanguage[language.language][0].path);
+    const card = mobilePage.locator('#top .hero-contact-card');
+    check(await card.count() === 1, `${language.path} service hero keeps its contact card`);
+    check(await card.evaluate((element) => element.tagName === 'ASIDE'
+      && Boolean(element.getAttribute('aria-label'))
+      && element.querySelector('dl')?.querySelectorAll('dt').length > 0
+      && element.querySelectorAll('dl > div').length === element.querySelectorAll('dt').length
+      && element.querySelectorAll('dl dd').length === element.querySelectorAll('dt').length), `${language.path} contact card keeps its labelled description-list semantics`);
+    check((await card.locator('a[href^="tel:"]').getAttribute('href')) === OFFICE_PHONE_HREF, `${language.path} contact card links the office phone`);
+    check((await card.locator('a[href^="mailto:"]').getAttribute('href')) === 'mailto:office@mino-consulting.at', `${language.path} contact card links the email`);
+    check(await card.getByText(OFFICE_ADDRESS, { exact: true }).count() === 1, `${language.path} contact card shows the address`);
+    check(await card.getByText(language.hours, { exact: true }).count() === 1, `${language.path} contact card shows the localized meeting hours`);
+    check(await card.getByText(language.languages, { exact: true }).count() === 1, `${language.path} contact card shows the localized languages`);
+
   }
   await mobileContext.close();
 
@@ -138,10 +141,10 @@ try {
   await openPage(desktopPage, '/');
   const heroSplit = await desktopPage.evaluate(() => {
     const copy = document.querySelector('.hero-copy').getBoundingClientRect();
-    const card = document.querySelector('.hero-contact-card').getBoundingClientRect();
+    const card = document.querySelector('.hero-visual').getBoundingClientRect();
     return card.left >= copy.right - 1 && card.top < copy.bottom;
   });
-  check(heroSplit, 'Desktop hero places text left and the contact card right');
+  check(heroSplit, 'Desktop hero places text left and the image right');
   const accentStyles = await desktopPage.evaluate(() => ({
     accentToken: getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim().toLowerCase(),
     hoverAccentToken: getComputedStyle(document.documentElement).getPropertyValue('--color-hover-accent').trim().toLowerCase(),
@@ -186,7 +189,7 @@ try {
     sectionBracket: getComputedStyle(document.querySelector('.section-spacious > .section-shell'), '::after').content,
   }));
   check(refinementStyles.bodySurface === 'rgb(255, 255, 255)', 'The page background is white');
-  check(['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'].includes(refinementStyles.heroSurface), 'Hero sits on the white page background');
+  check(refinementStyles.heroSurface === 'rgb(244, 240, 231)', 'Hero uses the existing soft surface token');
   check(refinementStyles.servicesSurface === 'rgb(244, 240, 231)', 'Services use the single soft band');
   const distinctSurfaces = new Set(refinementStyles.sectionSurfaces.map((value) => (value === 'rgba(0, 0, 0, 0)' ? 'rgb(255, 255, 255)' : value)));
   check(distinctSurfaces.size <= 2 && !distinctSurfaces.has('rgb(222, 236, 230)'), 'Homepage uses at most two section backgrounds and no mint');

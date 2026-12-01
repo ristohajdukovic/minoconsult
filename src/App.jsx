@@ -32,6 +32,9 @@ import {
 } from './config/customerContent.js';
 import { verifiedBusinessFacts } from './config/verifiedBusinessFacts.js';
 import Icon from './components/Icon.jsx';
+import Reviews from './components/Reviews.jsx';
+import { HERO_IMAGE, heroImageSrcSet } from './config/heroImage.js';
+import { getPublishedReviews, reviewRatingText } from './config/reviews.js';
 import { FOCUSABLE_SELECTOR, lockBodyScroll } from './accessibility/dialog.js';
 import ConsentControlledMap from './privacy/ConsentControlledMap.jsx';
 
@@ -650,28 +653,37 @@ function renderLegalItem(item, language, newWindowText) {
 }
 
 function HeroVisual({ t }) {
-  const approvedHeroImage = getApprovedImage('heroImage', t.language);
   const [imageUnavailable, setImageUnavailable] = useState(false);
-  const hasApprovedHeroImage = Boolean(approvedHeroImage && !imageUnavailable);
-
-  useEffect(() => setImageUnavailable(false), [approvedHeroImage?.path]);
-
-  if (!hasApprovedHeroImage) return null;
+  if (imageUnavailable) return null;
+  const assetBase = import.meta.env.BASE_URL;
 
   return (
-    <div className="hero-visual">
-      <ImageSlot
+    <picture className="hero-visual">
+      <source type="image/webp" srcSet={heroImageSrcSet(assetBase, 'webp')} sizes={HERO_IMAGE.sizes} />
+      <img
         className="hero-visual-slot"
-        src={`${import.meta.env.BASE_URL}${approvedHeroImage.path.replace(/^\//, '')}`}
-        alt={approvedHeroImage.alt}
-        width={approvedHeroImage.width}
-        height={approvedHeroImage.height}
+        src={`${assetBase}${HERO_IMAGE.src.replace(/^\//, '')}`}
+        srcSet={heroImageSrcSet(assetBase, 'jpg')}
+        alt={HERO_IMAGE.alt[t.language]}
+        width={HERO_IMAGE.width}
+        height={HERO_IMAGE.height}
         fetchPriority="high"
-        sizes="(min-width: 1024px) 40vw, 100vw"
+        sizes={HERO_IMAGE.sizes}
         onError={() => setImageUnavailable(true)}
       />
-    </div>
+    </picture>
   );
+}
+
+export function HeroTrust({ t, reviewData }) {
+  const publishedReviews = getPublishedReviews(reviewData);
+  const items = [
+    ...(publishedReviews ? [{ icon: 'star', text: reviewRatingText(publishedReviews, t.reviews) }] : []),
+    { icon: 'briefcase', text: `${verifiedBusinessFacts.principalNameAsCurrentlyPublished}, ${verifiedBusinessFacts.professionalTitle}` },
+    { icon: 'check', text: t.hero.languages },
+    { icon: 'map', text: OFFICE_ADDRESS },
+  ].slice(0, 3);
+  return <ul className="hero-trust">{items.map((item) => <li key={item.icon}><Icon name={item.icon} size={20} strokeWidth={1.5} aria-hidden="true" /><span><LocalizedText text={item.text} language={t.language} /></span></li>)}</ul>;
 }
 
 function HeroContactCard({ t }) {
@@ -710,7 +722,7 @@ function HeroContactCard({ t }) {
 
 function Hero({ t, onBook }) {
   return (
-    <section id="top" className="hero-section">
+    <section id="top" className="hero-section home-hero">
       <div className="section-shell hero-layout">
         <div className="hero-copy">
           <h1>{t.hero.title}</h1>
@@ -728,13 +740,10 @@ function Hero({ t, onBook }) {
               {t.cta.call}
             </a>
           </div>
-
+          <p className="hero-schedule">{formatMeetingHours(t.language)} · {CONSULTATION_LANGUAGE_LABELS[t.language]}</p>
+          <HeroTrust t={t} />
         </div>
-
-        <div className="hero-aside">
-          <HeroVisual t={t} />
-          <HeroContactCard t={t} />
-        </div>
+        <HeroVisual t={t} />
       </div>
     </section>
   );
@@ -752,20 +761,18 @@ function Services({ t, language }) {
           {t.services.map((service) => {
             const headingId = `service-${service.id}-heading`;
             return (
-              <a
+              <article
                 key={service.id}
                 className="service-row"
-                href={getRouteHref(service.path)}
-                aria-labelledby={headingId}
               >
-                <small>{service.subtitle}</small>
-                <h3 id={headingId}>{service.title}</h3>
+                <Icon name={service.icon} size={24} strokeWidth={1.5} aria-hidden="true" />
+                <h3 id={headingId}><a href={getRouteHref(service.path)}>{service.title}</a></h3>
                 <p><LocalizedText text={service.body} language={language} /></p>
                 <span className="service-row-cta" aria-hidden="true">
                   {t.cta.learnMore}
                   <ArrowRight size={16} aria-hidden="true" />
                 </span>
-              </a>
+              </article>
             );
           })}
         </div>
@@ -1083,8 +1090,22 @@ function SiteFooter({ t, page, onPrivacySettings, copyrightYear }) {
               height="143"
               decoding="async"
             />
+            <p>{t.footer.description}</p>
             <p>{OFFICE_ADDRESS}</p>
           </div>
+
+          <nav className="footer-column footer-services" aria-label={t.nav[0].label}>
+            <small className="footer-label">{t.nav[0].label}</small>
+            <ul className="footer-link-list">
+              {servicePages.map((service) => (
+                <li key={service.path}>
+                  <a href={getRouteHref(service.path)} aria-current={service.path === page.path ? 'page' : undefined}>
+                    {service.footerLabel}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           <div className="footer-column">
             <small className="footer-label">{t.nav[2].label}</small>
@@ -1108,18 +1129,11 @@ function SiteFooter({ t, page, onPrivacySettings, copyrightYear }) {
             </dl>
           </div>
 
-          <nav className="footer-column" aria-label={t.nav[0].label}>
-            <small className="footer-label">{t.nav[0].label}</small>
-            <ul className="footer-link-list">
-              {servicePages.map((service) => (
-                <li key={service.path}>
-                  <a href={getRouteHref(service.path)} aria-current={service.path === page.path ? 'page' : undefined}>
-                    {service.footerLabel}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="footer-column footer-office">
+            <small className="footer-label">{t.footer.office}</small>
+            <p>{OFFICE_ADDRESS}</p>
+            <a href={MAP_EXTERNAL_URL} target="_blank" rel="noopener noreferrer" aria-label={`${t.footer.mapLink} (${t.meta.newWindow})`}>{t.footer.mapLink}</a>
+          </div>
 
           <nav className="footer-column" aria-label={legalLabel}>
             <small className="footer-label">{legalLabel}</small>
@@ -1142,6 +1156,61 @@ function SiteFooter({ t, page, onPrivacySettings, copyrightYear }) {
         </div>
       </div>
     </footer>
+  );
+}
+
+function MobileActionBar({ t, onBook, modalOpen }) {
+  const [ready, setReady] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  const barRef = useRef(null);
+  useEffect(() => {
+    setReady(true);
+    // Legal pages have an introduction, rather than a separate hero section.
+    const hero = document.querySelector('.legal-page > div:first-child') ?? document.querySelector('#top');
+    if (!hero) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      setPastHero(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return undefined;
+    const media = window.matchMedia('(max-width: 767px)');
+    const reserveSpace = () => {
+      const height = media.matches ? barRef.current?.getBoundingClientRect().height ?? 0 : 0;
+      document.documentElement.style.setProperty('--mobile-action-height', `${height}px`);
+      document.documentElement.classList.toggle('has-mobile-actions', media.matches);
+    };
+    const keepFocusVisible = () => {
+      const element = document.activeElement;
+      if (!media.matches || !pastHero || modalOpen || !(element instanceof HTMLElement) || barRef.current?.contains(element)) return;
+      const bottom = element.getBoundingClientRect().bottom;
+      const barTop = barRef.current?.getBoundingClientRect().top ?? window.innerHeight;
+      if (bottom > barTop - 8) window.scrollBy(0, bottom - barTop + 16);
+    };
+    const observer = new ResizeObserver(reserveSpace);
+    if (barRef.current) observer.observe(barRef.current);
+    reserveSpace();
+    keepFocusVisible();
+    document.addEventListener('focusin', keepFocusVisible);
+    media.addEventListener('change', reserveSpace);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('focusin', keepFocusVisible);
+      media.removeEventListener('change', reserveSpace);
+      document.documentElement.classList.remove('has-mobile-actions');
+      document.documentElement.style.removeProperty('--mobile-action-height');
+    };
+  }, [ready, pastHero, modalOpen]);
+
+  if (!ready) return null;
+  return (
+    <nav ref={barRef} className={`mobile-action-bar ${pastHero && !modalOpen ? 'is-visible' : ''}`} aria-label={t.mobileAction.label} aria-hidden={!pastHero || modalOpen} inert={!pastHero || modalOpen ? true : undefined}>
+      <a className="button-secondary" href={OFFICE_PHONE_HREF}>{t.cta.call}</a>
+      <BookingLink className="button-primary" trigger="mobile-action" onBook={onBook}>{t.mobileAction.book}</BookingLink>
+    </nav>
   );
 }
 
@@ -1244,12 +1313,14 @@ export default function App({ initialPath, copyrightYear }) {
             <>
               <Hero t={t} onBook={openBooking} />
               <Services t={t} language={page.language} />
+              <Reviews t={t} />
               <About t={t} />
               <FaqSection t={t} />
             </>
           )}
           <ContactCta t={t} onBook={openBooking} {...contactCta} />
         </main>
+        <MobileActionBar t={t} onBook={openBooking} modalOpen={modalOpen} />
         <SiteFooter t={t} page={page} onPrivacySettings={openPrivacySettings} copyrightYear={copyrightYear} />
       </div>
       {bookingOpen && (

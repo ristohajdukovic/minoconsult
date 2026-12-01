@@ -15,5 +15,7 @@
 | --- | --- |
 | Domain switch | Set `SITE_BASE_URL` in one place; verify canonical URLs, sitemap URLs, and JSON-LD follow it; update the privacy-text address; add redirects from the GitHub Pages address if possible. |
 | Search profiles | Set up Google Business Profile and Bing. |
+| Hero image | Replace hero placeholder image; update `src/config/heroImage.js`, bilingual alt text and all WebP/JPEG renditions. |
+| Reviews | Create/claim Google Business Profile, then fill `src/config/reviews.js` with approved static data and enable it. Never add Review or aggregateRating schema for the firm's own reviews. |
 | Language alternates | Check reciprocal `hreflang` on all routes. |
 | Indexing | Remove any launch-blocking `noindex` directive, if present. |

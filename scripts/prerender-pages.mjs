@@ -5,6 +5,7 @@ const { resolve } = await import('node:path');
 const { createServer } = await import('vite');
 const { allPages } = await import('../src/config/routes.js');
 const { publishedServices } = await import('../src/config/services.js');
+const { HERO_IMAGE, heroImageBuildNotice, heroImagePath, heroImageSrcSet } = await import('../src/config/heroImage.js');
 
 const distDir = resolve('dist');
 const indexFile = resolve(distDir, 'index.html');
@@ -36,7 +37,13 @@ try {
       throw new Error(`${page.path}: consent-gated Google Maps iframe appeared during prerender.`);
     }
 
-    const html = shell.replace(
+    // Measured desktop LCP is the hero picture. Limit the responsive preload
+    // to home pages and the two-column viewport; mobile discovers it normally.
+    const assetBase = vite.config.base;
+    const pageShell = page.kind === 'home'
+      ? shell.replace('</head>', `<link rel="preload" as="image" type="image/webp" media="(min-width: 1024px)" href="${assetBase}${heroImagePath(HERO_IMAGE.width, 'webp').slice(1)}" imagesrcset="${heroImageSrcSet(assetBase, 'webp')}" imagesizes="${HERO_IMAGE.sizes}" fetchpriority="high" /></head>`)
+      : shell;
+    const html = pageShell.replace(
       /<div id="root"><\/div>/i,
       `<div id="root" data-copyright-year="${copyrightYear}">${appHtml}</div>`,
     );
@@ -51,6 +58,7 @@ try {
 }
 
 console.log(`Prerendered ${allPages.length} routes with React DOM Server.`);
+if (heroImageBuildNotice()) console.info(heroImageBuildNotice());
 const servicesAwaitingScopeConfirmation = publishedServices.filter((service) => !service.scopeConfirmed);
 if (servicesAwaitingScopeConfirmation.length > 0) {
   console.info(`Notice: published services with scope awaiting confirmation: ${servicesAwaitingScopeConfirmation.map((service) => `${service.de.shortName} (${service.de.route}, ${service.hr.route})`).join('; ')}`);

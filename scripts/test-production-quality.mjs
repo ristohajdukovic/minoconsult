@@ -1,9 +1,10 @@
+import { HERO_IMAGE } from '../src/config/heroImage.js';
 import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { allPages } from '../src/config/routes.js';
-import { ADVISER_PORTRAIT_PATH, HERO_IMAGE_PATH, SOCIAL_IMAGE_PATH } from '../src/config/site.js';
+import { ADVISER_PORTRAIT_PATH, SOCIAL_IMAGE_PATH } from '../src/config/site.js';
 
 const checks = [];
 const failures = [];
@@ -93,13 +94,9 @@ try {
     alt: image.getAttribute('alt'),
   })));
   check(imageDetails.every((image) => Number(image.width) > 0 && Number(image.height) > 0), 'Every production image has explicit intrinsic dimensions');
-  const heroImages = imageDetails.filter((image) => image.src?.includes('/images/hero/'));
-  if (HERO_IMAGE_PATH) {
-    check(heroImages.length === 1 && heroImages[0].loading !== 'lazy' && Boolean(heroImages[0].alt), 'Approved hero photography is eager and has meaningful alt text');
-  } else {
-    check(heroImages.length === 0 && await page.locator('.hero-visual, .hero-visual-slot, .image-slot-placeholder').count() === 0, 'Missing hero photography renders no image frame at all');
-    check(!imageDetails.some((image) => image.src?.includes('mino-office-consultation-placeholder')), 'Consultation placeholder is absent from the runtime image set');
-  }
+  const heroImages = imageDetails.filter((image) => image.src?.endsWith(HERO_IMAGE.src));
+  check(heroImages.length === 1 && heroImages[0].loading !== 'lazy' && Boolean(heroImages[0].alt), 'Home hero artwork is eager and has meaningful alt text');
+  check(!imageDetails.some((image) => image.src?.includes('mino-office-consultation-placeholder')), 'Legacy consultation placeholder is absent from the runtime image set');
   const adviserImages = imageDetails.filter((image) => image.src?.includes('/images/team/'));
   if (ADVISER_PORTRAIT_PATH) {
     check(adviserImages.length === 1 && adviserImages[0].loading === 'lazy' && Boolean(adviserImages[0].alt), 'Approved adviser portrait is lazy-loaded with meaningful alt text');

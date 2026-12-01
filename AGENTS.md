@@ -29,9 +29,10 @@ The current UI still has some of the patterns banned below. Remove them in scope
 
 - No italic accent words in headings. Headings are sentence case.
 - No uppercase letter-spaced eyebrow labels, except footer column labels.
-- No marquee or ticker, no oversized wordmark, no grid of three equal cards, no pill badges.
+- No marquee or ticker, no oversized wordmark, no grid of three equal cards (the home services icon row is exempt), no pill badges.
 - No scroll-reveal animation. Use motion only for state changes such as open/close and submit.
-- Never render an empty image frame. Render an image slot only when a real image exists.
+- A real image in the home hero is allowed, including the owner-approved neutral abstract placeholder. Never render an empty image frame. Other image slots require an approved real image.
+- Reviews may appear only with real, approved data; disabled or empty reviews render nothing.
 - Primary buttons use forest `#0a1c1a`. Use rose only for focus and hover. Use at most two section background colours. A section background colour is the full-width background of a top-level `<section>`; cards, inputs and the footer don't count.
 - Keep the existing typography, colour and spacing tokens unless the task requires a change (see `docs/internal/SPACING_SYSTEM.md`).
 - Use semantic HTML, accessible buttons, visible focus states, correct heading order and responsive images.
@@ -55,7 +56,7 @@ The current UI still has some of the patterns banned below. Remove them in scope
 
 A reviewer must check every change for:
 
-- None of the design bans above: italic accent words, eyebrow labels, marquee, oversized wordmark, three equal cards, pill badges, scroll reveal, empty image frames, rose on primary buttons, more than two section backgrounds.
+- None of the design bans above: italic accent words, eyebrow labels, marquee, oversized wordmark, three equal cards outside the home services icon row, pill badges, scroll reveal, empty image frames, rose on primary buttons, more than two section backgrounds. Reviews require real, approved data.
 - None of the copy bans above: talk about the website, a repeated confirmation caveat, hedging qualifiers and nominal style, and `TODO_CLIENT` values that reach rendered output.
 - Every copy change in German has the matching change in Croatian, and the reverse.
 - Every route keeps its DE/HR pair in `src/config/routes.js` and its reciprocal hreflang alternates.

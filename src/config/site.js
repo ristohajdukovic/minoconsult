@@ -70,7 +70,6 @@ export const MAP_EXTERNAL_URL = 'https://www.google.com/maps/search/?api=1&query
 export const MAP_EMBED_URL = 'https://www.google.com/maps?q=Geblergasse%2095%2F8%2C%201170%20Wien&output=embed';
 // Paths remain null until the complete, publication-approved records in
 // customerContent.js are available. Rendering also requires both DE/HR alts.
-export const HERO_IMAGE_PATH = customerContent.media.heroImage.path;
 export const ADVISER_PORTRAIT_PATH = customerContent.media.adviserPortrait.path;
 export const SOCIAL_IMAGE_PATH = customerContent.media.socialImage.path;
 

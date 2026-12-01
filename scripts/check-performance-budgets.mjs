@@ -2,7 +2,8 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import budgets from './performance-budgets.config.mjs';
-import { ADVISER_PORTRAIT_PATH, HERO_IMAGE_PATH } from '../src/config/site.js';
+import { ADVISER_PORTRAIT_PATH } from '../src/config/site.js';
+import { HERO_IMAGE, heroImagePath } from '../src/config/heroImage.js';
 
 const distDir = resolve('dist');
 const failures = [];
@@ -45,9 +46,10 @@ const preloadedFonts = [...rootHtml.matchAll(/<link\s+rel="preload"\s+href="([^"
   .map((match) => outputPathToDist(match[1]));
 withinBudget(preloadedFonts.reduce((sum, file) => sum + (fileSizes.get(file) ?? 0), 0), budgets.criticalPreloadedFontBytes, 'Critical preloaded fonts');
 
-const heroImage = outputPathToDist(HERO_IMAGE_PATH || '/brand/mino-logo.svg');
 const adviserVisual = outputPathToDist(ADVISER_PORTRAIT_PATH || '/brand/mino-logo.svg');
-withinBudget(fileSizes.get(heroImage) ?? Infinity, budgets.heroImageBytes, 'Hero visual');
+for (const path of [HERO_IMAGE.src, ...HERO_IMAGE.widths.flatMap((width) => ['webp', 'jpg'].map((format) => heroImagePath(width, format)))]) {
+  withinBudget(fileSizes.get(outputPathToDist(path)) ?? Infinity, budgets.heroImageBytes, `Hero visual ${path}`);
+}
 withinBudget(fileSizes.get(adviserVisual) ?? Infinity, budgets.belowFoldImageBytes, 'Below-the-fold adviser visual');
 
 for (const file of files.filter((candidate) => candidate.endsWith('.html'))) {

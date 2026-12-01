@@ -26,8 +26,15 @@ const home = {
   },
   hero: {
     title: 'Porezno savjetovanje i knjigovodstvo u Beču',
-    body: 'Pripremamo Arbeitnehmerveranlagung (ponovni obračun poreza na plaću za zaposlene u Austriji za kalendarsku godinu), porezne prijave i vodimo knjigovodstvo. Za zaposlene i druge privatne osobe, male poduzetnike (Kleinunternehmer) i mala poduzeća u Beču. Mag. Tomislav Siketic savjetuje na ' + CONSULTATION_LANGUAGE_PHRASES.hr + '.',
+    body: 'Pripremamo Arbeitnehmerveranlagung (godišnji obračun poreza za zaposlene), porezne prijave i vodimo knjigovodstvo.',
+    languages: 'Savjetovanje na ' + CONSULTATION_LANGUAGE_PHRASES.hr,
   },
+  reviews: {
+    title: 'Recenzije', rating: '{rating} na Googleu · {count} recenzija', stars: '{rating} od 5 zvjezdica',
+    all: 'Sve recenzije na Googleu', source: 'Recenzije s Google poslovnog profila, stanje na dan {updatedAt}',
+  },
+  footer: { description: 'Porezno savjetovanje i knjigovodstvo u Beču', office: 'Ured', mapLink: 'Otvori u Google Mapsu' },
+  mobileAction: { label: 'Kontaktirajte nas', book: 'Zatražite termin' },
   servicesIntro: {
     title: 'Usluge',
   },

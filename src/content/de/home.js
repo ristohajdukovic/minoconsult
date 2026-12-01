@@ -27,8 +27,15 @@ const home = {
   },
   hero: {
     title: 'Steuerberatung und Buchhaltung in Wien',
-    body: 'Wir übernehmen Ihre Arbeitnehmerveranlagung, Steuererklärung und Buchhaltung. Für Privatpersonen, Kleinunternehmer und kleine Unternehmen in Wien. Mag. Tomislav Siketic berät Sie auf ' + CONSULTATION_LANGUAGE_LABELS.de + '.',
+    body: 'Wir übernehmen Ihre Arbeitnehmerveranlagung, Steuererklärung und Buchhaltung.',
+    languages: 'Beratung auf ' + CONSULTATION_LANGUAGE_LABELS.de,
   },
+  reviews: {
+    title: 'Bewertungen', rating: '{rating} auf Google · {count} Bewertungen', stars: '{rating} von 5 Sternen',
+    all: 'Alle Bewertungen auf Google', source: 'Bewertungen aus dem Google-Unternehmensprofil, Stand {updatedAt}',
+  },
+  footer: { description: 'Steuerberatung und Buchhaltung in Wien', office: 'Büro', mapLink: 'In Google Maps öffnen' },
+  mobileAction: { label: 'Kontakt aufnehmen', book: 'Termin anfragen' },
   servicesIntro: {
     title: 'Leistungen',
   },

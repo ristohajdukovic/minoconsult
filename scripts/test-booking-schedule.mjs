@@ -9,6 +9,7 @@ import {
   BOOKING_WINDOW_WEEKS,
   formatBookingDate,
   getBookingDateOptions,
+  getMillisecondsUntilNextCalendarDate,
   getBookingTimeOptions,
   getCalendarDateInTimeZone,
 } from '../src/config/bookingSchedule.js';
@@ -60,6 +61,9 @@ check(deDateOptions[0]?.label === 'Freitag, 4. Dezember 2026'
   && hrDateOptions[0]?.label === 'petak, 4. prosinca 2026.', 'DE and HR labels use localized full weekday and date formats');
 check(formatBookingDate('2026-12-04', 'de') === deDateOptions[0]?.label
   && formatBookingDate('2026-12-04', 'hr') === hrDateOptions[0]?.label, 'Date labels use the requested page locale and Vienna time zone');
+check(getMillisecondsUntilNextCalendarDate(new Date('2027-03-28T21:59:00.000Z')) === 60_000
+  && getMillisecondsUntilNextCalendarDate(new Date('2026-10-25T22:59:00.000Z')) === 60_000,
+'Next-date refresh delay follows Vienna midnight on both DST transition days');
 
 for (const date of deDateOptions) {
   const weekday = weekdayFor(date.value);
@@ -205,6 +209,94 @@ try {
 
     await context.close();
   }
+
+  for (const scenario of [
+    {
+      label: 'expires at midnight',
+      timezoneId: 'Pacific/Auckland',
+      now: '2026-12-06T22:59:00.000Z',
+      selectedDate: '2026-12-07',
+      shouldExpire: true,
+    },
+    {
+      label: 'remains valid at midnight',
+      timezoneId: 'America/Los_Angeles',
+      now: '2026-12-07T22:59:00.000Z',
+      selectedDate: '2026-12-09',
+      shouldExpire: false,
+    },
+  ]) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: scenario.timezoneId });
+    const page = await context.newPage();
+    await page.goto(`${origin}${deploymentBase}/`, { waitUntil: 'domcontentloaded' });
+    await page.clock.install({ time: new Date(scenario.now) });
+    await page.locator('[data-booking-trigger="home-hero"]').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.locator('#booking-date').waitFor();
+    const dateSelect = dialog.locator('#booking-date');
+    const selectedOption = await dateSelect.locator(`option[value="${scenario.selectedDate}"]`).textContent();
+    check(Boolean(selectedOption), `${scenario.label}: selected date is initially offered in Vienna time`);
+    await dateSelect.selectOption(scenario.selectedDate);
+    const timeOptions = getBookingTimeOptions(scenario.selectedDate, MEETING_HOURS);
+    await dialog.locator('#booking-time').selectOption(timeOptions[0]);
+    await fillRequiredFields(dialog, scenario.label.replaceAll(' ', '-'));
+
+    await page.clock.runFor(120_000);
+
+    const refreshedOptions = await dateSelect.locator('option').evaluateAll((options) => options
+      .filter((option) => option.value)
+      .map((option) => option.value));
+    const expectedRefreshedOptions = getBookingDateOptions({
+      language: 'de',
+      meetingHours: MEETING_HOURS,
+      now: new Date(Date.parse(scenario.now) + 120_000),
+    }).map((option) => option.value);
+    const selectedValue = await dateSelect.inputValue();
+    check(JSON.stringify(refreshedOptions) === JSON.stringify(expectedRefreshedOptions)
+      && (scenario.shouldExpire
+        ? !refreshedOptions.includes(scenario.selectedDate) && selectedValue === ''
+        : refreshedOptions.includes(scenario.selectedDate) && selectedValue === scenario.selectedDate),
+    `${scenario.label}: options refresh and selection ${scenario.shouldExpire ? 'clears' : 'stays'}`);
+
+    if (scenario.shouldExpire) {
+      check(await dialog.locator('#booking-date-error').textContent() === 'Wählen Sie einen angebotenen Tag.',
+        'Expired date shows the existing date validation message');
+      await dialog.locator('button[type="submit"]').click();
+      check(await dialog.locator('#booking-date-error').textContent() === 'Wählen Sie einen angebotenen Tag.'
+        && await dialog.locator('.booking-summary-actions a[href^="mailto:"]').count() === 0,
+      'Submitting after the selected date expires retains the error and creates no email');
+    } else {
+      check(await dialog.locator('#booking-date-error').count() === 0, 'Still-valid date has no expiry error');
+      await dialog.locator('button[type="submit"]').click();
+      await dialog.getByRole('heading', { name: 'Ihr Anfrageentwurf ist bereit' }).waitFor();
+      const emailHref = await dialog.locator('.booking-summary-actions a[href^="mailto:"]').getAttribute('href');
+      check(Boolean(emailHref) && decodeURIComponent(emailHref).includes(selectedOption.trim()),
+        'Submitting after midnight succeeds with the still-valid selected date in the email');
+    }
+
+    await context.close();
+  }
+
+  const submitContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/Los_Angeles' });
+  const submitPage = await submitContext.newPage();
+  await submitPage.goto(`${origin}${deploymentBase}/`, { waitUntil: 'domcontentloaded' });
+  await submitPage.clock.install({ time: new Date('2026-12-06T22:59:00.000Z') });
+  await submitPage.locator('[data-booking-trigger="home-hero"]').click();
+  const submitDialog = submitPage.getByRole('dialog');
+  const submitDateSelect = submitDialog.locator('#booking-date');
+  await submitDateSelect.waitFor();
+  await submitDateSelect.selectOption('2026-12-07');
+  await submitDialog.locator('#booking-time').selectOption('09:00');
+  await fillRequiredFields(submitDialog, 'submit-after-midnight');
+  await submitPage.clock.setFixedTime(new Date('2026-12-06T23:01:00.000Z'));
+  check(await submitDateSelect.locator('option[value="2026-12-07"]').count() === 1,
+    'Submit-time check starts with the pre-midnight list before its timer fires');
+  await submitDialog.locator('button[type="submit"]').click();
+  check(await submitDialog.locator('#booking-date').inputValue() === ''
+    && await submitDialog.locator('#booking-date-error').textContent() === 'Wählen Sie einen angebotenen Tag.'
+    && await submitDialog.locator('.booking-summary-actions a[href^="mailto:"]').count() === 0,
+  'Fresh submit-time validation rejects a newly past date before the midnight timer fires');
+  await submitContext.close();
 } finally {
   await browser.close();
   await server.close();

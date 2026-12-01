@@ -10,6 +10,7 @@ import {
   CONTACT_EMAIL,
   formatMeetingHours,
   HERO_IMAGE_PATH,
+  MEETING_HOURS,
   MOBILE_PHONE,
   OFFICE_ADDRESS,
   OFFICE_PHONE,
@@ -86,7 +87,10 @@ for (const language of ['de', 'hr']) {
     && home.services.every((service) => typeof service.title === 'string'), `${language} headings are plain strings without emphasis parts`);
   check(Boolean(home.contact.hoursLabel && home.contact.languagesLabel), `${language} hero contact card has hours and languages labels`);
   check(home.booking.responseBadge == null, `${language} booking dialog has no badge copy`);
-  check(/09:00–18:00/.test(formatMeetingHours(language)), `${language} meeting hours format from MEETING_HOURS`);
+  const expectedHoursAnswerPrefix = language === 'de' ? 'Gesprächstermine finden statt: ' : 'Termini za razgovor: ';
+  check(MEETING_HOURS.length > 0
+    && home.faq.items.some((item) => item.answer === `${expectedHoursAnswerPrefix}${formatMeetingHours(language)}.`),
+  `${language} FAQ hours text matches formatMeetingHours from MEETING_HOURS`);
   check(Boolean(CONSULTATION_LANGUAGE_LABELS[language]), `${language} consultation languages have a localized display label`);
   check(Boolean(CONSULTATION_LANGUAGE_PHRASES[language]), `${language} consultation languages have a localized sentence form`);
   check(!ADVISER_PORTRAIT_PATH || Boolean(getApprovedImage('adviserPortrait', language)?.alt), `${language} approved adviser photography requires localized alt text`);

@@ -1,7 +1,7 @@
 import { access } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { MAP_EXTERNAL_URL, OFFICE_ADDRESS, OFFICE_PHONE_HREF } from '../src/config/site.js';
+import { MAP_EXTERNAL_URL, MEETING_HOURS, OFFICE_ADDRESS, OFFICE_PHONE_HREF, formatMeetingHours } from '../src/config/site.js';
 import { filterPublishedServices, services } from '../src/config/services.js';
 import { servicePagesByLanguage } from '../src/config/routes.js';
 
@@ -66,7 +66,7 @@ try {
       role: 'Steuerberater',
       aboutSummary: 'Er berät Privatpersonen und Unternehmen zu Buchhaltung und Steuerfragen.',
       legalPath: '/minoconsult/impressum/',
-      hours: 'Montag, Mittwoch und Freitag, 09:00–18:00 Uhr',
+      hours: formatMeetingHours('de'),
       languages: 'Deutsch und Kroatisch (BKS)',
     },
     {
@@ -77,7 +77,7 @@ try {
       role: 'Porezni savjetnik',
       aboutSummary: 'Savjetuje privatne osobe i poduzeća o knjigovodstvu i poreznim pitanjima.',
       legalPath: '/minoconsult/hr/impressum/',
-      hours: 'ponedjeljak, srijeda i petak, 09:00–18:00',
+      hours: formatMeetingHours('hr'),
       languages: 'njemački i hrvatski (BKS)',
     },
   ]) {
@@ -209,7 +209,7 @@ try {
   check(await desktopPage.locator('.site-footer .footer-logo').getAttribute('src') === '/minoconsult/brand/mino-logo-light.svg', 'Footer uses the light logo at normal size');
   check(await desktopPage.locator('.site-footer .footer-logo').evaluate((image) => image.getBoundingClientRect().width <= 160), 'Footer logo stays compact');
   check(await desktopPage.locator('.site-footer nav').nth(0).locator('a').count() === filterPublishedServices(services).length, 'Footer services are populated from all published service routes');
-  check(await desktopPage.locator('.site-footer').getByText('Montag, Mittwoch und Freitag, 09:00–18:00 Uhr', { exact: true }).count() === 1, 'Footer shows the localized meeting hours');
+  check(MEETING_HOURS.length > 0 && await desktopPage.locator('.site-footer').getByText(formatMeetingHours('de'), { exact: true }).count() === 1, 'Footer shows meeting hours formatted from MEETING_HOURS');
   check(await desktopPage.locator('.site-footer .footer-privacy-settings').count() === 1, 'Footer keeps the privacy-settings button');
   check(await desktopPage.locator('.site-footer .footer-contact-list a[href^="tel:"]').count() === 2 && await desktopPage.locator('.site-footer .footer-contact-list a[href^="mailto:"]').count() === 1, 'Footer lists both phones and the email');
 

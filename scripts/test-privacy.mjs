@@ -5,6 +5,8 @@ import { preview } from 'vite';
 import { servicePagesByLanguage } from '../src/config/routes.js';
 import { MEETING_HOURS } from '../src/config/site.js';
 import { getBookingTimeOptions } from '../src/config/bookingSchedule.js';
+import deHomeContent from '../src/content/de/home.js';
+import hrHomeContent from '../src/content/hr/home.js';
 
 const failures = [];
 const checks = [];
@@ -167,7 +169,9 @@ try {
   const decodedEmailHref = decodeURIComponent(emailHref);
   check(decodedEmailHref.includes('Synthetic Person') && decodedEmailHref.includes('Synthetic KG') && decodedEmailHref.includes('Synthetische Frage zur Buchhaltung'), 'Prepared email contains all synthetic form details');
   check(!decodedEmailHref.includes('Gesprächsformat') && !decodedEmailHref.includes('Oblik razgovora'), 'Prepared email omits the unconfirmed consultation format');
-  check(decodedEmailHref.includes(`${bookingDateLabel}: ${selectedBookingDateLabel}`) && decodedEmailHref.includes(`${bookingTimeLabel}: ${configuredTimes[0]}`) && decodedEmailHref.includes('erst nach einer '), 'Prepared email contains localized date, time and disclaimer wording');
+  check(decodedEmailHref.includes(`${bookingDateLabel}: ${selectedBookingDateLabel}`)
+    && decodedEmailHref.includes(`${bookingTimeLabel}: ${configuredTimes[0]}`)
+    && decodedEmailHref.includes(deHomeContent.booking.disclaimer), 'Prepared email contains localized date, time and full German disclaimer wording');
   await bookingDialog.getByRole('button', { name: 'Zusammenfassung kopieren' }).click();
   await bookingDialog.getByRole('status').filter({ hasText: 'Zusammenfassung kopiert.' }).waitFor();
   check(await bookingDialog.getByRole('status').textContent() === 'Zusammenfassung kopiert.', 'Copy-summary action announces localized success');
@@ -244,6 +248,13 @@ try {
   check(await croatianDialog.locator('#booking-mode').count() === 0, 'Croatian dialog omits unconfirmed consultation formats');
   check(await croatianDialog.getByText('Željeni datum (neobavezno)', { exact: true }).count() === 1 && await croatianDialog.getByText('Željeno vrijeme (neobavezno)', { exact: true }).count() === 1, 'Croatian dialog labels both appointment preferences as optional');
   check(await croatianDialog.getByRole('button', { name: 'Pregledajte upit' }).count() === 1, 'Croatian dialog retains the email-based review action');
+  await croatianDialog.locator('#booking-name').fill('Synthetic Croatian Person');
+  await croatianDialog.locator('#booking-email').fill('croatian-inquiry@example.invalid');
+  await croatianDialog.locator('button[type="submit"]').click();
+  const croatianEmailHref = await croatianDialog.locator('.booking-summary-actions a[href^="mailto:"]').getAttribute('href');
+  check(Boolean(croatianEmailHref)
+    && decodeURIComponent(croatianEmailHref).includes(hrHomeContent.booking.disclaimer),
+  'Prepared Croatian email contains the full configured disclaimer wording');
   await page.keyboard.press('Escape');
 
   for (const [path, settingsLabel] of [

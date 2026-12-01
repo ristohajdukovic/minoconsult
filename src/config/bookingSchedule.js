@@ -54,6 +54,25 @@ export function getCalendarDateInTimeZone(now = new Date(), timeZone = BOOKING_T
   return `${values.year}-${values.month}-${values.day}`;
 }
 
+export function getMillisecondsUntilNextCalendarDate(now = new Date(), timeZone = BOOKING_TIME_ZONE) {
+  const timestamp = now.getTime();
+  const currentDate = getCalendarDateInTimeZone(now, timeZone);
+  let lower = timestamp;
+  let upper = timestamp + 36 * 60 * 60 * 1000;
+
+  while (getCalendarDateInTimeZone(new Date(upper), timeZone) === currentDate) {
+    upper += 12 * 60 * 60 * 1000;
+  }
+
+  while (upper - lower > 1) {
+    const midpoint = Math.floor((lower + upper) / 2);
+    if (getCalendarDateInTimeZone(new Date(midpoint), timeZone) === currentDate) lower = midpoint;
+    else upper = midpoint;
+  }
+
+  return Math.max(1, upper - timestamp);
+}
+
 export function formatBookingDate(value, language, timeZone = BOOKING_TIME_ZONE) {
   const date = dateAtUtcNoon(value);
   if (!date) return '';

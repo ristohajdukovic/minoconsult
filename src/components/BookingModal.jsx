@@ -3,7 +3,12 @@ import { FOCUSABLE_SELECTOR, lockBodyScroll } from '../accessibility/dialog.js';
 import Icon from './Icon.jsx';
 import { CONTACT_EMAIL, MEETING_HOURS, OFFICE_PHONE_HREF } from '../config/site.js';
 import { verifiedBusinessFacts } from '../config/verifiedBusinessFacts.js';
-import { getBookingDateOptions, getBookingTimeOptions } from '../config/bookingSchedule.js';
+import {
+  BOOKING_TIME_ZONE,
+  getBookingDateOptions,
+  getBookingTimeOptions,
+  getMillisecondsUntilNextCalendarDate,
+} from '../config/bookingSchedule.js';
 
 const X = (props) => <Icon name="x" {...props} />;
 const Mail = (props) => <Icon name="mail" {...props} />;
@@ -46,9 +51,12 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [copyMessage, setCopyMessage] = useState('');
+  const [scheduleNow, setScheduleNow] = useState(() => new Date());
+  const formRef = useRef(form);
+  formRef.current = form;
   const bookingDateOptions = useMemo(
-    () => getBookingDateOptions({ language, meetingHours: MEETING_HOURS }),
-    [language],
+    () => getBookingDateOptions({ language, meetingHours: MEETING_HOURS, now: scheduleNow }),
+    [language, scheduleNow],
   );
   const bookingTimeOptions = useMemo(
     () => getBookingTimeOptions(form.date, MEETING_HOURS),
@@ -100,6 +108,44 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
     };
   }, [initialForm, isOpen, onClose]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    setScheduleNow(new Date());
+    let timerId;
+    const scheduleMidnightRefresh = () => {
+      const now = new Date();
+      const delay = getMillisecondsUntilNextCalendarDate(now, BOOKING_TIME_ZONE);
+      timerId = window.setTimeout(() => {
+        const refreshedAt = new Date();
+        const refreshedDates = getBookingDateOptions({
+          language,
+          meetingHours: MEETING_HOURS,
+          now: refreshedAt,
+        });
+        setScheduleNow(refreshedAt);
+
+        const selectedDate = formRef.current.date;
+        if (selectedDate && !refreshedDates.some((option) => option.value === selectedDate)) {
+          setForm((current) => current.date === selectedDate
+            ? { ...current, date: '', time: '' }
+            : current);
+          setSubmitted(false);
+          setErrors((current) => {
+            const next = { ...current, date: t.booking.invalidDate };
+            delete next.time;
+            return next;
+          });
+        }
+
+        scheduleMidnightRefresh();
+      }, delay + 25);
+    };
+
+    scheduleMidnightRefresh();
+    return () => window.clearTimeout(timerId);
+  }, [isOpen, language, t.booking.invalidDate]);
+
   if (!isOpen) return null;
 
   const updateField = (field, value) => {
@@ -126,16 +172,30 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
   const handleSubmit = (event) => {
     event.preventDefault();
     const nextErrors = {};
+    const submittedAt = new Date();
+    const currentDateOptions = getBookingDateOptions({
+      language,
+      meetingHours: MEETING_HOURS,
+      now: submittedAt,
+    });
+    const dateIsOffered = currentDateOptions.some((option) => option.value === form.date);
+    setScheduleNow(submittedAt);
+
     for (const field of ['service', 'name', 'email']) {
       if (!form[field]?.trim()) nextErrors[field] = t.booking.required;
     }
     if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
       nextErrors.email = t.booking.invalidEmail;
     }
-    if (form.date && !bookingDateOptions.some((option) => option.value === form.date)) {
+    if (form.date && !dateIsOffered) {
       nextErrors.date = t.booking.invalidDate;
+      setForm((current) => current.date === form.date
+        ? { ...current, date: '', time: '' }
+        : current);
+    } else if (!form.date && errors.date) {
+      nextErrors.date = errors.date;
     }
-    if (form.time && !bookingTimeOptions.includes(form.time)) {
+    if (form.time && (!form.date || !dateIsOffered || !getBookingTimeOptions(form.date, MEETING_HOURS).includes(form.time))) {
       nextErrors.time = t.booking.invalidTime;
     }
 

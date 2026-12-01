@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        cream: '#f4f0e7',
+        'mint-soft': '#edf4ef',
         forest: '#0A1C1A',
         rose: '#B86A64',
         'rose-light': '#F4E5E3',

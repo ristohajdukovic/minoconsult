@@ -5,8 +5,8 @@ export const HERO_IMAGE = Object.freeze({
   width: 1200,
   height: 900,
   alt: Object.freeze({
-    de: 'Abstrakte geometrische Formen in Creme und Dunkelgrün',
-    hr: 'Apstraktni geometrijski oblici u krem i tamnozelenoj boji',
+    de: 'Abstrakte geometrische Formen in Mintgrün und Dunkelgrün',
+    hr: 'Apstraktni geometrijski oblici u svijetlozelenoj i tamnozelenoj boji',
   }),
   isPlaceholder: true,
   widths: Object.freeze([480, 800, 1200]),

@@ -298,7 +298,7 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
             <h3>{t.booking.successTitle}</h3>
             <p className="mt-3 text-forest/70">{t.booking.successBody}</p>
             <p className="booking-disclaimer">{t.booking.disclaimer}</p>
-            <dl className="mt-6 grid gap-3 rounded-md border border-forest/50 bg-cream p-4 text-sm sm:grid-cols-2">
+            <dl className="mt-6 grid gap-3 rounded-md border border-forest/50 bg-mint-soft p-4 text-sm sm:grid-cols-2">
               {bookingSummary.map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-xs font-bold uppercase tracking-[0.14em] text-forest/70">{label}</dt>

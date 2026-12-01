@@ -17,7 +17,8 @@ function withPublishedHomeServices(home, language) {
     if (!cardKey) return [];
     const card = home.services.find((entry) => entry.id === cardKey);
     if (!card) throw new Error(`Missing ${language} home card content for service ${service.id}`);
-    return [{ ...card, title: service[language].shortName, icon: service.icon, path: service[language].route }];
+    const title = service.id === 'company-formation' && language === 'de' ? 'Unternehmens\u00adgründung' : service[language].shortName;
+    return [{ ...card, title, icon: service.icon, path: service[language].route }];
   });
   const bookingServices = publishedServices
     .filter((service) => service[language].bookingLabel)

@@ -50,7 +50,7 @@ export const services = Object.freeze([
   },
   {
     id: 'founder-advice',
-    icon: 'briefcase',
+    icon: 'lightbulb',
     de: { route: '/steuerberatung-gruender-wien', shortName: 'Steuerberatung für Gründer', homeCardTextKey: null, navLabel: 'Steuerberatung für Gründer', footerLabel: 'Steuerberatung für Gründer', bookingLabel: 'Steuerfragen zur Gründung' },
     hr: { route: '/hr/porezno-savjetovanje-poduzetnici-bec', shortName: 'Porezno savjetovanje za poduzetnike', homeCardTextKey: null, navLabel: 'Porezno savjetovanje za poduzetnike', footerLabel: 'Porezno savjetovanje za poduzetnike', bookingLabel: 'Porezna pitanja pri osnivanju' },
     relatedServiceIds: ['company-formation', 'bookkeeping', 'payroll'],
@@ -61,7 +61,7 @@ export const services = Object.freeze([
   },
   {
     id: 'company-formation',
-    icon: 'file',
+    icon: 'shield',
     de: { route: '/unternehmensgruendung-wien', shortName: 'Unternehmensgründung', homeCardTextKey: 'company-formation', navLabel: 'Unternehmensgründung in Wien', footerLabel: 'Unternehmensgründung Wien', bookingLabel: null },
     hr: { route: '/hr/osnivanje-tvrtke-bec', shortName: 'Osnivanje tvrtke', homeCardTextKey: 'company-formation', navLabel: 'Osnivanje poduzeća u Beču', footerLabel: 'Osnivanje tvrtke Beč', bookingLabel: null },
     relatedServiceIds: ['founder-advice', 'bookkeeping', 'tax-advice'],

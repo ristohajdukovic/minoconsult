@@ -34,8 +34,8 @@ const home = {
     title: 'Bewertungen', rating: '{rating} auf Google · {count} Bewertungen', stars: '{rating} von 5 Sternen',
     all: 'Alle Bewertungen auf Google', source: 'Bewertungen aus dem Google-Unternehmensprofil, Stand {updatedAt}',
   },
-  footer: { description: 'Steuerberatung und Buchhaltung in Wien', office: 'Büro', mapLink: 'In Google Maps öffnen' },
-  mobileAction: { label: 'Kontakt aufnehmen', book: 'Termin anfragen' },
+  footer: { description: 'Steuerberatung und Buchhaltung in Wien', mapLink: 'In Google Maps öffnen' },
+  mobileAction: { label: 'Kontakt aufnehmen', book: 'Erstgespräch anfragen' },
   servicesIntro: {
     title: 'Leistungen',
   },
@@ -83,7 +83,7 @@ const home = {
   contact: {
     title: 'Besprechen wir Ihr Anliegen',
     body: 'Nennen Sie Ihr Thema und Ihren Terminwunsch. Prüfen Sie die vorbereitete E-Mail vor dem Senden oder rufen Sie uns an.',
-    hoursLabel: 'Sprechzeiten', languagesLabel: 'Sprachen',
+    hoursLabel: 'Sprechzeiten', languagesLabel: 'Sprachen', officePhoneLabel: 'Festnetz',
     cards: [
       { icon: 'mail', label: 'E-Mail', value: CONTACT_EMAIL },
       { icon: 'phone', label: 'Büro', value: OFFICE_PHONE },

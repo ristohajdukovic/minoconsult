@@ -33,8 +33,8 @@ const home = {
     title: 'Recenzije', rating: '{rating} na Googleu · {count} recenzija', stars: '{rating} od 5 zvjezdica',
     all: 'Sve recenzije na Googleu', source: 'Recenzije s Google poslovnog profila, stanje na dan {updatedAt}',
   },
-  footer: { description: 'Porezno savjetovanje i knjigovodstvo u Beču', office: 'Ured', mapLink: 'Otvori u Google Mapsu' },
-  mobileAction: { label: 'Kontaktirajte nas', book: 'Zatražite termin' },
+  footer: { description: 'Porezno savjetovanje i knjigovodstvo u Beču', mapLink: 'Otvori u Google Mapsu' },
+  mobileAction: { label: 'Kontaktirajte nas', book: 'Zatražite prvi razgovor' },
   servicesIntro: {
     title: 'Usluge',
   },
@@ -62,7 +62,7 @@ const home = {
   ],
   about: {
     principalName: 'Mag. Tomislav Siketic',
-    principalRole: 'Porezni savjetnik',
+    principalRole: 'Steuerberater (porezni savjetnik)',
     summary: 'Savjetuje privatne osobe i poduzeća o knjigovodstvu i poreznim pitanjima.',
     legalLinkLabel: 'Strukovni i poslovni podaci u impresumu',
   },
@@ -82,7 +82,7 @@ const home = {
   contact: {
     title: 'Razgovarajmo o Vašem upitu',
     body: 'Navedite temu i željeni termin. Prije slanja provjerite pripremljenu e-poruku ili nas nazovite.',
-    hoursLabel: 'Vrijeme za sastanke', languagesLabel: 'Jezici',
+    hoursLabel: 'Vrijeme za sastanke', languagesLabel: 'Jezici', officePhoneLabel: 'Fiksni telefon',
     cards: [
       { icon: 'mail', label: 'E-pošta', value: CONTACT_EMAIL },
       { icon: 'phone', label: 'Ured', value: OFFICE_PHONE },

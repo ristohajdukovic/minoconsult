@@ -740,7 +740,7 @@ function Hero({ t, onBook }) {
               {t.cta.call}
             </a>
           </div>
-          <p className="hero-schedule">{formatMeetingHours(t.language)} · {CONSULTATION_LANGUAGE_LABELS[t.language]}</p>
+          <p className="hero-schedule">{formatMeetingHours(t.language)}</p>
           <HeroTrust t={t} />
         </div>
         <HeroVisual t={t} />
@@ -1091,7 +1091,6 @@ function SiteFooter({ t, page, onPrivacySettings, copyrightYear }) {
               decoding="async"
             />
             <p>{t.footer.description}</p>
-            <p>{OFFICE_ADDRESS}</p>
           </div>
 
           <nav className="footer-column footer-services" aria-label={t.nav[0].label}>
@@ -1110,8 +1109,10 @@ function SiteFooter({ t, page, onPrivacySettings, copyrightYear }) {
           <div className="footer-column">
             <small className="footer-label">{t.nav[2].label}</small>
             <dl className="footer-contact-list">
+              <div><dt>{labels.map}</dt><dd>{OFFICE_ADDRESS}</dd></div>
+              <div><dd><a href={MAP_EXTERNAL_URL} target="_blank" rel="noopener noreferrer" aria-label={`${t.footer.mapLink} (${t.meta.newWindow})`}>{t.footer.mapLink}</a></dd></div>
               <div>
-                <dt>{labels.phone}</dt>
+                <dt>{t.contact.officePhoneLabel}</dt>
                 <dd><a href={OFFICE_PHONE_HREF}>{OFFICE_PHONE}</a></dd>
               </div>
               <div>
@@ -1127,12 +1128,6 @@ function SiteFooter({ t, page, onPrivacySettings, copyrightYear }) {
                 <dd>{formatMeetingHours(t.language)}</dd>
               </div>
             </dl>
-          </div>
-
-          <div className="footer-column footer-office">
-            <small className="footer-label">{t.footer.office}</small>
-            <p>{OFFICE_ADDRESS}</p>
-            <a href={MAP_EXTERNAL_URL} target="_blank" rel="noopener noreferrer" aria-label={`${t.footer.mapLink} (${t.meta.newWindow})`}>{t.footer.mapLink}</a>
           </div>
 
           <nav className="footer-column" aria-label={legalLabel}>
@@ -1207,10 +1202,10 @@ function MobileActionBar({ t, onBook, modalOpen }) {
 
   if (!ready) return null;
   return (
-    <nav ref={barRef} className={`mobile-action-bar ${pastHero && !modalOpen ? 'is-visible' : ''}`} aria-label={t.mobileAction.label} aria-hidden={!pastHero || modalOpen} inert={!pastHero || modalOpen ? true : undefined}>
+    <div ref={barRef} role="group" className={`mobile-action-bar ${pastHero && !modalOpen ? 'is-visible' : ''}`} aria-label={t.mobileAction.label} aria-hidden={!pastHero || modalOpen} inert={!pastHero || modalOpen ? true : undefined}>
       <a className="button-secondary" href={OFFICE_PHONE_HREF}>{t.cta.call}</a>
       <BookingLink className="button-primary" trigger="mobile-action" onBook={onBook}>{t.mobileAction.book}</BookingLink>
-    </nav>
+    </div>
   );
 }
 

@@ -10,7 +10,7 @@ export default function Reviews({ t, data = reviews }) {
         <div>
           <h2 id="reviews-title">{t.reviews.title}</h2>
           <p className="reviews-rating"><Icon name="star" aria-hidden="true" />{reviewRatingText(published, t.reviews)}</p>
-          <a className="button-secondary" href={published.profileUrl}>{t.reviews.all}</a>
+          <a className="button-secondary" href={published.profileUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t.reviews.all} (${t.meta.newWindow})`}>{t.reviews.all}</a>
           <p className="reviews-source">{t.reviews.source.replace('{updatedAt}', reviewDate(published.updatedAt, t.language))}</p>
         </div>
         <div className="reviews-quotes">

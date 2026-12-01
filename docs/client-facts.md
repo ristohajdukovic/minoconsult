@@ -28,7 +28,12 @@ The shared service registry and `Service` schema flags are in `src/config/servic
 
 Monday, Wednesday and Friday, 09:00–18:00.
 
-Runtime source: `src/config/site.js` `MEETING_HOURS`, referenced by `verifiedBusinessFacts.officeHours`. Rendered via `formatMeetingHours()` in the hero contact card and the footer.
+Runtime source: `src/config/site.js` `MEETING_HOURS`, referenced by `verifiedBusinessFacts.officeHours`. Rendered via `formatMeetingHours()` in the home hero schedule line, service hero contact card, footer, and booking dialog.
+
+### Publication assets awaiting replacement or approval
+
+- Hero image: placeholder, owner-approved design element; replace with an approved photo before launch.
+- Reviews: not yet supplied; record rating, count, profile URL and the selected quotes here before enabling.
 
 ### Languages
 

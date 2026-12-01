@@ -32,7 +32,7 @@ The current UI still has some of the patterns banned below. Remove them in scope
 - No marquee or ticker, no oversized wordmark, no grid of three equal cards (the home services icon row is exempt), no pill badges.
 - No scroll-reveal animation. Use motion only for state changes such as open/close and submit.
 - A real image in the home hero is allowed, including the owner-approved neutral abstract placeholder. Never render an empty image frame. Other image slots require an approved real image.
-- Reviews may appear only with real, approved data; disabled or empty reviews render nothing.
+- Reviews may appear only with real data recorded in `docs/client-facts.md`; disabled or empty reviews render nothing.
 - Primary buttons use forest `#0a1c1a`. Use rose only for focus and hover. Use at most two section background colours. A section background colour is the full-width background of a top-level `<section>`; cards, inputs and the footer don't count.
 - Keep the existing typography, colour and spacing tokens unless the task requires a change (see `docs/internal/SPACING_SYSTEM.md`).
 - Use semantic HTML, accessible buttons, visible focus states, correct heading order and responsive images.

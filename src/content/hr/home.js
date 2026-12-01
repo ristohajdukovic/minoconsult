@@ -101,6 +101,7 @@ const home = {
     googleMapsLabel: 'Google Maps', enabled: 'Omogućeno', disabled: 'Onemogućeno', save: 'Spremite odabir', close: 'Zatvorite bez promjene',
   },
   booking: {
+    datePlaceholder: 'Odaberite datum', timePlaceholder: 'Odaberite vrijeme', invalidDate: 'Odaberite ponuđeni datum.', invalidTime: 'Odaberite ponuđeno vrijeme.',
     title: 'Zatražite prvi razgovor', intro: 'Ukratko nam opišite svoj upit. Pripremit ćemo e-poruku koju možete provjeriti prije slanja.',
     serviceLabel: 'Tema savjetovanja', modeLabel: 'Oblik razgovora', dateLabel: 'Željeni datum (neobavezno)', timeLabel: 'Željeno vrijeme (neobavezno)', nameLabel: 'Ime i prezime', companyLabel: 'Poduzeće (neobavezno)', emailLabel: 'E-pošta', phoneLabel: 'Telefon (neobavezno)', messageLabel: 'Poruka (neobavezno)',
     messagePlaceholder: 'Ukratko opišite svoj upit.', submit: 'Pregledajte upit', sendEmail: 'Otvori upit u e-pošti', callOffice: 'Nazovite', copySummary: 'Kopirajte sažetak', editRequest: 'Uredite podatke', newRequest: 'Novi upit', close: 'Zatvorite',
@@ -112,7 +113,6 @@ const home = {
     errorSummary: 'Provjerite označena polja.', successTitle: 'Vaš upit je spreman',
     successBody: 'Provjerite podatke i zatim otvorite pripremljenu e-poruku.',
     modeLabels: { online: 'Putem interneta', inPerson: 'U uredu', phone: 'Telefonom' },
-    periods: ['08:00–10:00', '10:00–12:00', '12:00–14:00', '14:00–16:00', 'Vrijeme je fleksibilno'],
     generalServiceLabel: 'Opći prvi razgovor',
   },
   servicePageUi: {

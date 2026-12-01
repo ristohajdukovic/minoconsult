@@ -102,6 +102,7 @@ const home = {
     googleMapsLabel: 'Google Maps', enabled: 'Aktiviert', disabled: 'Deaktiviert', save: 'Auswahl speichern', close: 'Ohne Änderung schließen',
   },
   booking: {
+    datePlaceholder: 'Datum auswählen', timePlaceholder: 'Uhrzeit auswählen', invalidDate: 'Wählen Sie einen angebotenen Tag.', invalidTime: 'Wählen Sie eine angebotene Uhrzeit.',
     title: 'Erstgespräch anfragen', intro: 'Nennen Sie uns kurz Ihr Anliegen. Wir bereiten eine E-Mail vor, die Sie vor dem Senden prüfen können.',
     serviceLabel: 'Beratungsthema', modeLabel: 'Gesprächsformat', dateLabel: 'Wunschtermin (optional)', timeLabel: 'Wunschzeit (optional)', nameLabel: 'Name', companyLabel: 'Unternehmen (optional)', emailLabel: 'E-Mail', phoneLabel: 'Telefon (optional)', messageLabel: 'Nachricht (optional)',
     messagePlaceholder: 'Beschreiben Sie kurz Ihr Anliegen.', submit: 'Anfrage prüfen', sendEmail: 'E-Mail-Anfrage öffnen', callOffice: 'Anrufen', copySummary: 'Zusammenfassung kopieren', editRequest: 'Angaben bearbeiten', newRequest: 'Neue Anfrage', close: 'Schließen',
@@ -113,7 +114,6 @@ const home = {
     errorSummary: 'Bitte überprüfen Sie die markierten Felder.', successTitle: 'Ihr Anfrageentwurf ist bereit',
     successBody: 'Prüfen Sie Ihre Angaben und öffnen Sie anschließend die vorbereitete E-Mail.',
     modeLabels: { online: 'Online', inPerson: 'Vor Ort', phone: 'Telefonisch' },
-    periods: ['08:00–10:00', '10:00–12:00', '12:00–14:00', '14:00–16:00', 'Zeitlich flexibel'],
     generalServiceLabel: 'Allgemeines Erstgespräch',
   },
   servicePageUi: {

@@ -25,16 +25,16 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/buchhaltung-wien/" />
   </url>
   <url>
-    <loc>https://ristohajdukovic.github.io/minoconsult/steuerberatung-wien/</loc>
-    <xhtml:link rel="alternate" hreflang="de-AT" href="https://ristohajdukovic.github.io/minoconsult/steuerberatung-wien/" />
-    <xhtml:link rel="alternate" hreflang="hr" href="https://ristohajdukovic.github.io/minoconsult/hr/porezni-savjetnik-bec/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/steuerberatung-wien/" />
+    <loc>https://ristohajdukovic.github.io/minoconsult/unternehmensberatung-wien/</loc>
+    <xhtml:link rel="alternate" hreflang="de-AT" href="https://ristohajdukovic.github.io/minoconsult/unternehmensberatung-wien/" />
+    <xhtml:link rel="alternate" hreflang="hr" href="https://ristohajdukovic.github.io/minoconsult/hr/poslovno-savjetovanje-bec/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/unternehmensberatung-wien/" />
   </url>
   <url>
-    <loc>https://ristohajdukovic.github.io/minoconsult/hr/porezni-savjetnik-bec/</loc>
-    <xhtml:link rel="alternate" hreflang="de-AT" href="https://ristohajdukovic.github.io/minoconsult/steuerberatung-wien/" />
-    <xhtml:link rel="alternate" hreflang="hr" href="https://ristohajdukovic.github.io/minoconsult/hr/porezni-savjetnik-bec/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/steuerberatung-wien/" />
+    <loc>https://ristohajdukovic.github.io/minoconsult/hr/poslovno-savjetovanje-bec/</loc>
+    <xhtml:link rel="alternate" hreflang="de-AT" href="https://ristohajdukovic.github.io/minoconsult/unternehmensberatung-wien/" />
+    <xhtml:link rel="alternate" hreflang="hr" href="https://ristohajdukovic.github.io/minoconsult/hr/poslovno-savjetovanje-bec/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/unternehmensberatung-wien/" />
   </url>
   <url>
     <loc>https://ristohajdukovic.github.io/minoconsult/lohnverrechnung-wien/</loc>
@@ -61,16 +61,16 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/jahresabschluss-wien/" />
   </url>
   <url>
-    <loc>https://ristohajdukovic.github.io/minoconsult/steuerberatung-gruender-wien/</loc>
-    <xhtml:link rel="alternate" hreflang="de-AT" href="https://ristohajdukovic.github.io/minoconsult/steuerberatung-gruender-wien/" />
-    <xhtml:link rel="alternate" hreflang="hr" href="https://ristohajdukovic.github.io/minoconsult/hr/porezno-savjetovanje-poduzetnici-bec/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/steuerberatung-gruender-wien/" />
+    <loc>https://ristohajdukovic.github.io/minoconsult/gruendungsberatung-wien/</loc>
+    <xhtml:link rel="alternate" hreflang="de-AT" href="https://ristohajdukovic.github.io/minoconsult/gruendungsberatung-wien/" />
+    <xhtml:link rel="alternate" hreflang="hr" href="https://ristohajdukovic.github.io/minoconsult/hr/savjetovanje-osnivaci-bec/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/gruendungsberatung-wien/" />
   </url>
   <url>
-    <loc>https://ristohajdukovic.github.io/minoconsult/hr/porezno-savjetovanje-poduzetnici-bec/</loc>
-    <xhtml:link rel="alternate" hreflang="de-AT" href="https://ristohajdukovic.github.io/minoconsult/steuerberatung-gruender-wien/" />
-    <xhtml:link rel="alternate" hreflang="hr" href="https://ristohajdukovic.github.io/minoconsult/hr/porezno-savjetovanje-poduzetnici-bec/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/steuerberatung-gruender-wien/" />
+    <loc>https://ristohajdukovic.github.io/minoconsult/hr/savjetovanje-osnivaci-bec/</loc>
+    <xhtml:link rel="alternate" hreflang="de-AT" href="https://ristohajdukovic.github.io/minoconsult/gruendungsberatung-wien/" />
+    <xhtml:link rel="alternate" hreflang="hr" href="https://ristohajdukovic.github.io/minoconsult/hr/savjetovanje-osnivaci-bec/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/gruendungsberatung-wien/" />
   </url>
   <url>
     <loc>https://ristohajdukovic.github.io/minoconsult/unternehmensgruendung-wien/</loc>

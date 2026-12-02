@@ -87,7 +87,8 @@ const prohibitedGenericPhrases = [
 
 check(!/\b(?:TODO|TBD|Lorem ipsum|PLACEHOLDER)\b/i.test(marketingText), 'Public marketing content has no visible placeholder or TODO text');
 check(!/\bTODO_CLIENT\b/.test(allContentText), 'Unconfirmed client content is filtered from all route data');
-check(!/(?:Einkommensteuer)?erkl[aä]rung|porezn\w*\s+prijav/i.test(marketingText), 'Public copy makes no tax-return preparation claims');
+const copyWithoutExplicitTaxExclusions = marketingText.replace(/Einkommensteuererklärungen erstellen wir nicht|Ne izrađujemo Einkommensteuererklärungen/gi, '');
+check(!/(?:Einkommensteuer)?erkl[aä]rung|porezn\w*\s+prijav/i.test(copyWithoutExplicitTaxExclusions), 'Public copy makes no tax-return preparation claims beyond the explicit service exclusion');
 check(!/\[(?:ZIELGRUPPE|CILJNA SKUPINA|[A-Z_]{3,})\]/.test(marketingText), 'Public marketing content has no bracketed content variables');
 for (const pattern of prohibitedGenericPhrases) {
   check(!pattern.test(marketingText), `Prohibited generic phrase is absent: ${pattern}`);
@@ -100,7 +101,7 @@ for (const language of ['de', 'hr']) {
     ? [/\bwebsite\b/i, /\bwebseite\b/i, /\bdiese\s+seite\b/i, /\bdie\s+übersichten\b/i, /\bdiese\s+beschreibung\b/i]
     : [/\bweb[\s-]?stranica\b/i, /\bstranica\b/i];
   check(selfReferencePatterns.every((pattern) => !pattern.test(languageCopy)), `${language} content has no website or page self-reference`);
-  check(home.hero.eyebrow == null && typeof home.hero.title === 'string' && Boolean(home.hero.body) && home.hero.note == null, `${language} hero has a plain H1 and no duplicate booking caveat`);
+  check(home.hero.eyebrow == null && typeof home.hero.title === 'string' && Boolean(home.hero.body) && Boolean(home.hero.note), `${language} hero has a plain H1 and a confirmed first-meeting note`);
   check(Boolean(HERO_IMAGE.alt[language] && HERO_IMAGE.width > 0 && HERO_IMAGE.height > 0), `${language} hero artwork requires localized alt text and intrinsic dimensions`);
   check(home.about.eyebrow == null && Boolean(home.about.principalName && home.about.principalRole && home.about.summary), `${language} About section uses the adviser hierarchy without an eyebrow label`);
   check(home.about.facts == null && home.about.factsLabel == null, `${language} About keeps contact facts in the shared contact card only`);
@@ -237,8 +238,8 @@ check(Boolean(getApprovedProfessionalRegistration('de')) === Boolean(getApproved
 check(JSON.stringify(verifiedBusinessFacts.consultationLanguages) === JSON.stringify(['de', 'hr']), 'Consultation languages are stored as the confirmed language codes');
 
 check(verifiedBusinessFacts.googleRating === null && verifiedBusinessFacts.googleReviewCount === null, 'No fake review rating or count is configured');
-check(verifiedBusinessFacts.acceptsNewClients === null, 'Unknown client-acceptance status remains unknown');
-check(verifiedBusinessFacts.freeInitialConsultation === null, 'Unknown free-consultation status remains unknown');
+check(verifiedBusinessFacts.acceptsNewClients === true, 'Client acceptance status matches the questionnaire');
+check(verifiedBusinessFacts.freeInitialConsultation === true && verifiedBusinessFacts.initialConsultationDurationMinutes.minimum === 30 && verifiedBusinessFacts.initialConsultationDurationMinutes.maximum === 60, 'Free first-meeting offer and duration match the questionnaire');
 check(!/1997/.test(marketingText) || verifiedBusinessFacts.registeredSince?.startsWith('1997'), 'Any 1997 experience claim in marketing content is backed by the verified commercial register date');
 check(!/(Antwort (?:innerhalb|in) \d|odgovor (?:u|unutar) \d)/i.test(marketingText), 'No unverified response time appears in marketing content');
 check(!/(poreski savetnik|savetnik|preduzeće|izveštaj)/i.test(marketingPages.filter((page) => page.language === 'hr').flatMap(stringsIn).join(' ')), 'Croatian content contains no prohibited Serbian ekavian forms');
@@ -255,7 +256,10 @@ check(headings.every((heading) => !/\.$/.test(heading.trim())), 'Headings do not
 for (const page of servicePages) {
   check(Boolean(page.h1 && page.ctaTitle && page.ctaBody), `${page.path} has an H1 and contextual primary CTA`);
   check(page.related.length > 0 && page.relatedLinkLabel, `${page.path} has meaningful related-service linking`);
-  check(page.clientProvides?.length > 0 && page.limitations?.length > 0, `${page.path} explains client inputs and limitations`);
+  const hasScopeAppropriateLimitations = page.serviceId === 'business-consulting'
+    ? (page.limitations?.length ?? 0) === 0
+    : page.limitations?.length > 0;
+  check(page.clientProvides?.length > 0 && hasScopeAppropriateLimitations, `${page.path} explains client inputs and shows only confirmed limitations`);
   check(page.related.every((path) => page.language === 'hr' ? path.startsWith('/hr/') : !path.startsWith('/hr/')), `${page.path} related links stay in the same language`);
   for (const key of ['whoFor', 'included', 'clientProvides', 'limitations']) {
     const entries = page[key] ?? [];

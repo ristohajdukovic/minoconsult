@@ -16,6 +16,7 @@ import {
   OFFICE_ADDRESS,
   OFFICE_PHONE,
   OFFICE_PHONE_HREF,
+  WHATSAPP_URL,
   SOCIAL_IMAGE_PATH,
   SITE_NAME,
   SITE_BASE_URL,
@@ -27,6 +28,7 @@ import {
 } from './config/customerContent.js';
 import { verifiedBusinessFacts } from './config/verifiedBusinessFacts.js';
 import Icon from './components/Icon.jsx';
+import MinoLogo from './components/MinoLogo.jsx';
 import Reviews from './components/Reviews.jsx';
 import { HERO_IMAGE, heroImageSrcSet } from './config/heroImage.js';
 import { getPublishedReviews, reviewRatingText } from './config/reviews.js';
@@ -46,6 +48,18 @@ const ArrowRight = createIcon('arrow-right');
 const ArrowUpRight = createIcon('arrow-up-right');
 const Plus = createIcon('plus');
 const X = createIcon('x');
+
+function WhatsAppLink({ label }) {
+  return (
+    <a className="whatsapp-link" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <path d="M20.2 11.8a8.2 8.2 0 0 1-12.1 7.1L3 20l1.2-4.9a8.2 8.2 0 1 1 16-3.3Z" />
+        <path d="M8.2 8.2c.4-.7.8-.6 1.1-.6.2 0 .4 0 .5.4l.7 1.7c.1.3.1.5-.1.7l-.5.6c-.2.2-.2.4 0 .7.5.8 1.1 1.4 1.9 1.9.3.2.5.2.7 0l.7-.8c.2-.2.4-.3.7-.2l1.6.8c.3.1.4.3.4.5 0 .4-.2 1-.7 1.4-.5.5-1.3.7-2.1.5-1-.2-2.2-.7-3.6-2-1.4-1.2-2.1-2.5-2.4-3.5-.3-.8-.1-1.7.3-2.1Z" />
+      </svg>
+      {label}
+    </a>
+  );
+}
 
 const languages = [
   { code: 'de', label: 'DE' },
@@ -356,7 +370,7 @@ function BrandLogo({ routePath, language, onClick }) {
       aria-label={verifiedBusinessFacts.companyName}
       aria-current={routePath === homePath ? 'page' : undefined}
     >
-      <img src={`${import.meta.env.BASE_URL}brand/mino-logo.svg`} alt="" width="344" height="143" />
+      <MinoLogo decorative />
     </a>
   );
 }
@@ -592,12 +606,12 @@ function getLegalHrefs(language) {
 }
 
 function renderLegalItem(item, language, newWindowText) {
-  const emailMatch = item.match(/office@mino-consulting\.at/);
+  const emailMatch = item.match(/office@mino\.co\.at/);
   const officePhoneMatch = item.match(/\+43\s1\s90\s680\s200/);
   const mobilePhoneMatch = item.match(/\+43\s660\s21\s99\s444/);
   const kswMatch = item.match(/www\.ksw\.or\.at/);
   const odrMatch = item.match(/https:\/\/ec\.europa\.eu\/consumers\/odr/);
-  const websiteMatch = item.match(/www\.mino-consulting\.at/);
+  const websiteMatch = item.match(/www\.mino\.co\.at/);
   const risMatch = item.match(/https:\/\/(?:www\.)?ris\.bka\.gv\.at(?:\/[^\s]*)?/i);
 
   if (emailMatch) {
@@ -737,6 +751,7 @@ function Hero({ t, onBook }) {
             </a>
           </div>
           <p className="hero-schedule">{formatMeetingHours(t.language)}</p>
+          {t.hero.note && <p className="hero-note">{t.hero.note}</p>}
           <HeroTrust t={t} />
         </div>
         <HeroVisual t={t} />
@@ -1044,6 +1059,7 @@ function ContactCta({ t, title, body, bookingTrigger, onBook }) {
             {t.cta.book}
             <ArrowRight size={16} aria-hidden="true" />
           </BookingLink>
+          <WhatsAppLink label={t.contact.whatsappLabel} />
         </div>
 
         <div className="map-panel contact-map-panel">
@@ -1078,14 +1094,7 @@ function SiteFooter({ t, page, onPrivacySettings, copyrightYear }) {
       <div className="footer-main">
         <div className="section-shell footer-grid">
           <div className="footer-column footer-brand">
-            <img
-              className="footer-logo"
-              src={`${import.meta.env.BASE_URL}brand/mino-logo-light.svg`}
-              alt={verifiedBusinessFacts.companyName}
-              width="344"
-              height="143"
-              decoding="async"
-            />
+            <MinoLogo className="footer-logo" />
             <p>{t.footer.description}</p>
           </div>
 
@@ -1105,19 +1114,23 @@ function SiteFooter({ t, page, onPrivacySettings, copyrightYear }) {
           <div className="footer-column">
             <small className="footer-label">{t.nav[2].label}</small>
             <dl className="footer-contact-list">
-              <div><dt>{labels.map}</dt><dd>{OFFICE_ADDRESS}</dd></div>
-              <div><dd><a href={MAP_EXTERNAL_URL} target="_blank" rel="noopener noreferrer" aria-label={`${t.footer.mapLink} (${t.meta.newWindow})`}>{t.footer.mapLink}</a></dd></div>
               <div>
-                <dt>{t.contact.officePhoneLabel}</dt>
-                <dd><a href={OFFICE_PHONE_HREF}>{OFFICE_PHONE}</a></dd>
+                <dt>{labels.map}</dt>
+                <dd>
+                  {OFFICE_ADDRESS}<br />
+                  <a href={MAP_EXTERNAL_URL} target="_blank" rel="noopener noreferrer" aria-label={`${t.footer.mapLink} (${t.meta.newWindow})`}>{t.footer.mapLink}</a>
+                </dd>
               </div>
               <div>
-                <dt>{labels.smartphone}</dt>
-                <dd><a href={MOBILE_PHONE_HREF}>{MOBILE_PHONE}</a></dd>
-              </div>
-              <div>
-                <dt>{labels.mail}</dt>
-                <dd><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd>
+                <dt className="sr-only">{t.nav[2].label}</dt>
+                <dd>
+                  <ul className="footer-contact-items">
+                    <li><span>{t.contact.officePhoneLabel}:</span> <a href={OFFICE_PHONE_HREF}>{OFFICE_PHONE}</a></li>
+                    <li><span>{labels.smartphone}:</span> <a href={MOBILE_PHONE_HREF}>{MOBILE_PHONE}</a></li>
+                    <li><span>{labels.mail}:</span> <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+                    <li><WhatsAppLink label={t.contact.whatsappLabel} /></li>
+                  </ul>
+                </dd>
               </div>
               <div>
                 <dt>{t.contact.hoursLabel}</dt>

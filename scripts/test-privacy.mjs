@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { servicePagesByLanguage } from '../src/config/routes.js';
-import { MEETING_HOURS } from '../src/config/site.js';
+import { MEETING_HOURS, WHATSAPP_URL } from '../src/config/site.js';
+import { formatClosureNote } from '../src/config/austrianClosures.js';
 import { getBookingTimeOptions } from '../src/config/bookingSchedule.js';
 import deHomeContent from '../src/content/de/home.js';
 import hrHomeContent from '../src/content/hr/home.js';
@@ -135,6 +136,7 @@ try {
   await bookingOpener.click();
   const bookingDialog = page.getByRole('dialog', { name: 'Erstgespräch anfragen' });
   await bookingDialog.waitFor();
+  check(await bookingDialog.locator('.booking-closure-note').textContent() === formatClosureNote('de'), 'German booking dialog closure note is generated from the closure config');
   check(await bookingDialog.getByText('Nennen Sie uns kurz Ihr Anliegen. Wir bereiten eine E-Mail vor, die Sie vor dem Senden prüfen können.', { exact: true }).count() === 1, 'German inquiry dialog uses the concise email-preparation introduction');
   check(await bookingDialog.getByText('Wunschtermin (optional)', { exact: true }).count() === 1 && await bookingDialog.getByText('Wunschzeit (optional)', { exact: true }).count() === 1, 'Appointment interface clearly labels date and period as optional preferences');
   check(await bookingDialog.getByText('Datum und Zeitraum sind unverbindliche Wünsche. Der Termin ist erst nach einer Bestätigung durch MINO Consulting KG verbindlich.', { exact: true }).count() === 1, 'Booking dialog states the preference and confirmation caveat once');
@@ -143,7 +145,10 @@ try {
     const nodes = ids.map((id) => dialog.querySelector(`#${id}`));
     return nodes.every(Boolean) && nodes.every((node, index) => index === 0 || Boolean(nodes[index - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING));
   }), 'Inquiry fields follow the intended service, identity, contact and preference order');
-  check(await bookingDialog.locator('#booking-mode').count() === 0, 'Unconfirmed consultation formats are omitted from the booking dialog');
+  check(await bookingDialog.locator('#booking-mode').count() === 1
+    && await bookingDialog.locator('#booking-mode').getByRole('option', { name: 'Telefonisch' }).count() === 1
+    && await bookingDialog.locator('#booking-mode').getByRole('option', { name: 'Persönlich im Büro' }).count() === 1,
+  'Booking dialog offers the confirmed phone and in-office formats');
   const bookingDateSelect = bookingDialog.locator('#booking-date');
   await bookingDateSelect.selectOption({ index: 1 });
   const selectedBookingDateValue = await bookingDateSelect.inputValue();
@@ -168,7 +173,7 @@ try {
   const emailHref = await bookingDialog.getByRole('link', { name: /E-Mail-Anfrage öffnen/ }).getAttribute('href');
   const decodedEmailHref = decodeURIComponent(emailHref);
   check(decodedEmailHref.includes('Synthetic Person') && decodedEmailHref.includes('Synthetic KG') && decodedEmailHref.includes('Synthetische Frage zur Buchhaltung'), 'Prepared email contains all synthetic form details');
-  check(!decodedEmailHref.includes('Gesprächsformat') && !decodedEmailHref.includes('Oblik razgovora'), 'Prepared email omits the unconfirmed consultation format');
+  check(decodedEmailHref.includes('Gesprächsformat: Telefonisch'), 'Prepared email includes the selected consultation format');
   check(decodedEmailHref.includes(`${bookingDateLabel}: ${selectedBookingDateLabel}`)
     && decodedEmailHref.includes(`${bookingTimeLabel}: ${configuredTimes[0]}`)
     && decodedEmailHref.includes(deHomeContent.booking.disclaimer), 'Prepared email contains localized date, time and full German disclaimer wording');
@@ -176,7 +181,7 @@ try {
   await bookingDialog.getByRole('status').filter({ hasText: 'Zusammenfassung kopiert.' }).waitFor();
   check(await bookingDialog.getByRole('status').textContent() === 'Zusammenfassung kopiert.', 'Copy-summary action announces localized success');
   check(await bookingDialog.getByText(/Wenn sich Ihr E-Mail-Programm nicht öffnet/).count() === 1, 'Appointment summary remains usable when a mail client does not open');
-  check(await bookingDialog.getByRole('link', { name: 'office@mino-consulting.at' }).count() === 1, 'Appointment summary exposes the office email address');
+  check(await bookingDialog.getByRole('link', { name: 'office@mino.co.at' }).count() === 1, 'Appointment summary exposes the office email address');
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('blocked')) }, configurable: true });
     document.execCommand = () => false;
@@ -240,12 +245,19 @@ try {
   await page.keyboard.press('Escape');
 
   await goto(page, '/hr/');
+  check(await page.locator('#contact .whatsapp-link').getAttribute('href') === WHATSAPP_URL
+    && await page.locator('.site-footer .whatsapp-link').getAttribute('href') === WHATSAPP_URL,
+  'Contact section and footer use the configured WhatsApp link');
   const croatianOpener = page.locator('[data-booking-trigger="home-hero"]');
   await croatianOpener.click();
   const croatianDialog = page.getByRole('dialog', { name: 'Zatražite prvi razgovor' });
   await croatianDialog.waitFor();
+  check(await croatianDialog.locator('.booking-closure-note').textContent() === formatClosureNote('hr'), 'Croatian booking dialog closure note is generated from the closure config');
   check(await croatianDialog.getByText('Ukratko nam opišite svoj upit. Pripremit ćemo e-poruku koju možete provjeriti prije slanja.', { exact: true }).count() === 1, 'Croatian dialog uses the equivalent concise email-preparation introduction');
-  check(await croatianDialog.locator('#booking-mode').count() === 0, 'Croatian dialog omits unconfirmed consultation formats');
+  check(await croatianDialog.locator('#booking-mode').count() === 1
+    && await croatianDialog.locator('#booking-mode').getByRole('option', { name: 'Telefonom' }).count() === 1
+    && await croatianDialog.locator('#booking-mode').getByRole('option', { name: 'Osobno u uredu' }).count() === 1,
+  'Croatian booking dialog offers the confirmed phone and in-office formats');
   check(await croatianDialog.getByText('Željeni datum (neobavezno)', { exact: true }).count() === 1 && await croatianDialog.getByText('Željeno vrijeme (neobavezno)', { exact: true }).count() === 1, 'Croatian dialog labels both appointment preferences as optional');
   check(await croatianDialog.getByRole('button', { name: 'Pregledajte upit' }).count() === 1, 'Croatian dialog retains the email-based review action');
   await croatianDialog.locator('#booking-name').fill('Synthetic Croatian Person');

@@ -46,7 +46,7 @@ const preloadedFonts = [...rootHtml.matchAll(/<link\s+rel="preload"\s+href="([^"
   .map((match) => outputPathToDist(match[1]));
 withinBudget(preloadedFonts.reduce((sum, file) => sum + (fileSizes.get(file) ?? 0), 0), budgets.criticalPreloadedFontBytes, 'Critical preloaded fonts');
 
-const adviserVisual = outputPathToDist(ADVISER_PORTRAIT_PATH || '/brand/mino-logo.svg');
+const adviserVisual = outputPathToDist(ADVISER_PORTRAIT_PATH || '/images/mino-logo-optimized.svg');
 for (const path of [HERO_IMAGE.src, ...HERO_IMAGE.widths.flatMap((width) => ['webp', 'jpg'].map((format) => heroImagePath(width, format)))]) {
   withinBudget(fileSizes.get(outputPathToDist(path)) ?? Infinity, budgets.heroImageBytes, `Hero visual ${path}`);
 }

@@ -4,29 +4,29 @@ export const seoPages = [
     "title": "Knjigovodstvo u Beču | MINO Consulting KG",
     "metaDescription": "Knjigovodstvo u Beču: knjižimo račune, usklađujemo izvatke i pripremamo UVA-u. Tomislav Siketic, direktor (Geschäftsführer). Njemački i hrvatski (BKS).",
     "h1": "Knjigovodstvo u Beču",
-    "intro": "Knjižimo Vaše račune, usklađujemo bankovne transakcije i pripremamo prijavu UVA-e (austrijsku prijavu PDV-a).",
+    "intro": "Vodimo Vaše tekuće knjigovodstvo i pripremamo prijavu UVA-e (austrijsku prijavu PDV-a). Iznad €100.000 godišnjeg prometa prijava je mjesečna, a do €100.000 tromjesečna.",
     "whoForTitle": "Kome pomažemo",
     "whoFor": [
       "Želite redovito knjižiti dokumente.",
       "Bankovne transakcije treba uskladiti.",
       "Pripremate prijavu UVA-e.",
-      "Dokumentaciju želite urediti."
+      "Želite prepustiti vođenje tekućeg knjigovodstva."
     ],
     "includedTitle": "Knjigovodstvo",
     "included": [
       "Ulazne račune knjižimo",
       "Izlazne račune knjižimo",
       "Usklađivanje bankovnih transakcija",
-      "Priprema prijave UVA-e"
+      "Mjesečna ili tromjesečna priprema prijave UVA-e"
     ],
     "clientProvides": [
       "Ulazne i izlazne račune",
-      "Bankovne izvode i blagajnički dnevnik, ako ga vodite",
-      "Ugovore i ostalu knjigovodstvenu dokumentaciju"
+      "Bankovne izvode i blagajničku knjigu, ako je vodite",
+      "Ugovore"
     ],
     "limitations": [
-      "Prijavu UVA-e pripremamo na temelju Vaše dokumentacije.",
-      "Ostala pitanja o davanjima razmatramo prema konkretnom upitu."
+      "Uz Vašu punomoć prijavljujemo UVA Finanzamtu i primamo njegovu korespondenciju.",
+      "Dokumente možete dostaviti osobno u uredu ili e-poštom."
     ],
     "processTitle": "Kako vodimo knjigovodstvo",
     "process": [
@@ -49,8 +49,8 @@ export const seoPages = [
         "answer": "Ulazni i izlazni računi, bankovni izvodi, blagajnički dnevnik (ako ga vodite) i ugovori."
       },
       {
-        "question": "Pripremate li UVA-u?",
-        "answer": "Da. Prijavu UVA-e pripremamo na temelju Vaše dokumentacije."
+        "question": "Koliko često podnosite UVA-u?",
+        "answer": "Iznad €100.000 godišnjeg prometa mjesečno, a do €100.000 tromjesečno. Uz Vašu punomoć prijavljujemo UVA Finanzamtu."
       },
       {
         "question": "Koliko često knjižite dokumente?",
@@ -63,83 +63,76 @@ export const seoPages = [
   {
     "serviceId": "business-consulting",
     "title": "Poslovno savjetovanje u Beču | MINO Consulting KG",
-    "metaDescription": "Poslovno savjetovanje u Beču: pravni oblik, računi, FinanzOnline i knjigovodstvo. Tomislav Siketic, direktor (Geschäftsführer). Njemački i hrvatski (BKS).",
+    "metaDescription": "Poslovno savjetovanje u Beču: Razgovarajte s Tomislavom Siketicem o Vašem upitu. Razgovori na njemačkom i hrvatskom (BKS).",
     "h1": "Poslovno savjetovanje u Beču",
-    "intro": "Razgovaramo o pravnom obliku, računima, sustavu FinanzOnline i knjigovodstvu.",
+    "intro": "Razgovarajte s nama o Vašem upitu za poslovno savjetovanje.",
     "whoForTitle": "Kome pomažemo",
     "whoFor": [
-      "Želite odabrati pravni oblik.",
-      "Imate pitanja o računima.",
-      "FinanzOnline Vam zadaje pitanja.",
-      "Knjigovodstvo želite urediti."
+      "Želite razgovarati o svojem upitu vezanom uz poslovno savjetovanje.",
+      "Imate otvoreno pitanje o poslovanju.",
+      "Otvorena pitanja traže odgovor.",
+      "Postojeću dokumentaciju želite pokazati."
     ],
-    "includedTitle": "Teme poslovnog savjetovanja",
+    "includedTitle": "Razgovor o upitu",
     "included": [
-      "Razgovor o pravnom obliku",
-      "Razmatranje pitanja o računima",
-      "Razgovor o sustavu FinanzOnline",
-      "Priprema knjigovodstva"
+      "Opis upita",
+      "Prikupljanje podataka",
+      "Razjašnjenje otvorenih pitanja",
+      "Razgovor o idućim koracima"
     ],
     "clientProvides": [
-      "Opis poslovnog plana",
-      "Pitanja o pravnom obliku i računima",
-      "Postojeće nacrte i dokumentaciju"
+      "Opis Vašeg upita",
+      "Postojeću dokumentaciju",
+      "Otvorena pitanja"
     ],
-    "limitations": [
-      "Pravne i javnobilježničke usluge pružaju za to ovlašteni stručnjaci.",
-      "Razgovaramo o navedenim temama na temelju Vaših podataka."
-    ],
+    "limitations": [],
     "processTitle": "Kako radimo",
     "process": [
       {
-        "title": "Opišite plan",
-        "body": "Navedite čime se poduzeće bavi i koja pitanja imate."
+        "title": "Opišite upit",
+        "body": "Opišite svoj upit vezan uz poslovno savjetovanje."
       },
       {
-        "title": "Razgovor o temama",
-        "body": "Razgovaramo o pravnom obliku, računima i sustavu FinanzOnline."
+        "title": "Razjašnjenje pitanja",
+        "body": "Bilježimo Vaša otvorena pitanja."
       },
       {
-        "title": "Dogovor o idućim koracima",
-        "body": "Razmatramo pitanja o knjigovodstvu."
+        "title": "Razgovor o idućim koracima",
+        "body": "Razgovaramo o koracima vezanima uz Vaš upit."
       }
     ],
     "faq": [
       {
-        "question": "O kojim temama mogu razgovarati?",
-        "answer": "O pravnom obliku, računima, sustavu FinanzOnline i knjigovodstvu."
+        "question": "O čemu mogu razgovarati?",
+        "answer": "O svojem upitu vezanom uz poslovno savjetovanje."
       },
       {
-        "question": "Preuzimate li pravne korake?",
-        "answer": "Pravne i javnobilježničke usluge pružaju za to ovlašteni stručnjaci."
-      },
-      {
-        "question": "Prihvaćate li nove upite?",
-        "answer": "TODO_CLIENT"
+        "question": "Prihvaćate li nove klijente?",
+        "answer": "Da."
       }
     ],
-    "ctaTitle": "Razgovarajmo o poslovnom savjetovanju",
-    "ctaBody": "Opišite svoj plan i pripremite pitanja."
+    "ctaTitle": "Razgovarajte o poslovnom savjetovanju",
+    "ctaBody": "Opišite svoj upit i ponesite postojeću dokumentaciju."
   },
   {
     "serviceId": "payroll",
     "title": "Obračun plaća u Beču | MINO Consulting KG",
     "metaDescription": "Obračun plaća u Beču: Tomislav Siketic, direktor (Geschäftsführer), razgovara o potrebnim zadacima. Razgovaramo na njemačkom i hrvatskom (BKS).",
     "h1": "Obračun plaća u Beču",
-    "intro": "Nudimo obračun plaća. Razgovarajmo o zadacima koji su Vam potrebni.",
+    "intro": "Prijavljujemo i odjavljujemo zaposlenike kod ÖGK-a te svaki mjesec izrađujemo obračune plaća.",
     "whoForTitle": "Kome pomažemo",
     "whoFor": [
-      "Potreban Vam je obračun plaća.",
-      "Želite razgovarati o postupku.",
-      "Dokumentaciju želite urediti.",
-      "Pitanja o obračunu su otvorena."
+      "Trebate prijaviti ili odjaviti zaposlenike kod ÖGK-a.",
+      "Mjesečne obračune plaća pripremamo redovito.",
+      "Predstoji provjera koju provodi ÖGK ili Finanzamt.",
+      "Želite podršku tijekom GPLB provjere."
     ],
-    "includedTitle": "Razgovor o obračunu plaća",
+    "includedTitle": "Obračun plaća",
     "included": [
-      "Razgovor o potrebama",
-      "Pregled postojeće dokumentacije",
-      "Dogovor o postupku",
-      "Razjašnjenje otvorenih pitanja"
+      "Prijave zaposlenika kod ÖGK-a",
+      "Odjave zaposlenika kod ÖGK-a",
+      "Mjesečni obračuni plaća",
+      "Podrška tijekom provjera ÖGK-a i Finanzamta (GPLB)"
     ],
     "clientProvides": [
       "Opis potreba",
@@ -147,22 +140,21 @@ export const seoPages = [
       "Pitanja o željenom postupku"
     ],
     "limitations": [
-      "Točan opseg usluge dogovaramo prije početka suradnje.",
-      "Savjetovanje o radnom pravu pružaju za to ovlašteni stručnjaci."
+      "Pomažemo tijekom provjera ÖGK-a ili Finanzamta (GPLB)."
     ],
     "processTitle": "Kako radimo",
     "process": [
       {
-        "title": "Opišite potrebe",
-        "body": "Navedite kakva Vam je podrška potrebna."
+        "title": "Priprema prijava",
+        "body": "Obavljamo prijave i odjave zaposlenika kod ÖGK-a."
       },
       {
-        "title": "Pregled dokumentacije",
-        "body": "Pregledavamo postojeću dokumentaciju."
+        "title": "Mjesečni obračun",
+        "body": "Izrađujemo mjesečne obračune plaća."
       },
       {
-        "title": "Razgovor o postupku",
-        "body": "Razgovaramo o idućim koracima."
+        "title": "Podrška tijekom provjere",
+        "body": "Pomažemo tijekom provjera ÖGK-a ili Finanzamta (GPLB)."
       }
     ],
     "faq": [
@@ -171,12 +163,12 @@ export const seoPages = [
         "answer": "Opišite svoje potrebe i ponesite postojeću dokumentaciju."
       },
       {
-        "question": "Kada se dogovara opseg?",
-        "answer": "O željenim zadacima razgovaramo prije početka suradnje."
+        "question": "Pomažete li tijekom provjera?",
+        "answer": "Da. Pomažemo tijekom provjera ÖGK-a ili Finanzamta (GPLB)."
       },
       {
         "question": "Prihvaćate li nove upite?",
-        "answer": "TODO_CLIENT"
+        "answer": "Da."
       }
     ],
     "ctaTitle": "Razgovarajmo o obračunu plaća",
@@ -184,23 +176,23 @@ export const seoPages = [
   },
   {
     "serviceId": "annual-accounts",
-    "title": "Godišnji financijski izvještaji u Beču | MINO Consulting KG",
+    "title": "Godišnji financijski izvještaji (Jahresabschluss) u Beču | MINO Consulting KG",
     "metaDescription": "Godišnji financijski izvještaji u Beču: Tomislav Siketic, direktor (Geschäftsführer), razgovara o dokumentaciji i postupku. Njemački i hrvatski (BKS).",
-    "h1": "Godišnji financijski izvještaji u Beču",
-    "intro": "Nudimo godišnje financijske izvještaje. Razgovarajmo o dokumentaciji koju imate.",
+    "h1": "Godišnji financijski izvještaji (Jahresabschluss) u Beču",
+    "intro": "Izrađujemo obračun prihoda i rashoda (Einnahmen-Ausgaben-Rechnung) za samostalne poduzetnike i samozaposlene osobe.",
     "whoForTitle": "Kome pomažemo",
     "whoFor": [
-      "Predstoji izrada godišnjih financijskih izvještaja.",
-      "Želite urediti dokumentaciju.",
-      "Otvorena pitanja treba razjasniti.",
-      "Postupak želite dogovoriti."
+      "Samostalni ste poduzetnik.",
+      "Trebate obračun prihoda i rashoda.",
+      "Poslovna je godina završila.",
+      "Želite pripremiti knjigovodstvenu dokumentaciju."
     ],
-    "includedTitle": "Razgovor o izvještajima",
+    "includedTitle": "Obračun prihoda i rashoda",
     "included": [
-      "Razgovor o upitu",
-      "Pregled postojeće dokumentacije",
-      "Razjašnjenje pitanja",
-      "Dogovor o postupku"
+      "Evidencija knjigovodstva za poslovnu godinu",
+      "Pregled prihoda i rashoda",
+      "Izrada obračuna prihoda i rashoda",
+      "Razgovor o rezultatu"
     ],
     "clientProvides": [
       "Postojeću knjigovodstvenu dokumentaciju",
@@ -208,8 +200,8 @@ export const seoPages = [
       "Otvorena pitanja"
     ],
     "limitations": [
-      "Prije početka suradnje dogovaramo koje su radnje potrebne.",
-      "Ostale upite razmatramo odvojeno."
+      "Za GmbH ne izrađujemo bilance.",
+      "Ne izrađujemo Einkommensteuererklärungen."
     ],
     "processTitle": "Kako radimo",
     "process": [
@@ -232,126 +224,64 @@ export const seoPages = [
         "answer": "Pripremite postojeću knjigovodstvenu dokumentaciju i pitanja."
       },
       {
-        "question": "Kada se dogovara opseg rada?",
-        "answer": "Prije početka suradnje razgovaramo o potrebnim radnjama."
+        "question": "Izrađujete li bilance za GmbH?",
+        "answer": "Ne. Za GmbH ne izrađujemo bilance."
       },
       {
         "question": "Prihvaćate li nove upite?",
-        "answer": "TODO_CLIENT"
+        "answer": "Da."
       }
     ],
     "ctaTitle": "Razgovarajmo o godišnjim financijskim izvještajima",
     "ctaBody": "Navedite poslovnu godinu i pripremite postojeću dokumentaciju."
   },
   {
-    "serviceId": "founder-guidance",
-    "title": "Savjetovanje za osnivače u Beču | MINO Consulting KG",
-    "metaDescription": "Savjetovanje za osnivače u Beču: pravni oblik, računi, FinanzOnline i knjigovodstvo. Tomislav Siketic, direktor (Geschäftsführer). Njemački i hrvatski (BKS).",
-    "h1": "Savjetovanje za osnivače u Beču",
-    "intro": "Prije početka razgovaramo o pravnom obliku, računima, sustavu FinanzOnline i knjigovodstvu.",
-    "whoForTitle": "Kome pomažemo",
-    "whoFor": [
-      "Planirate samostalnu djelatnost.",
-      "Želite odabrati pravni oblik.",
-      "Imate pitanja o računima.",
-      "Knjigovodstvo želite pripremiti."
-    ],
-    "includedTitle": "Pitanja prije početka",
-    "included": [
-      "Razgovor o pravnom obliku",
-      "Razmatranje računa",
-      "Razgovor o sustavu FinanzOnline",
-      "Priprema knjigovodstva"
-    ],
-    "clientProvides": [
-      "Opis poslovnog plana",
-      "Pitanja o pravnom obliku i računima",
-      "Postojeće nacrte"
-    ],
-    "limitations": [
-      "Pravne i javnobilježničke usluge pružaju za to ovlašteni stručnjaci.",
-      "O Arbeitnehmerveranlagung razgovaramo tek nakon potvrde potrebne ovlasti."
-    ],
-    "processTitle": "Kako radimo",
-    "process": [
-      {
-        "title": "Opišite plan",
-        "body": "Navedite koju djelatnost planirate."
-      },
-      {
-        "title": "Razgovor o pitanjima",
-        "body": "Razgovaramo o pravnom obliku, računima i sustavu FinanzOnline."
-      },
-      {
-        "title": "Priprema knjigovodstva",
-        "body": "Razmatramo otvorena pitanja o knjigovodstvu."
-      }
-    ],
-    "faq": [
-      {
-        "question": "O čemu mogu razgovarati prije početka?",
-        "answer": "O pravnom obliku, računima, sustavu FinanzOnline i knjigovodstvu."
-      },
-      {
-        "question": "Preuzimate li pravne korake?",
-        "answer": "Pravne i javnobilježničke usluge pružaju za to ovlašteni stručnjaci."
-      },
-      {
-        "question": "Prihvaćate li nove upite?",
-        "answer": "TODO_CLIENT"
-      }
-    ],
-    "ctaTitle": "Razgovarajmo o osnivanju",
-    "ctaBody": "Opišite svoj plan i pripremite pitanja."
-  },
-  {
     "serviceId": "company-formation",
     "title": "Osnivanje tvrtke u Beču | MINO Consulting KG",
     "metaDescription": "Osnivanje tvrtke u Beču: plan, dokumenti i knjigovodstvo. Tomislav Siketic, direktor (Geschäftsführer). Njemački i hrvatski (BKS).",
     "h1": "Osnivanje tvrtke u Beču",
-    "intro": "Razgovaramo o planu osnivanja te pitanjima o dokumentaciji i knjigovodstvu.",
+    "intro": "Savjetujemo prije osnivanja i uz Vašu punomoć pružamo podršku pri osnivanju. Samostalnu djelatnost prijavljujemo Finanzamtu i podnosimo zahtjev za UID broj.",
     "whoForTitle": "Kome pomažemo",
     "whoFor": [
       "Planirate osnovati tvrtku.",
-      "Želite urediti dokumentaciju.",
-      "Knjigovodstvena pitanja su otvorena.",
-      "Postupak želite razmotriti."
+      "Želite savjet prije osnivanja.",
+      "Samostalnu djelatnost treba prijaviti Finanzamtu.",
+      "Trebate UID broj."
     ],
-    "includedTitle": "Razgovor o osnivanju",
+    "includedTitle": "Podrška pri osnivanju",
     "included": [
-      "Razgovor o planu",
-      "Razmatranje dokumentacije",
-      "Razgovor o knjigovodstvu",
-      "Dogovor o idućim koracima"
+      "Savjetovanje prije osnivanja",
+      "Podrška pri osnivanju uz punomoć",
+      "Prijava samostalne djelatnosti Finanzamtu",
+      "Zahtjev za UID broj"
     ],
     "clientProvides": [
-      "Opis plana osnivanja",
-      "Postojeće nacrte i dokumentaciju",
-      "Pitanja o knjigovodstvu"
+      "Opis Vašeg plana",
+      "Podatke za prijavu Finanzamtu",
+      "Dokumentaciju za zahtjev za UID broj"
     ],
     "limitations": [
       "Pravne i javnobilježničke usluge pružaju za to ovlašteni stručnjaci.",
-      "Prije suradnje dogovaramo koje su radnje potrebne."
     ],
     "processTitle": "Kako radimo",
     "process": [
       {
-        "title": "Opišite plan",
-        "body": "Navedite što planirate osnovati."
+        "title": "Savjetovanje prije osnivanja",
+        "body": "Razgovaramo o Vašem planu i koracima osnivanja."
       },
       {
-        "title": "Razgovor o dokumentima",
-        "body": "Razmatramo postojeće dokumente i pitanja."
+        "title": "Priprema prijave",
+        "body": "Uz punomoć prijavljujemo samostalnu djelatnost Finanzamtu."
       },
       {
-        "title": "Dogovor o idućim koracima",
-        "body": "Razgovaramo o knjigovodstvu i daljnjim pitanjima."
+        "title": "Zahtjev za UID",
+        "body": "Podnosimo zahtjev za UID broj."
       }
     ],
     "faq": [
       {
-        "question": "Koje dokumente trebam pripremiti?",
-        "answer": "Pripremite postojeće nacrte i pitanja o knjigovodstvu."
+        "question": "Prijavljujete li moju djelatnost Finanzamtu?",
+        "answer": "Da. Uz Vašu punomoć prijavljujemo samostalnu djelatnost Finanzamtu."
       },
       {
         "question": "Preuzimate li pravne korake?",
@@ -359,7 +289,7 @@ export const seoPages = [
       },
       {
         "question": "Prihvaćate li nove upite?",
-        "answer": "TODO_CLIENT"
+        "answer": "Da."
       }
     ],
     "ctaTitle": "Razgovarajmo o osnivanju tvrtke",

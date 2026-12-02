@@ -5,7 +5,7 @@
 const emptyLocalizedValue = () => Object.freeze({ de: null, hr: null });
 
 export const customerContent = Object.freeze({
-  // Keep null while the GitHub Pages origin in .env.production remains canonical.
+  // The domain is confirmed, but keep null while .env.production remains on GitHub Pages.
   productionDomain: null,
   media: Object.freeze({
     adviserPortrait: Object.freeze({

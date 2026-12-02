@@ -1,10 +1,11 @@
 import { CONSULTATION_LANGUAGE_LABELS, CONSULTATION_LANGUAGE_PHRASES, CONTACT_EMAIL, formatMeetingHours, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE } from '../../config/site.js';
+import { formatClosureNote } from '../../config/austrianClosures.js';
 import { verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 
 const home = {
   language: 'hr',
   pageTitle: 'Računovodstvo u Beču | MINO Consulting KG',
-  metaDescription: 'Računovodstvo i obračun plaća u Beču. Tomislav Siketic, direktor (Geschäftsführer), razgovara na njemačkom i hrvatskom (BKS).',
+  metaDescription: 'Knjigovodstvo u Beču za samozaposlene i poduzeća svih djelatnosti te Arbeitnehmerveranlagung za privatne osobe. Njemački i hrvatski (BKS).',
   meta: {
     languageLabel: 'Jezik', menuLabel: 'Otvori navigaciju',
     appointmentAria: 'Zatražite prvi razgovor s MINO Consulting KG',
@@ -26,14 +27,15 @@ const home = {
   },
   hero: {
     title: 'Računovodstvo u Beču',
-    body: 'Nudimo knjigovodstvo i obračun plaća u Beču na njemačkom i hrvatskom (BKS).',
+    body: 'Vodimo knjigovodstvo i obračun plaća za samozaposlene osobe i poduzeća iz svih djelatnosti. Privatnim osobama pomažemo pri Arbeitnehmerveranlagung, austrijskom godišnjem obračunu poreza na dohodak za zaposlene. Tomislav Siketic razgovara s Vama na njemačkom i hrvatskom (BKS).',
+    note: 'Prvi razgovor je besplatan i traje 30–60 minuta.',
     languages: 'Savjetovanje na ' + CONSULTATION_LANGUAGE_PHRASES.hr,
   },
   reviews: {
     title: 'Recenzije', rating: '{rating} na Googleu · {count} recenzija', stars: '{rating} od 5 zvjezdica',
     all: 'Sve recenzije na Googleu', source: 'Recenzije s Google poslovnog profila, stanje na dan {updatedAt}',
   },
-  footer: { description: 'Računovodstvo i knjigovodstvo u Beču · Tomislav Siketic, direktor (Geschäftsführer)', mapLink: 'Otvori u Google Mapsu' },
+  footer: { description: 'Knjigovodstvo u Beču · Tomislav Siketic', mapLink: 'Otvori u Google Mapsu' },
   mobileAction: { label: 'Kontaktirajte nas', book: 'Zatražite prvi razgovor' },
   servicesIntro: {
     title: 'Usluge',
@@ -41,23 +43,23 @@ const home = {
   services: [
     {
       id: 'bookkeeping-payroll', title: 'Knjigovodstvo', subtitle: 'Dokumenti, bankovne transakcije i UVA',
-      body: `Knjižimo Vaše dokumente, usklađujemo bankovne transakcije i ${verifiedBusinessFacts.confirmedServiceScope.bookkeepingPreparesUva ? 'pripremamo prijavu UVA-e (austrijsku prijavu PDV-a).' : 'knjižimo račune.'}`,
+      body: 'Vodimo Vaše tekuće knjigovodstvo i pripremamo mjesečnu ili tromjesečnu prijavu UVA-e (austrijsku prijavu PDV-a).',
     },
     {
       id: 'business-consulting', title: 'Poslovno savjetovanje', subtitle: 'Pravni oblik, računi i knjigovodstvo',
-      body: 'Razgovaramo o pravnom obliku, računima, sustavu FinanzOnline i knjigovodstvu.',
+      body: 'Razgovaramo o Vašem upitu u vezi s poslovnim savjetovanjem.',
     },
     {
       id: 'payroll', title: 'Obračun plaća', subtitle: 'Matični podaci i mjesečne promjene',
-      body: 'Pripremamo obračune plaća prema matičnim podacima i mjesečnim promjenama.',
+      body: 'Prijavljujemo i odjavljujemo zaposlenike kod ÖGK-a te svaki mjesec izrađujemo obračune plaća.',
     },
     {
       id: 'annual-accounts', title: 'Godišnji financijski izvještaji (Jahresabschluss)', subtitle: 'Dokumentacija i konta',
-      body: 'Pripremamo završnu dokumentaciju na temelju knjigovodstvenih dokumenata i konta.',
+      body: 'Izrađujemo obračun prihoda i rashoda (Einnahmen-Ausgaben-Rechnung) za samostalne poduzetnike i samozaposlene osobe.',
     },
     {
       id: 'company-formation', title: 'Osnivanje poduzeća', subtitle: 'Osnivanje i knjigovodstvo',
-      body: 'Razgovaramo o planiranom osnivanju i pitanjima o knjigovodstvu.',
+      body: 'Savjetujemo prije osnivanja, uz punomoć prijavljujemo samostalnu djelatnost Finanzamtu i podnosimo zahtjev za UID broj.',
     },
   ],
   about: {
@@ -68,21 +70,25 @@ const home = {
   },
   faq: {
     title: 'Česta pitanja',
-    body: 'Odgovori o dokumentima, upitima za termin i jezicima savjetovanja.',
+    body: 'Dokumenti i razgovori.',
     items: [
       { question: 'Koji su mi dokumenti potrebni za knjigovodstvo?', answer: 'Ponesite ulazne i izlazne račune, bankovne izvode, blagajničku knjigu (ako je vodite) i ugovore.' },
       { question: 'Što se događa nakon upita za termin?', answer: 'Provjerite pripremljenu e-poruku i pošaljite je iz svojeg programa za e-poštu.' },
-      { question: 'Mogu li zatražiti razgovor putem interneta ili telefonom?', answer: 'TODO_CLIENT' },
+      { question: 'Kako se održavaju razgovori?', answer: 'Telefonom ili osobno u uredu.' },
+      { question: 'Koliko košta suradnja?', answer: 'O cijeni razgovaramo na besplatnom prvom sastanku.' },
+      { question: 'Koliko traje prvi razgovor?', answer: 'Besplatni prvi razgovor traje od 30 do 60 minuta.' },
       { question: 'Na kojim jezicima razgovara Tomislav Siketic?', answer: 'Razgovori su na ' + CONSULTATION_LANGUAGE_PHRASES.hr + '.'},
       { question: 'Kada se održavaju razgovori?', answer: 'Termini za razgovor: ' + formatMeetingHours('hr') + '.' },
-      { question: 'Koliko stoji Arbeitnehmerveranlagung?', answer: 'TODO_CLIENT' },
-      { question: 'Prima li MINO Consulting KG nove klijente?', answer: 'TODO_CLIENT' },
+      { question: 'Primate li nove klijente?', answer: 'Da.' },
+      { question: 'Mogu li prijeći iz dosadašnjeg računovodstvenog ureda?', answer: 'Da. Preuzimamo klijente koji mijenjaju računovodstveni ured.' },
+      { question: 'Kako mogu dostaviti dokumente?', answer: 'Osobno u uredu ili e-poštom.' },
+      { question: 'Kada ću dobiti odgovor?', answer: 'E-poštu čitamo svaki dan i odgovaramo što prije.' },
     ],
   },
   contact: {
     title: 'Razgovarajmo o Vašem upitu',
-    body: 'Navedite temu i željeni termin. Prije slanja provjerite pripremljenu e-poruku ili nas nazovite.',
-    hoursLabel: 'Vrijeme za sastanke', languagesLabel: 'Jezici', officePhoneLabel: 'Fiksni telefon',
+    body: 'Navedite temu i termin.',
+    hoursLabel: 'Vrijeme za sastanke', languagesLabel: 'Jezici', officePhoneLabel: 'Fiksni telefon', whatsappLabel: 'WhatsApp',
     cards: [
       { icon: 'mail', label: 'E-pošta', value: CONTACT_EMAIL },
       { icon: 'phone', label: 'Ured', value: OFFICE_PHONE },
@@ -119,7 +125,8 @@ const home = {
     required: 'Ovo je obvezno polje.', invalidEmail: 'Unesite valjanu adresu e-pošte.',
     errorSummary: 'Provjerite označena polja.', successTitle: 'Vaš upit je spreman',
     successBody: 'Provjerite podatke i zatim otvorite pripremljenu e-poruku.',
-    modeLabels: { online: 'Putem interneta', inPerson: 'U uredu', phone: 'Telefonom' },
+    modeLabels: { online: 'Putem interneta', inPerson: 'Osobno u uredu', phone: 'Telefonom' },
+    closureNote: formatClosureNote('hr'),
     generalServiceLabel: 'Opći prvi razgovor',
   },
   servicePageUi: {

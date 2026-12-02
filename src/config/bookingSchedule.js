@@ -1,4 +1,5 @@
 import { MEETING_HOURS } from './site.js';
+import { isAustrianOfficeClosed } from './austrianClosures.js';
 
 export const BOOKING_TIME_ZONE = 'Europe/Vienna';
 export const BOOKING_EARLIEST_DAYS_AHEAD = 1;
@@ -121,6 +122,7 @@ export function getBookingDateOptions({
 
   const options = [];
   for (let value = firstDate; value <= lastDate; value = addCalendarDays(value, 1)) {
+    if (isAustrianOfficeClosed(value)) continue;
     if (getBookingTimeOptions(value, meetingHours).length === 0) continue;
     options.push({ value, label: formatBookingDate(value, language, timeZone) });
   }

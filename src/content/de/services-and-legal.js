@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
+import { BUSINESS_DOMAIN, CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
 import { formatRegisteredSince, verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 import { PROFESSION } from '../../config/profession.js';
 
@@ -8,29 +8,29 @@ export const seoPages = [
     "title": "Buchhaltung Wien | MINO Consulting KG",
     "metaDescription": "Buchhaltung Wien: Wir buchen Belege, gleichen Bankbewegungen ab und bereiten die UVA vor. Tomislav Siketic, Geschäftsführer. Deutsch und Kroatisch (BKS).",
     "h1": "Buchhaltung in Wien",
-    "intro": "Wir buchen Ihre Belege, gleichen Bankbewegungen ab und bereiten die Umsatzsteuervoranmeldung (UVA) vor.",
+    "intro": "Wir führen Ihre laufende Buchhaltung und bereiten die Umsatzsteuervoranmeldung (UVA) vor. Über €100.000 Jahresumsatz reichen wir sie monatlich, bis €100.000 vierteljährlich ein.",
     "whoForTitle": "Wobei wir helfen",
     "whoFor": [
       "Sie möchten Belege laufend verbuchen lassen.",
       "Bankbewegungen sollen abgeglichen werden.",
       "Eine UVA steht an.",
-      "Ihre Buchhaltungsunterlagen sollen geordnet werden."
+      "Sie möchten Ihre Buchhaltung laufend erledigen lassen."
     ],
     "includedTitle": "Buchhaltung",
     "included": [
       "Eingangsrechnungen verbuchen",
       "Ausgangsrechnungen verbuchen",
       "Bankbewegungen abgleichen",
-      "UVA vorbereiten"
+      "UVA abhängig vom Jahresumsatz monatlich oder vierteljährlich vorbereiten"
     ],
     "clientProvides": [
       "Ein- und Ausgangsrechnungen",
       "Kontoauszüge und Kassabuch, falls vorhanden",
-      "Verträge und weitere Buchhaltungsunterlagen"
+      "Verträge"
     ],
     "limitations": [
-      "Die UVA wird anhand Ihrer Unterlagen vorbereitet.",
-      "Fragen zu anderen Abgaben klären wir anhand des konkreten Anliegens."
+      "Mit Ihrer Vollmacht melden wir die UVA beim Finanzamt an und erhalten die Korrespondenz des Finanzamts.",
+      "Sie können Unterlagen persönlich im Büro oder per E-Mail übermitteln."
     ],
     "processTitle": "So läuft die Buchhaltung ab",
     "process": [
@@ -53,8 +53,8 @@ export const seoPages = [
         "answer": "Ein- und Ausgangsrechnungen, Kontoauszüge, ein Kassabuch (falls vorhanden) und Verträge."
       },
       {
-        "question": "Bereiten Sie die UVA vor?",
-        "answer": "Ja. Wir bereiten die Umsatzsteuervoranmeldung anhand Ihrer Unterlagen vor."
+        "question": "Wie oft reichen Sie die UVA ein?",
+        "answer": "Über €100.000 Jahresumsatz monatlich, bis €100.000 vierteljährlich. Mit Ihrer Vollmacht melden wir die UVA beim Finanzamt an."
       },
       {
         "question": "Wie oft buchen Sie Belege?",
@@ -67,83 +67,76 @@ export const seoPages = [
   {
     "serviceId": "business-consulting",
     "title": "Unternehmensberatung Wien | MINO Consulting KG",
-    "metaDescription": "Unternehmensberatung Wien: Fragen zu Rechtsform, Rechnungen, FinanzOnline und Buchhaltung. Tomislav Siketic, Geschäftsführer. Deutsch und Kroatisch (BKS).",
+    "metaDescription": "Unternehmensberatung in Wien: Besprechen Sie Ihr Anliegen mit Tomislav Siketic. Gespräche auf Deutsch und Kroatisch (BKS).",
     "h1": "Unternehmensberatung in Wien",
-    "intro": "Wir besprechen Fragen zu Rechtsform, Rechnungen, FinanzOnline und Buchhaltung.",
+    "intro": "Besprechen Sie mit uns Ihr Anliegen zur Unternehmensberatung.",
     "whoForTitle": "Wobei wir helfen",
     "whoFor": [
-      "Sie möchten eine Rechtsform auswählen.",
-      "Rechnungsfragen sind offen.",
-      "Bei FinanzOnline benötigen Sie Unterstützung.",
-      "Ihre Buchhaltung möchten Sie einrichten."
+      "Sie möchten Ihr Anliegen zur Unternehmensberatung besprechen.",
+      "Eine unternehmerische Frage ist offen.",
+      "Offene Fragen beschäftigen Sie.",
+      "Vorhandene Unterlagen möchten Sie zeigen."
     ],
-    "includedTitle": "Themen der Unternehmensberatung",
+    "includedTitle": "Thema besprechen",
     "included": [
-      "Fragen zur Rechtsform besprechen",
-      "Rechnungsfragen ordnen",
-      "FinanzOnline besprechen",
-      "Buchhaltung vorbereiten"
+      "Anliegen schildern",
+      "Angaben aufnehmen",
+      "Offene Fragen ordnen",
+      "Nächste Schritte besprechen"
     ],
     "clientProvides": [
-      "Beschreibung Ihres Vorhabens",
-      "Ihre Fragen zur Rechtsform und zu Rechnungen",
-      "Vorhandene Entwürfe und Unterlagen"
+      "Beschreibung Ihres Anliegens",
+      "Vorhandene Unterlagen",
+      "Offene Fragen"
     ],
-    "limitations": [
-      "Rechtsberatung und notarielle Leistungen erbringen zuständige Fachleute.",
-      "Wir besprechen die genannten Themen anhand Ihrer Angaben."
-    ],
+    "limitations": [],
     "processTitle": "So gehen wir vor",
     "process": [
       {
-        "title": "Vorhaben schildern",
-        "body": "Sie beschreiben Ihr Unternehmen und Ihre Fragen."
+        "title": "Anliegen schildern",
+        "body": "Sie beschreiben Ihr Anliegen zur Unternehmensberatung."
       },
       {
-        "title": "Themen ordnen",
-        "body": "Wir besprechen Rechtsform, Rechnungen und FinanzOnline."
+        "title": "Fragen ordnen",
+        "body": "Wir halten Ihre offenen Fragen fest."
       },
       {
-        "title": "Nächste Schritte festhalten",
-        "body": "Wir ordnen die Fragen zur Buchhaltung."
+        "title": "Nächste Schritte besprechen",
+        "body": "Wir besprechen, welche Schritte für Ihr Anliegen anstehen."
       }
     ],
     "faq": [
       {
-        "question": "Welche Themen kann ich besprechen?",
-        "answer": "Rechtsform, Rechnungen, FinanzOnline und Buchhaltung."
-      },
-      {
-        "question": "Übernehmen Sie rechtliche Schritte?",
-        "answer": "Rechtsberatung und notarielle Leistungen erbringen zuständige Fachleute."
+        "question": "Welches Anliegen kann ich besprechen?",
+        "answer": "Ihr Anliegen zur Unternehmensberatung."
       },
       {
         "question": "Nehmen Sie neue Aufträge an?",
-        "answer": "TODO_CLIENT"
+        "answer": "Ja."
       }
     ],
     "ctaTitle": "Unternehmensberatung besprechen",
-    "ctaBody": "Beschreiben Sie Ihr Vorhaben und halten Sie Ihre Fragen bereit."
+    "ctaBody": "Beschreiben Sie Ihr Anliegen und bringen Sie vorhandene Unterlagen mit."
   },
   {
     "serviceId": "payroll",
     "title": "Lohnverrechnung Wien | MINO Consulting KG",
     "metaDescription": "Lohnverrechnung Wien: Besprechen Sie mit Tomislav Siketic, Geschäftsführer, welche Aufgaben anstehen. Gespräche auf Deutsch und Kroatisch (BKS).",
     "h1": "Lohnverrechnung in Wien",
-    "intro": "Wir bieten Lohnverrechnung an. Besprechen Sie mit uns, welche Aufgaben anstehen.",
+    "intro": "Wir melden Beschäftigte bei der ÖGK an und ab und erstellen monatlich Lohn- und Gehaltsabrechnungen.",
     "whoForTitle": "Wobei wir helfen",
     "whoFor": [
-      "Sie benötigen Lohnverrechnung.",
-      "Der Ablauf soll klar sein.",
-      "Unterlagen möchten Sie ordnen.",
-      "Fragen zur Abrechnung sind offen."
+      "An- oder Abmeldungen bei der ÖGK stehen an.",
+      "Monatliche Lohn- und Gehaltsabrechnungen sind nötig.",
+      "Eine Prüfung durch die ÖGK oder das Finanzamt steht an.",
+      "Sie möchten sich auf eine GPLB-Prüfung vorbereiten."
     ],
-    "includedTitle": "Lohnverrechnung besprechen",
+    "includedTitle": "Lohnverrechnung",
     "included": [
-      "Anforderungen aufnehmen",
-      "Vorhandene Unterlagen sichten",
-      "Ablauf abstimmen",
-      "Offene Fragen klären"
+      "Anmeldungen bei der ÖGK",
+      "Abmeldungen bei der ÖGK",
+      "Monatliche Lohn- und Gehaltsabrechnungen",
+      "Unterstützung bei ÖGK- und Finanzamt-Prüfungen (GPLB)"
     ],
     "clientProvides": [
       "Ihre Anforderungen",
@@ -151,22 +144,21 @@ export const seoPages = [
       "Fragen zum gewünschten Ablauf"
     ],
     "limitations": [
-      "Der genaue Leistungsumfang wird vor einer Beauftragung geklärt.",
-      "Arbeitsrechtliche Beratung erbringen zuständige Fachleute."
+      "Wir unterstützen bei Prüfungen durch die ÖGK oder das Finanzamt (GPLB)."
     ],
     "processTitle": "So gehen wir vor",
     "process": [
       {
-        "title": "Anforderungen schildern",
-        "body": "Sie beschreiben, welche Unterstützung Sie benötigen."
+        "title": "Meldungen vorbereiten",
+        "body": "Wir übernehmen An- und Abmeldungen bei der ÖGK."
       },
       {
-        "title": "Unterlagen sichten",
-        "body": "Wir sehen die vorhandenen Unterlagen durch."
+        "title": "Monatlich abrechnen",
+        "body": "Wir erstellen die Lohn- und Gehaltsabrechnungen."
       },
       {
-        "title": "Ablauf besprechen",
-        "body": "Wir klären die nächsten Schritte."
+        "title": "Prüfungen begleiten",
+        "body": "Wir unterstützen Sie bei ÖGK- und Finanzamt-Prüfungen (GPLB)."
       }
     ],
     "faq": [
@@ -175,12 +167,12 @@ export const seoPages = [
         "answer": "Beschreiben Sie Ihre Anforderungen und bringen Sie vorhandene Unterlagen mit."
       },
       {
-        "question": "Wann klären wir den Umfang?",
-        "answer": "Vor einer Beauftragung besprechen wir die gewünschten Aufgaben."
+        "question": "Unterstützen Sie bei Prüfungen?",
+        "answer": "Ja. Wir unterstützen bei Prüfungen durch die ÖGK oder das Finanzamt (GPLB)."
       },
       {
         "question": "Nehmen Sie neue Aufträge an?",
-        "answer": "TODO_CLIENT"
+        "answer": "Ja."
       }
     ],
     "ctaTitle": "Lohnverrechnung besprechen",
@@ -191,20 +183,20 @@ export const seoPages = [
     "title": "Jahresabschluss Wien | MINO Consulting KG",
     "metaDescription": "Jahresabschluss Wien: Tomislav Siketic, Geschäftsführer, bespricht mit Ihnen Unterlagen. Gespräche auf Deutsch und Kroatisch (BKS).",
     "h1": "Jahresabschluss in Wien",
-    "intro": "Wir bieten Jahresabschlüsse an. Besprechen Sie mit uns, welche Unterlagen vorliegen.",
+    "intro": "Wir erstellen Einnahmen-Ausgaben-Rechnungen für Einzelunternehmer und Selbständige.",
     "whoForTitle": "Wobei wir helfen",
     "whoFor": [
-      "Ein Jahresabschluss steht an.",
-      "Unterlagen möchten Sie ordnen.",
-      "Offene Fragen sind zu klären.",
-      "Der Ablauf soll besprochen werden."
+      "Als Einzelunternehmer brauchen Sie eine Einnahmen-Ausgaben-Rechnung.",
+      "Selbständige möchten ihre Einnahmen und Ausgaben erfassen lassen.",
+      "Das Geschäftsjahr ist abgeschlossen.",
+      "Sie möchten Ihre Buchhaltungsunterlagen zusammenstellen."
     ],
-    "includedTitle": "Jahresabschluss besprechen",
+    "includedTitle": "Einnahmen-Ausgaben-Rechnung",
     "included": [
-      "Anliegen aufnehmen",
-      "Vorhandene Unterlagen sichten",
-      "Offene Fragen ordnen",
-      "Ablauf besprechen"
+      "Buchhaltung für das Geschäftsjahr erfassen",
+      "Erfassen Sie Einnahmen und Ausgaben",
+      "Einnahmen-Ausgaben-Rechnung erstellen",
+      "Ergebnis mit Ihnen besprechen"
     ],
     "clientProvides": [
       "Vorhandene Buchhaltungsunterlagen",
@@ -212,8 +204,8 @@ export const seoPages = [
       "Offene Fragen"
     ],
     "limitations": [
-      "Welche Arbeiten dazugehören, klären wir vor einer Beauftragung.",
-      "Weitere Anliegen besprechen wir getrennt."
+      "Für GmbHs erstellen wir keine Bilanzen.",
+      "Einkommensteuererklärungen erstellen wir nicht."
     ],
     "processTitle": "So gehen wir vor",
     "process": [
@@ -236,126 +228,64 @@ export const seoPages = [
         "answer": "Bringen Sie die vorhandenen Buchhaltungsunterlagen und offenen Fragen mit."
       },
       {
-        "question": "Wann klären wir den Leistungsumfang?",
-        "answer": "Vor einer Beauftragung besprechen wir die anstehenden Arbeiten."
+        "question": "Erstellen Sie Bilanzen für GmbHs?",
+        "answer": "Nein. Für GmbHs erstellen wir keine Bilanzen."
       },
       {
         "question": "Nehmen Sie neue Aufträge an?",
-        "answer": "TODO_CLIENT"
+        "answer": "Ja."
       }
     ],
     "ctaTitle": "Jahresabschluss besprechen",
     "ctaBody": "Nennen Sie das Geschäftsjahr und halten Sie vorhandene Unterlagen bereit."
   },
   {
-    "serviceId": "founder-guidance",
-    "title": "Gründungsberatung Wien | MINO Consulting KG",
-    "metaDescription": "Gründungsberatung Wien: Gespräche über Rechtsform, Rechnungen, FinanzOnline und Buchhaltung. Tomislav Siketic, Geschäftsführer. Deutsch und Kroatisch (BKS).",
-    "h1": "Gründungsberatung in Wien",
-    "intro": "Wir besprechen Fragen zu Rechtsform, Rechnungen, FinanzOnline und Buchhaltung vor dem Start.",
-    "whoForTitle": "Wobei wir helfen",
-    "whoFor": [
-      "Sie planen eine selbstständige Tätigkeit.",
-      "Eine Rechtsform soll gewählt werden.",
-      "Rechnungsfragen sind offen.",
-      "Die Buchhaltung möchten Sie vorbereiten."
-    ],
-    "includedTitle": "Fragen zur Gründung",
-    "included": [
-      "Rechtsform besprechen",
-      "Rechnungsfragen ordnen",
-      "FinanzOnline besprechen",
-      "Buchhaltung vorbereiten"
-    ],
-    "clientProvides": [
-      "Beschreibung Ihres Vorhabens",
-      "Fragen zur Rechtsform und zu Rechnungen",
-      "Vorhandene Entwürfe"
-    ],
-    "limitations": [
-      "Rechtsberatung und notarielle Leistungen erbringen zuständige Fachleute.",
-      "Fragen zu Arbeitnehmerveranlagung klären wir nur bei bestätigter Berufsberechtigung."
-    ],
-    "processTitle": "So gehen wir vor",
-    "process": [
-      {
-        "title": "Vorhaben schildern",
-        "body": "Sie beschreiben Ihre geplante Tätigkeit."
-      },
-      {
-        "title": "Fragen ordnen",
-        "body": "Wir besprechen Rechtsform, Rechnungen und FinanzOnline."
-      },
-      {
-        "title": "Buchhaltung vorbereiten",
-        "body": "Wir besprechen, welche Fragen zur Buchhaltung offen sind."
-      }
-    ],
-    "faq": [
-      {
-        "question": "Welche Fragen kann ich vor dem Start besprechen?",
-        "answer": "Rechtsform, Rechnungen, FinanzOnline und Buchhaltung."
-      },
-      {
-        "question": "Übernehmen Sie rechtliche Schritte?",
-        "answer": "Rechtsberatung und notarielle Leistungen erbringen zuständige Fachleute."
-      },
-      {
-        "question": "Nehmen Sie neue Aufträge an?",
-        "answer": "TODO_CLIENT"
-      }
-    ],
-    "ctaTitle": "Gründung besprechen",
-    "ctaBody": "Beschreiben Sie Ihr Vorhaben und halten Sie Ihre Fragen bereit."
-  },
-  {
     "serviceId": "company-formation",
     "title": "Unternehmensgründung Wien | MINO Consulting KG",
     "metaDescription": "Unternehmensgründung Wien: Besprechen Sie Ihren Plan und Fragen zu Unterlagen und Buchhaltung. Tomislav Siketic, Geschäftsführer. Deutsch und Kroatisch (BKS).",
     "h1": "Unternehmensgründung in Wien",
-    "intro": "Wir besprechen Ihren Gründungsplan und Fragen zu Unterlagen und Buchhaltung.",
+    "intro": "Wir beraten vor der Gründung und unterstützen die Gründung mit Ihrer Vollmacht. Wir melden Ihre Selbständigkeit beim Finanzamt an und beantragen eine UID-Nummer.",
     "whoForTitle": "Wobei wir helfen",
     "whoFor": [
-      "Sie planen eine Unternehmensgründung.",
-      "Unterlagen möchten Sie ordnen.",
-      "Fragen zur Buchhaltung sind offen.",
-      "Der Ablauf soll besprochen werden."
+      "Vor einer Unternehmensgründung möchten Sie sich beraten lassen.",
+      "Ein konkreter Gründungsplan hilft bei den nächsten Schritten.",
+      "Ihre Selbständigkeit muss beim Finanzamt angemeldet werden.",
+      "Sie benötigen eine UID-Nummer."
     ],
-    "includedTitle": "Gründung besprechen",
+    "includedTitle": "Unterstützung bei der Gründung",
     "included": [
-      "Vorhaben aufnehmen",
-      "Fragen zu Unterlagen ordnen",
-      "Buchhaltung besprechen",
-      "Nächste Schritte festhalten"
+      "Beratung vor der Gründung",
+      "Unterstützung bei der Gründung mit Vollmacht",
+      "Selbständigkeit beim Finanzamt anmelden",
+      "UID-Nummer beantragen"
     ],
     "clientProvides": [
-      "Beschreibung Ihres Gründungsvorhabens",
-      "Vorhandene Entwürfe und Unterlagen",
-      "Fragen zur Buchhaltung"
+      "Beschreibung Ihres Vorhabens",
+      "Ihre Angaben für die Anmeldung beim Finanzamt",
+      "Unterlagen für den UID-Antrag"
     ],
     "limitations": [
       "Rechtsberatung und notarielle Leistungen erbringen zuständige Fachleute.",
-      "Welche Arbeiten dazugehören, klären wir vor einer Beauftragung."
     ],
     "processTitle": "So gehen wir vor",
     "process": [
       {
-        "title": "Plan schildern",
-        "body": "Sie beschreiben Ihr Vorhaben."
+        "title": "Vor der Gründung beraten",
+        "body": "Wir besprechen Ihr Vorhaben und die nächsten Gründungsschritte."
       },
       {
-        "title": "Unterlagen besprechen",
-        "body": "Wir ordnen vorhandene Dokumente und Fragen."
+        "title": "Anmeldung vorbereiten",
+        "body": "Mit Vollmacht melden wir Ihre Selbständigkeit beim Finanzamt an."
       },
       {
-        "title": "Nächste Schritte klären",
-        "body": "Wir besprechen die Buchhaltung und die weiteren Fragen."
+        "title": "UID beantragen",
+        "body": "Wir beantragen Ihre UID-Nummer."
       }
     ],
     "faq": [
       {
-        "question": "Welche Unterlagen soll ich vorbereiten?",
-        "answer": "Bringen Sie vorhandene Entwürfe und Fragen zur Buchhaltung mit."
+        "question": "Melden Sie meine Selbständigkeit beim Finanzamt an?",
+        "answer": "Ja. Mit Ihrer Vollmacht melden wir Ihre Selbständigkeit beim Finanzamt an."
       },
       {
         "question": "Übernehmen Sie rechtliche Schritte?",
@@ -363,7 +293,7 @@ export const seoPages = [
       },
       {
         "question": "Nehmen Sie neue Aufträge an?",
-        "answer": "TODO_CLIENT"
+        "answer": "Ja."
       }
     ],
     "ctaTitle": "Unternehmensgründung besprechen",
@@ -393,7 +323,7 @@ export const legalPages = [
           "Telefon: " + OFFICE_PHONE,
           "Mobil: " + MOBILE_PHONE,
           "E-Mail: " + CONTACT_EMAIL,
-          "Domain: www.mino-consulting.at"
+          "Domain: " + BUSINESS_DOMAIN
         ]
       },
       {
@@ -549,7 +479,8 @@ export const legalPages = [
       {
         "title": "12. Externe Links",
         "paragraphs": [
-          "Externe Links führen etwa zu Google Maps. Eine Verbindung zum jeweiligen Anbieter entsteht, wenn Sie den Link öffnen. Danach gelten die Datenschutzinformationen des Anbieters."
+          "Externe Links führen etwa zu Google Maps und WhatsApp. Eine Verbindung zum jeweiligen Anbieter entsteht, wenn Sie den Link öffnen. Danach gelten die Datenschutzinformationen des Anbieters.",
+          "Der WhatsApp-Link öffnet WhatsApp von Meta. Vor Ihrem Klick werden keine Daten an WhatsApp übertragen."
         ]
       },
       {

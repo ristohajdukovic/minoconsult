@@ -1,10 +1,11 @@
 import { CONSULTATION_LANGUAGE_LABELS, CONTACT_EMAIL, formatMeetingHours, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE } from '../../config/site.js';
+import { formatClosureNote } from '../../config/austrianClosures.js';
 import { verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 
 const home = {
   language: 'de',
   pageTitle: 'Bilanzbuchhaltung Wien | MINO Consulting KG',
-  metaDescription: 'Bilanzbuchhaltung Wien: Buchhaltung und Lohnverrechnung in Wien. Tomislav Siketic, Geschäftsführer, auf Deutsch und Kroatisch (BKS).',
+  metaDescription: 'Bilanzbuchhaltung in Wien für Selbständige und Unternehmen aller Branchen sowie Arbeitnehmerveranlagung für Privatpersonen. Deutsch und Kroatisch (BKS).',
   meta: {
     languageLabel: 'Sprache',
     menuLabel: 'Navigation umschalten',
@@ -27,14 +28,15 @@ const home = {
   },
   hero: {
     title: 'Bilanzbuchhaltung in Wien',
-    body: 'Wir bieten Buchhaltung und Lohnverrechnung in Wien auf Deutsch und Kroatisch (BKS) an.',
+    body: 'Wir führen Buchhaltung und Lohnverrechnung für Selbständige und Unternehmen aus allen Branchen. Privatpersonen unterstützen wir bei der Arbeitnehmerveranlagung. Tomislav Siketic spricht Deutsch und Kroatisch (BKS).',
+    note: 'Erstgespräch kostenlos, 30–60 Minuten.',
     languages: 'Beratung auf ' + CONSULTATION_LANGUAGE_LABELS.de,
   },
   reviews: {
     title: 'Bewertungen', rating: '{rating} auf Google · {count} Bewertungen', stars: '{rating} von 5 Sternen',
     all: 'Alle Bewertungen auf Google', source: 'Bewertungen aus dem Google-Unternehmensprofil, Stand {updatedAt}',
   },
-  footer: { description: 'Bilanzbuchhaltung und Buchhaltung in Wien · Tomislav Siketic, Geschäftsführer', mapLink: 'In Google Maps öffnen' },
+  footer: { description: 'Bilanzbuchhaltung in Wien · Tomislav Siketic', mapLink: 'In Google Maps öffnen' },
   mobileAction: { label: 'Kontakt aufnehmen', book: 'Erstgespräch anfragen' },
   servicesIntro: {
     title: 'Leistungen',
@@ -42,23 +44,23 @@ const home = {
   services: [
     {
       id: 'bookkeeping-payroll', title: 'Buchhaltung', subtitle: 'Belege, Bankbewegungen und UVA',
-      body: `Wir buchen Ihre Belege, gleichen Bankbewegungen ab und ${verifiedBusinessFacts.confirmedServiceScope.bookkeepingPreparesUva ? 'bereiten die UVA vor.' : 'verbuchen Ihre Belege.'}`,
+      body: 'Wir führen Ihre laufende Buchhaltung und bereiten die monatliche oder vierteljährliche Umsatzsteuervoranmeldung (UVA) vor.',
     },
     {
       id: 'business-consulting', title: 'Unternehmensberatung', subtitle: 'Rechtsform, Rechnungen und Buchhaltung',
-      body: 'Wir besprechen Fragen zu Rechtsform, Rechnungen und FinanzOnline.',
+      body: 'Wir besprechen Ihr Anliegen zur Unternehmensberatung.',
     },
     {
       id: 'payroll', title: 'Lohnverrechnung', subtitle: 'Stammdaten und Monatsänderungen',
-      body: 'Wir bereiten Lohnabrechnungen anhand der Stammdaten und monatlichen Änderungen vor.',
+      body: 'Wir melden Beschäftigte bei der ÖGK an und ab und erstellen monatlich Lohn- und Gehaltsabrechnungen.',
     },
     {
       id: 'annual-accounts', title: 'Jahresabschluss', subtitle: 'Belege und Konten',
-      body: 'Wir bereiten Ihre Abschlussunterlagen anhand der Belege und Konten vor.',
+      body: 'Wir erstellen die Einnahmen-Ausgaben-Rechnung für Einzelunternehmer und Selbständige.',
     },
     {
       id: 'company-formation', title: 'Unternehmensgründung', subtitle: 'Gründung und Buchhaltung',
-      body: 'Wir besprechen Ihre geplante Gründung und die dazugehörigen Fragen zur Buchhaltung.',
+      body: 'Wir beraten vor der Gründung, melden Ihre Selbständigkeit mit Vollmacht beim Finanzamt an und beantragen Ihre UID-Nummer.',
     },
   ],
   about: {
@@ -69,21 +71,25 @@ const home = {
   },
   faq: {
     title: 'Häufige Fragen',
-    body: 'Antworten zu Unterlagen, Terminanfragen und Beratungssprachen.',
+    body: 'Unterlagen und Gespräche.',
     items: [
       { question: 'Welche Unterlagen brauche ich für die Buchhaltung?', answer: 'Bringen Sie Ein- und Ausgangsrechnungen, Kontoauszüge, ein Kassabuch (falls vorhanden) und Verträge mit.' },
       { question: 'Was passiert nach meiner Terminanfrage?', answer: 'Sie prüfen die vorbereitete E-Mail und senden sie aus Ihrem E-Mail-Programm.' },
-      { question: 'Kann ich ein Online- oder Telefongespräch anfragen?', answer: 'TODO_CLIENT' },
+      { question: 'Wie finden Gespräche statt?', answer: 'Telefonisch oder persönlich im Büro.' },
+      { question: 'Was kostet die Betreuung?', answer: 'Die Kosten besprechen wir im kostenlosen Erstgespräch.' },
+      { question: 'Wie lange dauert das Erstgespräch?', answer: 'Das kostenlose Erstgespräch dauert 30 bis 60 Minuten.' },
       { question: 'In welchen Sprachen berät Tomislav Siketic?', answer: 'Die Gespräche finden auf ' + CONSULTATION_LANGUAGE_LABELS.de + ' statt.' },
       { question: 'Wann finden Gespräche statt?', answer: 'Gesprächstermine finden statt: ' + formatMeetingHours('de') + '.' },
-      { question: 'Was kostet die Arbeitnehmerveranlagung?', answer: 'TODO_CLIENT' },
-      { question: 'Nimmt MINO Consulting KG neue Mandate an?', answer: 'TODO_CLIENT' },
+      { question: 'Nehmen Sie neue Klientinnen und Klienten an?', answer: 'Ja.' },
+      { question: 'Kann ich von meiner bisherigen Kanzlei wechseln?', answer: 'Ja. Wir übernehmen Klientinnen und Klienten, die ihre Kanzlei wechseln.' },
+      { question: 'Wie übermittle ich meine Unterlagen?', answer: 'Persönlich im Büro oder per E-Mail.' },
+      { question: 'Wann erhalte ich eine Antwort?', answer: 'Wir lesen E-Mails täglich und antworten so rasch wie möglich.' },
     ],
   },
   contact: {
     title: 'Besprechen wir Ihr Anliegen',
-    body: 'Nennen Sie Ihr Thema und Ihren Terminwunsch. Prüfen Sie die vorbereitete E-Mail vor dem Senden oder rufen Sie uns an.',
-    hoursLabel: 'Sprechzeiten', languagesLabel: 'Sprachen', officePhoneLabel: 'Festnetz',
+    body: 'Nennen Sie Thema und Terminwunsch.',
+    hoursLabel: 'Sprechzeiten', languagesLabel: 'Sprachen', officePhoneLabel: 'Festnetz', whatsappLabel: 'WhatsApp',
     cards: [
       { icon: 'mail', label: 'E-Mail', value: CONTACT_EMAIL },
       { icon: 'phone', label: 'Büro', value: OFFICE_PHONE },
@@ -120,7 +126,8 @@ const home = {
     required: 'Dieses Feld ist erforderlich.', invalidEmail: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
     errorSummary: 'Bitte überprüfen Sie die markierten Felder.', successTitle: 'Ihr Anfrageentwurf ist bereit',
     successBody: 'Prüfen Sie Ihre Angaben und öffnen Sie anschließend die vorbereitete E-Mail.',
-    modeLabels: { online: 'Online', inPerson: 'Vor Ort', phone: 'Telefonisch' },
+    modeLabels: { online: 'Online', inPerson: 'Persönlich im Büro', phone: 'Telefonisch' },
+    closureNote: formatClosureNote('de'),
     generalServiceLabel: 'Allgemeines Erstgespräch',
   },
   servicePageUi: {

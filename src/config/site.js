@@ -1,13 +1,15 @@
 import { customerContent } from './customerContent.js';
 
 export const SITE_NAME = 'MINO Consulting KG';
+export const BUSINESS_DOMAIN = 'www.mino.co.at';
 export const DEFAULT_LANGUAGE = 'de';
 export const DEVELOPMENT_SITE_URL = 'http://localhost:5173';
-export const CONTACT_EMAIL = 'office@mino-consulting.at';
+export const CONTACT_EMAIL = 'office@mino.co.at';
 export const OFFICE_PHONE = '+43 1 90 680 200';
 export const OFFICE_PHONE_HREF = 'tel:+43190680200';
 export const MOBILE_PHONE = '+43 660 21 99 444';
 export const MOBILE_PHONE_HREF = 'tel:+436602199444';
+export const WHATSAPP_URL = 'https://wa.me/436602199444';
 export const OFFICE_ADDRESS = 'Geblergasse 95/8, 1170 Wien';
 export const OFFICE_STREET = 'Geblergasse 95/8';
 export const OFFICE_POSTAL_CODE = '1170';
@@ -24,14 +26,19 @@ export function formatLegalVersion(language) {
   const month = monthNames[language]?.[LEGAL_VERSION_DATE.month] ?? monthNames.de[LEGAL_VERSION_DATE.month];
   return `${month} ${LEGAL_VERSION_DATE.year}`;
 }
-// Meeting hours confirmed by the client (docs/client-facts.md, 29 Nov 2026).
+// Meeting hours confirmed by the client (docs/client-facts.md, 2 Dec 2026).
 // Days are schema.org DayOfWeek names, so each entry maps directly to an
 // openingHoursSpecification; formatMeetingHours localizes the day names.
 export const MEETING_HOURS = Object.freeze([
   Object.freeze({
-    days: Object.freeze(['Monday', 'Wednesday', 'Friday']),
+    days: Object.freeze(['Monday', 'Tuesday', 'Wednesday', 'Thursday']),
     opens: '09:00',
     closes: '18:00',
+  }),
+  Object.freeze({
+    days: Object.freeze(['Friday']),
+    opens: '09:00',
+    closes: '15:00',
   }),
 ]);
 
@@ -43,6 +50,18 @@ const MEETING_DAY_NAMES = Object.freeze({
 });
 const MEETING_LIST_JOINER = Object.freeze({ de: 'und', hr: 'i' });
 const MEETING_TIME_SUFFIX = Object.freeze({ de: '\u00a0Uhr', hr: '' });
+const WEEKDAY_ORDER = Object.freeze(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
+
+function formatMeetingDays(days, language) {
+  const first = days[0];
+  const last = days.at(-1);
+  const isConsecutive = days.every((day, index) => WEEKDAY_ORDER.indexOf(day) === WEEKDAY_ORDER.indexOf(first) + index);
+  if (days.length > 1 && isConsecutive) {
+    const joiner = language === 'de' ? ' bis ' : '–';
+    return `${MEETING_DAY_NAMES[language][first]}${joiner}${MEETING_DAY_NAMES[language][last]}`;
+  }
+  return joinList(days.map((day) => MEETING_DAY_NAMES[language][day]), MEETING_LIST_JOINER[language]);
+}
 
 function joinList(items, joiner) {
   if (items.length <= 1) return items.join('');
@@ -52,9 +71,9 @@ function joinList(items, joiner) {
 export function formatMeetingHours(language) {
   const lang = MEETING_DAY_NAMES[language] ? language : DEFAULT_LANGUAGE;
   return MEETING_HOURS.map((entry) => {
-    const days = joinList(entry.days.map((day) => MEETING_DAY_NAMES[lang][day]), MEETING_LIST_JOINER[lang]);
-    return `${days}, ${entry.opens}–${entry.closes}${MEETING_TIME_SUFFIX[lang]}`;
-  }).join('; ');
+    const days = formatMeetingDays(entry.days, lang);
+    return `${days} ${entry.opens}–${entry.closes}${MEETING_TIME_SUFFIX[lang]}`;
+  }).join(', ');
 }
 
 // Display labels for verifiedBusinessFacts.consultationLanguages (language codes).
@@ -103,3 +122,5 @@ export function absoluteRouteUrl(siteUrl, path) {
 }
 
 export const SITE_BASE_URL = resolveSiteUrl(import.meta.env);
+// Set SITE_BASE_URL to this URL only after World4You DNS and HTTPS are ready.
+export const PRODUCTION_SITE_BASE_URL = 'https://www.mino.co.at/';

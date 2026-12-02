@@ -1,7 +1,7 @@
 import { access } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { MAP_EXTERNAL_URL, MEETING_HOURS, OFFICE_ADDRESS, OFFICE_PHONE_HREF, formatMeetingHours } from '../src/config/site.js';
+import { MAP_EXTERNAL_URL, MEETING_HOURS, OFFICE_ADDRESS, OFFICE_PHONE_HREF, WHATSAPP_URL, formatMeetingHours } from '../src/config/site.js';
 import { filterPublishedServices, services } from '../src/config/services.js';
 import { homeContentByLanguage, servicePagesByLanguage } from '../src/config/routes.js';
 
@@ -84,7 +84,8 @@ try {
     await openPage(mobilePage, language.path);
     const hero = mobilePage.locator('#top');
     check(await hero.locator('.hero-eyebrow, .section-eyebrow').count() === 0, `${language.path} hero has no eyebrow label`);
-    check(await hero.locator('.hero-note').count() === 0, `${language.path} hero has no duplicate appointment caveat`);
+    check(await hero.locator('.hero-note').textContent() === homeContentByLanguage[language.language].hero.note
+      && !/erst nach einer best[aä]tigung|tek nakon potvrde/i.test(await hero.locator('.hero-note').textContent()), `${language.path} hero shows the first-meeting note without the booking confirmation caveat`);
     check(await hero.getByRole('heading', { name: language.heroTitle }).count() === 1, `${language.path} hero uses the localized factual H1`);
     check(await hero.getByText(language.heroBody, { exact: true }).count() === 1, `${language.path} hero uses the approved supporting copy`);
     check(await hero.getByRole('link', { name: language.path === '/' ? 'Erstgespräch anfragen' : 'Zatražite prvi razgovor' }).count() === 1, `${language.path} hero retains its primary inquiry CTA`);
@@ -128,7 +129,7 @@ try {
       && element.querySelectorAll('dl > div').length === element.querySelectorAll('dt').length
       && element.querySelectorAll('dl dd').length === element.querySelectorAll('dt').length), `${language.path} contact card keeps its labelled description-list semantics`);
     check((await card.locator('a[href^="tel:"]').getAttribute('href')) === OFFICE_PHONE_HREF, `${language.path} contact card links the office phone`);
-    check((await card.locator('a[href^="mailto:"]').getAttribute('href')) === 'mailto:office@mino-consulting.at', `${language.path} contact card links the email`);
+    check((await card.locator('a[href^="mailto:"]').getAttribute('href')) === 'mailto:office@mino.co.at', `${language.path} contact card links the email`);
     check(await card.getByText(OFFICE_ADDRESS, { exact: true }).count() === 1, `${language.path} contact card shows the address`);
     check(await card.getByText(language.hours, { exact: true }).count() === 1, `${language.path} contact card shows the localized meeting hours`);
     check(await card.getByText(language.languages, { exact: true }).count() === 1, `${language.path} contact card shows the localized languages`);
@@ -176,7 +177,13 @@ try {
   const primaryButton = desktopPage.locator('.hero-actions .button-primary');
   await primaryButton.hover();
   check(await primaryButton.evaluate((button) => getComputedStyle(button).backgroundColor === 'rgb(10, 28, 26)'), 'Primary button keeps its forest background on hover');
-  check(await desktopPage.locator('.brand-logo img').first().getAttribute('src') === '/minoconsult/brand/mino-logo.svg', 'Header uses the approved complete logo asset');
+  const headerLogo = desktopPage.locator('.brand-logo svg').first();
+  check(await headerLogo.getAttribute('fill') === 'currentColor'
+    && (await headerLogo.locator('use').getAttribute('href'))?.endsWith('/images/mino-logo-optimized.svg#mino-logo'), 'Header uses the optimized currentColor logo');
+  await desktopPage.waitForFunction(() => {
+    const logoUse = document.querySelector('.brand-logo svg use');
+    return Boolean(logoUse && logoUse.getBBox().width > 0);
+  });
   const refinementStyles = await desktopPage.evaluate(() => ({
     heroSurface: getComputedStyle(document.querySelector('.hero-section')).backgroundColor,
     bodySurface: getComputedStyle(document.body).backgroundColor,
@@ -209,12 +216,26 @@ try {
   await bookingDialog.waitFor({ state: 'detached' });
 
   check(await desktopPage.locator('.negative-footer__wordmark, .negative-footer__wordmark-stage').count() === 0, 'Footer renders no oversized wordmark');
-  check(await desktopPage.locator('.site-footer .footer-logo').getAttribute('src') === '/minoconsult/brand/mino-logo-light.svg', 'Footer uses the light logo at normal size');
-  check(await desktopPage.locator('.site-footer .footer-logo').evaluate((image) => image.getBoundingClientRect().width <= 160), 'Footer logo stays compact');
+  check(await desktopPage.locator('.site-footer .footer-logo').getAttribute('fill') === 'currentColor', 'Footer uses the optimized currentColor logo');
+  check(await desktopPage.locator('.site-footer .footer-logo').evaluate((logo) => logo.getBoundingClientRect().width <= 160 && logo.getAttribute('aria-label') === 'MINO Consulting KG'), 'Footer logo stays compact and accessible');
   check(await desktopPage.locator('.site-footer nav').nth(0).locator('a').count() === filterPublishedServices(services).length, 'Footer services are populated from all published service routes');
   check(MEETING_HOURS.length > 0 && await desktopPage.locator('.site-footer').getByText(formatMeetingHours('de'), { exact: true }).count() === 1, 'Footer shows meeting hours formatted from MEETING_HOURS');
   check(await desktopPage.locator('.site-footer .footer-privacy-settings').count() === 1, 'Footer keeps the privacy-settings button');
   check(await desktopPage.locator('.site-footer .footer-contact-list a[href^="tel:"]').count() === 2 && await desktopPage.locator('.site-footer .footer-contact-list a[href^="mailto:"]').count() === 1, 'Footer lists both phones and the email');
+  const whatsappLayout = await desktopPage.locator('#contact .whatsapp-link').evaluate((link) => {
+    const icon = link.querySelector('svg');
+    const bounds = icon?.getBoundingClientRect();
+    return {
+      display: getComputedStyle(link).display,
+      href: link.href,
+      label: link.textContent.trim(),
+      decorativeIcon: icon?.getAttribute('aria-hidden') === 'true' && bounds?.width === 18 && bounds?.height === 18,
+    };
+  });
+  check(whatsappLayout.display === 'inline-flex'
+    && whatsappLayout.href === WHATSAPP_URL
+    && whatsappLayout.label === homeContentByLanguage.de.contact.whatsappLabel
+    && whatsappLayout.decorativeIcon, 'Contact CTA WhatsApp link keeps its inline decorative icon and configured label');
 
   const footerStructure = await desktopPage.locator('.site-footer').evaluate((footer) => {
     const main = footer.querySelector('.footer-main');

@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
+import { BUSINESS_DOMAIN, CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
 import { formatRegisteredSince, verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 import { PROFESSION } from '../../config/profession.js';
 
@@ -24,7 +24,7 @@ export const legalPages = [
           "Telefon: " + OFFICE_PHONE,
           "Mobilni telefon: " + MOBILE_PHONE,
           "E-pošta: " + CONTACT_EMAIL,
-          "Domena: www.mino-consulting.at"
+          "Domena: " + BUSINESS_DOMAIN
         ]
       },
       {
@@ -180,7 +180,8 @@ export const legalPages = [
       {
         "title": "12. Vanjske poveznice",
         "paragraphs": [
-          "Vanjske poveznice vode, primjerice, na Google Maps. Veza s tim pružateljem nastaje kada otvorite poveznicu. Zatim vrijede njegove informacije o privatnosti."
+          "Vanjske poveznice vode, primjerice, na Google Maps i WhatsApp. Veza s pružateljem nastaje kada otvorite poveznicu. Zatim vrijede njegove informacije o privatnosti.",
+          "Poveznica otvara WhatsApp, uslugu društva Meta. Prije Vašeg klika WhatsAppu se ne prenose podaci."
         ]
       },
       {

@@ -287,6 +287,7 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
               {t.booking.title}
             </h2>
             <p id="booking-description" className="mt-3 max-w-2xl text-forest/70">{t.booking.intro}</p>
+            <p className="booking-closure-note">{t.booking.closureNote}</p>
           </div>
           <button className="hamburger-button shrink-0" type="button" onClick={onClose} aria-label={t.booking.close}>
             <X size={18} aria-hidden="true" />
@@ -426,22 +427,17 @@ export default function BookingModal({ t, language, isOpen, onClose }) {
             </div>
 
             {modes.length > 0 && (
-              <fieldset id="booking-mode">
-                <legend className="form-label">{t.booking.modeLabel}</legend>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {modes.map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      className={`choice-button ${form.mode === mode ? 'is-active' : ''}`}
-                      aria-pressed={form.mode === mode}
-                      onClick={() => updateField('mode', mode)}
-                    >
-                      {mode}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
+              <label className="form-field">
+                <span>{t.booking.modeLabel}</span>
+                <select
+                  id="booking-mode"
+                  name="mode"
+                  value={form.mode}
+                  onChange={(event) => updateField('mode', event.target.value)}
+                >
+                  {modes.map((mode) => <option key={mode} value={mode}>{mode}</option>)}
+                </select>
+              </label>
             )}
 
             <div className="booking-preference-group">

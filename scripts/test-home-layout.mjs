@@ -122,7 +122,10 @@ try {
       })), `${language}/${width}: service icons share size, stroke and decorative semantics`);
       check(JSON.stringify((await cards.locator('a').allTextContents()).map((value) => value.replace(/\u00ad/g, ''))) === JSON.stringify(expected.map((service) => service[language].shortName)), `${language}/${width}: card names and order match registry`);
       check(JSON.stringify(await cards.locator('a').evaluateAll((links) => links.map((link) => new URL(link.href).pathname))) === JSON.stringify(expected.map((service) => `/minoconsult${service[language].route}/`)), `${language}/${width}: every card links to its published route`);
-      if (width === 1440 && expected.length === 5) check(await cards.evaluateAll((nodes) => new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().top))).size === 1), `${language}: five service boxes fit one desktop row`);
+      if (width >= 1024 && expected.length === 5) check(await cards.evaluateAll((nodes) => {
+        const rows = new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().top)));
+        return rows.size === 2 && [...rows].map((top) => nodes.filter((node) => Math.round(node.getBoundingClientRect().top) === top).length).sort().join(',') === '2,3';
+      }), `${language}/${width}: five service boxes form a centered 3+2 layout`);
       if (capture) {
         await page.screenshot({ path: resolve(out, `hero-${language}-${width}.png`) });
         await page.screenshot({ path: resolve(out, `home-${language}-${width}.png`), fullPage: true });

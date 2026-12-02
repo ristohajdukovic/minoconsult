@@ -42,7 +42,7 @@ const MEETING_DAY_NAMES = Object.freeze({
   hr: Object.freeze({ Monday: 'ponedjeljak', Tuesday: 'utorak', Wednesday: 'srijeda', Thursday: 'četvrtak', Friday: 'petak', Saturday: 'subota', Sunday: 'nedjelja' }),
 });
 const MEETING_LIST_JOINER = Object.freeze({ de: 'und', hr: 'i' });
-const MEETING_TIME_SUFFIX = Object.freeze({ de: ' Uhr', hr: '' });
+const MEETING_TIME_SUFFIX = Object.freeze({ de: '\u00a0Uhr', hr: '' });
 
 function joinList(items, joiner) {
   if (items.length <= 1) return items.join('');

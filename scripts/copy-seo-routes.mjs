@@ -19,6 +19,7 @@ import {
 } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
 import { createServiceSchemaNode, schemaServices } from '../src/config/services.js';
+import { PROFESSION } from '../src/config/profession.js';
 
 const distDir = resolve('dist');
 const env = loadEnv('production', process.cwd(), '');
@@ -136,6 +137,7 @@ function structuredDataForPage(page) {
     openingHoursSpecification: openingHoursSpecification(),
     availableLanguage: [...verifiedBusinessFacts.consultationLanguages],
     areaServed: { '@type': 'City', name: OFFICE_CITY },
+    ...(PROFESSION.bibuVerified ? { description: PROFESSION.organizationDescription[page.language] } : {}),
     ...(verifiedBusinessFacts.professionalTitle ? { employee: { '@id': personId } } : {}),
   };
   const website = {

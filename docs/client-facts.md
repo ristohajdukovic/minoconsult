@@ -10,7 +10,14 @@ Public business facts come only from this file and `src/config/`. Unknown claims
 - Mention Buchhaltung and Lohnverrechnung in the home subline.
 - Use “Tomislav Siketic, Geschäftsführer”. Do not use an academic title.
 - The registered business activity is Unternehmensberatung.
-- The client does not hold the withdrawn professional title; his exact professional authorizations are still being confirmed.
+- The client does not hold the withdrawn professional title “Steuerberater” and does not use an academic title.
+
+### WKO Bilanzbuchhaltungsbehörde register (checked 2026-12-02)
+
+- Register entry: “MINO Consulting KG, BIBU, Geblergasse 95/8, 1170 Wien; Gesetzliche Vertreter: Tomislav Siketic, Rulas GmbH; Gewerberechtlicher Geschäftsführer: Laura Bolehradski”.
+- The company is recognized for Bilanzbuchhaltung under the Bilanzbuchhaltungsgesetz 2014 (BiBuG 2014).
+- Competent authority for Bilanzbuchhaltung: Präsident der Wirtschaftskammer Österreich, Geschäftsstelle Bilanzbuchhaltungsbehörde, Wiedner Hauptstraße 63, 1045 Wien.
+- Berufsrecht: BiBuG 2014, current consolidated text at <https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20008571>.
 
 Historical correction (2026-12-01): the earlier public wording “Mag. Tomislav Siketic, Steuerberater” and its Croatian rendering “Steuerberater (porezni savjetnik)” were wrong and are withdrawn.
 
@@ -19,8 +26,8 @@ Historical correction (2026-12-01): the earlier public wording “Mag. Tomislav 
 - Buchhaltung is confirmed. It includes preparing the Umsatzsteuervoranmeldung (UVA).
 - Lohnverrechnung, Jahresabschluss, Unternehmensgründung and Gründungsberatung were reported as offered verbally to Risto on 2026-11-30. Their exact scope awaits written confirmation.
 - Unternehmensberatung is the registered business activity. The service scope is not confirmed.
-- Preparing Arbeitnehmerveranlagung is pending confirmation of the required authorization. Do not claim preparation of other income, VAT or corporate tax returns.
-- Contact with the Finanzamt is confirmed only for UVA and, if authorized, Arbeitnehmerveranlagung matters.
+- Arbeitnehmerveranlagung advice and preparation are within the confirmed Bilanzbuchhalter authorization. Do not claim preparation of other income or corporate tax returns.
+- Contact with the Finanzamt is confirmed for UVA and Arbeitnehmerveranlagung matters within the professional authorization.
 
 ### Company and contact
 
@@ -46,9 +53,7 @@ Values are maintained in `src/config/site.js` and `src/config/verifiedBusinessFa
 
 ## Open questions
 
-- Confirm the exact professional authorization: Bilanzbuchhalter under BiBuG, public appointment status, the Unternehmensberatung trade license, or both.
-- Confirm the competent trade authority and professional details required in the Impressum.
-- Confirm whether Arbeitnehmerveranlagung preparation is covered by the authorization.
+- Confirm the competent trade authority for Unternehmensberatung and the Kammer/Fachgruppe details required in the Impressum.
 - Confirm the exact scope of Unternehmensberatung, Gründungsberatung, Lohnverrechnung, Jahresabschluss and Unternehmensgründung.
 - Which consultation formats are offered: in person, phone or online?
 - Confirm target audiences: private persons and small companies mentioned in hero text and metadata.
@@ -70,15 +75,13 @@ These are scope claims in public copy that go beyond the confirmed facts. This r
 | DE `/jahresabschluss-wien` and HR `/hr/godisnji-obracun-bec` | Annual-statement tasks, document review and work sequence. |
 | DE `/gruendungsberatung-wien` and HR `/hr/savjetovanje-osnivaci-bec` | Start-up questions, including legal form, invoices, FinanzOnline and bookkeeping. |
 | DE `/unternehmensgruendung-wien` and HR `/hr/osnivanje-tvrtke-bec` | Formation-related tasks, document review and next steps. |
-| DE `/impressum` and HR `/hr/impressum` | Professional authorization, public appointment, authority, trade-license authority, chamber membership and applicable-law details. These remain `TODO_CLIENT` and do not render. |
+| DE `/impressum` and HR `/hr/impressum` | Unternehmensberatung trade authority and Kammer/Fachgruppe details remain `TODO_CLIENT` and do not render. Bilanzbuchhaltung authorization, authority and BiBuG 2014 details are confirmed in the register check above. |
 
 ## Carried over from the original imprint — verify
 
 These statements were copied from earlier imprint or privacy text. They are not confirmed client facts and are not represented as approved professional details.
 
-- UID number: ATU10543606.
-- Rulas GmbH is an unlimited-liability partner and was registered on 28 April 2022.
-- These two imprint items remain `TODO_CLIENT` and do not render until verified.
+- UID number: ATU10543606 remains unverified, marked `TODO_CLIENT`, and does not render.
 - Former professional-body address: Schönbrunner Straße 222-228 / Stiege 1 / 6. OG, 1120 Wien.
 - Former professional-body URL: www.ksw.or.at.
 - GitHub Pages serves the site at `ristohajdukovic.github.io/minoconsult`.

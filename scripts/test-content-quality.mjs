@@ -22,6 +22,7 @@ import {
   getApprovedProfessionalRegistration,
 } from '../src/config/customerContent.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
+import { findForbiddenProfessionTerm, PROFESSION } from '../src/config/profession.js';
 
 const checks = [];
 const failures = [];
@@ -54,20 +55,18 @@ function sourceFilesUnder(directory) {
   });
 }
 
-const withdrawnPhrases = [
-  ['Steuer', 'berater'].join(''),
-  ['Steuer', 'beratung'].join(''),
-  ['Steuer', 'beratungs', '-'].join(''),
-  ['porezni', ' ', 'savjetnik'].join(''),
-  ['porezno', ' ', 'savjetovanje'].join(''),
-  ['Mag', '.'].join(''),
-];
-const withdrawnPatterns = withdrawnPhrases.map((phrase) => new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
 const contentSource = sourceFilesUnder(resolve('src/content'))
   .filter((path) => /\.(?:js|jsx|ts|tsx)$/i.test(path))
   .map((path) => readFileSync(path, 'utf8'))
   .join('\n');
-check(withdrawnPatterns.every((pattern) => !pattern.test(contentSource)), 'Withdrawn profession wording is absent from both language content trees');
+check(!findForbiddenProfessionTerm(contentSource), 'Unverified or withdrawn profession wording is absent from both language content trees');
+const unverifiedProfessionFixture = { bibuVerified: false };
+check(findForbiddenProfessionTerm('Bilanzbuchhalter', unverifiedProfessionFixture) === 'Bilanzbuchhalter'
+  && findForbiddenProfessionTerm('Bilanzbuchhaltung', unverifiedProfessionFixture) === 'Bilanzbuchhaltung'
+  && !findForbiddenProfessionTerm('Bilanzbuchhalter', PROFESSION)
+  && !findForbiddenProfessionTerm('Bilanzbuchhaltung', PROFESSION),
+'Profession terms are blocked when bibuVerified is false and allowed when it is true');
+check(PROFESSION.bibuVerified === true, 'Bilanzbuchhaltung wording is enabled only by the verified profession config switch');
 
 const marketingPages = allPages.filter((page) => page.kind !== 'legal');
 const marketingText = marketingPages.flatMap(stringsIn).join('\n');

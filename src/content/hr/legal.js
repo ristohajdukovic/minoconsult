@@ -1,5 +1,6 @@
 import { CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
 import { formatRegisteredSince, verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
+import { PROFESSION } from '../../config/profession.js';
 
 export const legalPages = [
   {
@@ -45,20 +46,26 @@ export const legalPages = [
         ]
       },
       {
-        "title": "TODO_CLIENT – Neograničeno odgovorni članovi",
+        "title": PROFESSION.imprint.hr.legalRepresentativesLabel,
         "items": [
-          "Rulas GmbH (upisano 28. travnja 2022.)",
-          verifiedBusinessFacts.principalName
+          verifiedBusinessFacts.principalName,
+          PROFESSION.additionalLegalRepresentative
         ]
       },
       {
-        "title": "TODO_CLIENT – Strukovni podaci",
+        "title": "Strukovni podaci",
         "items": [
-          "Strukovno ovlaštenje: Bilanzbuchhalter prema BiBuG-u, javno imenovan",
-          "Nadležno tijelo: predsjednik Austrijske gospodarske komore, ured za ovlaštenja Bilanzbuchhaltung, Wiedner Hauptstraße 63, 1045 Beč",
-          "Obrt: Unternehmensberatung; nadležno obrtno tijelo treba potvrditi",
-          "Članstvo u komori: WKO Wien, Fachgruppe UBIT",
-          "Primjenjivi zakoni: BiBuG i GewO; dostupni na https://www.ris.bka.gv.at"
+          PROFESSION.imprint.hr.authorization,
+          PROFESSION.imprint.hr.authority,
+          PROFESSION.imprint.hr.legalFrameworkLabel + ": " + PROFESSION.legalFramework + "; " + PROFESSION.legalFrameworkUrl,
+          PROFESSION.imprint.hr.professionalManagerLabel + ": " + PROFESSION.professionalManager
+        ]
+      },
+      {
+        "title": "TODO_CLIENT – Ostali strukovni podaci",
+        "items": [
+          PROFESSION.imprint.hr.unconfirmedTradeAuthority,
+          PROFESSION.imprint.hr.unconfirmedChamberDetails
         ]
       },
       {

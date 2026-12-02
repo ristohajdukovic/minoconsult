@@ -598,6 +598,7 @@ function renderLegalItem(item, language, newWindowText) {
   const kswMatch = item.match(/www\.ksw\.or\.at/);
   const odrMatch = item.match(/https:\/\/ec\.europa\.eu\/consumers\/odr/);
   const websiteMatch = item.match(/www\.mino-consulting\.at/);
+  const risMatch = item.match(/https:\/\/(?:www\.)?ris\.bka\.gv\.at(?:\/[^\s]*)?/i);
 
   if (emailMatch) {
     const [before, after] = item.split(emailMatch[0]);
@@ -622,11 +623,11 @@ function renderLegalItem(item, language, newWindowText) {
     );
   }
 
-  if (kswMatch || odrMatch || websiteMatch) {
-    const matchedLink = kswMatch?.[0] ?? odrMatch?.[0] ?? websiteMatch[0];
+  if (kswMatch || odrMatch || websiteMatch || risMatch) {
+    const matchedLink = kswMatch?.[0] ?? odrMatch?.[0] ?? websiteMatch?.[0] ?? risMatch[0];
     const href = matchedLink.startsWith('http') ? matchedLink : `https://${matchedLink}`;
     const [before, after] = item.split(matchedLink);
-    const opensNewWindow = Boolean(kswMatch || odrMatch);
+    const opensNewWindow = Boolean(kswMatch || odrMatch || risMatch);
 
     return (
       <>

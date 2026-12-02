@@ -22,6 +22,7 @@ import {
 } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
 import { schemaServices } from '../src/config/services.js';
+import { PROFESSION } from '../src/config/profession.js';
 
 process.env.NODE_ENV = 'development';
 const { build, loadEnv } = await import('vite');
@@ -236,6 +237,11 @@ for (const page of allPages) {
   check(!html.includes('TODO_CLIENT'), `${page.path} contains no TODO_CLIENT output`);
   check(!html.includes(MAP_EMBED_URL), `${page.path} contains no consent-gated Google Maps embed URL`);
   check(!/<iframe\b[^>]*src=["'][^"']*google\.[^"']*\/maps/i.test(html), `${page.path} has no Google Maps iframe before consent`);
+  if (page.path === '/impressum' || page.path === '/hr/impressum') {
+    check(html.includes('Tomislav Siketic') && html.includes('Rulas GmbH') && html.includes('Laura Bolehradski'), `${page.path} displays the confirmed legal representatives and professional manager`);
+    check(html.includes('BiBuG 2014') && html.includes('Bilanzbuchhaltungsbehörde'), `${page.path} displays confirmed Bilanzbuchhaltung details`);
+    check(html.includes('href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&amp;Gesetzesnummer=20008571"'), `${page.path} links BiBuG 2014 to the official RIS text`);
+  }
 
   const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1];
   const description = html.match(/<meta\s+name="description"\s+content="([^"]+)"\s*\/>/i)?.[1];
@@ -269,6 +275,8 @@ for (const page of allPages) {
         check(nodesOfType('AccountingService').length === 1 && nodesOfType('Organization').length === 1, `${page.path} has one Organization/AccountingService`);
         check(organization?.['@id'] === `${SITE_BASE_URL}/#organization`, `${page.path} organization uses the stable SITE_BASE_URL id`);
         check(organization?.name === verifiedBusinessFacts.companyName, `${page.path} organization name matches verified facts`);
+        check(organization?.description === (PROFESSION.bibuVerified ? PROFESSION.organizationDescription[page.language] : undefined), `${page.path} Organization description follows verified profession config`);
+        check(!JSON.stringify(graph).includes(PROFESSION.professionalManager), `${page.path} JSON-LD does not include the professional manager`);
         check(organization?.telephone === OFFICE_PHONE && organization?.email === CONTACT_EMAIL, `${page.path} organization contact matches config`);
         check(organization?.address?.streetAddress === OFFICE_STREET && organization?.address?.postalCode === OFFICE_POSTAL_CODE && organization?.address?.addressLocality === OFFICE_CITY, `${page.path} organization address matches config`);
         check(JSON.stringify(organization?.availableLanguage) === JSON.stringify(['de', 'hr']), `${page.path} availableLanguage is [de, hr]`);

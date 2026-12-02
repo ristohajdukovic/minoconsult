@@ -5,6 +5,7 @@ import { allPages, homeContentByLanguage } from '../src/config/routes.js';
 import { absoluteRouteUrl, absoluteUrl, OFFICE_PHONE, resolveSiteUrl, SOCIAL_IMAGE_PATH } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
 import { schemaServices } from '../src/config/services.js';
+import { findForbiddenProfessionTerm } from '../src/config/profession.js';
 
 const distDir = resolve('dist');
 const env = loadEnv('production', process.cwd(), '');
@@ -13,15 +14,6 @@ const usesProjectPages = SITE_BASE_URL.includes('ristohajdukovic.github.io/minoc
 const failures = [];
 const titles = new Set();
 const descriptions = new Set();
-const restrictedCopy = [
-  ['Steuer', 'berater'].join(''),
-  ['Steuer', 'beratung'].join(''),
-  ['Steuer', 'beratungs', '-'].join(''),
-  ['porezni', ' ', 'savjetnik'].join(''),
-  ['porezno', ' ', 'savjetovanje'].join(''),
-  ['Mag', '.'].join(''),
-];
-const restrictedCopyPatterns = restrictedCopy.map((phrase) => new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
 function routeFile(path) {
   return path === '/'
     ? resolve(distDir, 'index.html')
@@ -264,9 +256,7 @@ for (const file of await collectTextFiles(distDir)) {
   for (const [label, pattern] of prohibitedPatterns) {
     if (pattern.test(contents)) failures.push(`${file.replace(`${distDir}\\`, '')}: contains prohibited ${label}`);
   }
-  for (const pattern of restrictedCopyPatterns) {
-    if (pattern.test(contents)) failures.push(`${file.replace(`${distDir}\\`, '')}: contains withdrawn professional wording`);
-  }
+  if (findForbiddenProfessionTerm(contents)) failures.push(`${file.replace(`${distDir}\\`, '')}: contains unverified or withdrawn professional wording`);
   if (/\[TODO\]/i.test(contents)) failures.push(`${file.replace(`${distDir}\\`, '')}: contains visible [TODO] text`);
 }
 

@@ -1,5 +1,6 @@
 import { CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
 import { formatRegisteredSince, verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
+import { PROFESSION } from '../../config/profession.js';
 
 export const seoPages = [
   {
@@ -414,20 +415,26 @@ export const legalPages = [
         ]
       },
       {
-        "title": "TODO_CLIENT – Unbeschränkt haftende Gesellschafter",
+        "title": PROFESSION.imprint.de.legalRepresentativesLabel,
         "items": [
-          "Rulas GmbH (eingetragen am 28.04.2022)",
-          verifiedBusinessFacts.principalName
+          verifiedBusinessFacts.principalName,
+          PROFESSION.additionalLegalRepresentative
         ]
       },
       {
-        "title": "TODO_CLIENT – Berufsrechtliche Angaben",
+        "title": "Berufsrechtliche Angaben",
         "items": [
-          "Berufsberechtigung: Bilanzbuchhalter gemäß BiBuG, öffentlich bestellt",
-          "Behörde: Präsident der Wirtschaftskammer Österreich, Geschäftsstelle Bilanzbuchhaltungsbehörde, Wiedner Hauptstraße 63, 1045 Wien",
-          "Gewerbe: Unternehmensberatung; zuständige Gewerbebehörde zu bestätigen",
-          "Kammerzugehörigkeit: WKO Wien, Fachgruppe UBIT",
-          "Anwendbare Gesetze: BiBuG und GewO; abrufbar unter https://www.ris.bka.gv.at"
+          PROFESSION.imprint.de.authorization,
+          PROFESSION.imprint.de.authority,
+          PROFESSION.imprint.de.legalFrameworkLabel + ": " + PROFESSION.legalFramework + "; " + PROFESSION.legalFrameworkUrl,
+          PROFESSION.imprint.de.professionalManagerLabel + ": " + PROFESSION.professionalManager
+        ]
+      },
+      {
+        "title": "TODO_CLIENT – Weitere berufsrechtliche Angaben",
+        "items": [
+          PROFESSION.imprint.de.unconfirmedTradeAuthority,
+          PROFESSION.imprint.de.unconfirmedChamberDetails
         ]
       },
       {

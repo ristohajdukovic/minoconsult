@@ -4,7 +4,7 @@ Private review notes. The public German and Croatian privacy pages are technical
 
 | Unresolved fact | Why it matters | Current proposed wording | Exact client question | German section | Croatian section |
 | --- | --- | --- | --- | --- | --- |
-| Email provider | Provider identity, recipients, location and contractual basis affect the email-processing description | Provider and retention are stated as awaiting confirmation | Which provider hosts `office@mino-consulting.at`? | 6. Kontakt per E-Mail | 6. Kontakt e-poštom |
+| Email provider | Provider identity, recipients, location and contractual basis affect the email-processing description | Provider and retention are stated as awaiting confirmation | Which provider hosts `office@mino.co.at`? | 6. Kontakt per E-Mail | 6. Kontakt e-poštom |
 | Inquiry retention | A specific retention statement requires the actual business practice | No fixed period is claimed | How long are appointment inquiries retained? | 6 and 7 | 6 and 7 |
 | Privacy contact | The responsible contact must be accurate | Office email and telephone are used | Is there a formal data-protection contact other than the office email? | 2 | 2 |
 | Final hosting | Hosting disclosures should match launch infrastructure | GitHub Pages with the custom domain is described as configured/intended | Is GitHub Pages the confirmed final hosting platform? | 4 | 4 |

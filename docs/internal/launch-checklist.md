@@ -4,20 +4,21 @@
 
 | Question | Detail |
 | --- | --- |
-| Which consultation formats are offered? | In person, phone, or online. |
-| Which remaining professional details need confirmation? | Confirm the Unternehmensberatung trade authority and Kammer/Fachgruppe lines. Bilanzbuchhaltung authorization and authority were checked in the WKO register on 2026-12-02. |
-| Exact scope of each service? | Unternehmensberatung, Gründungsberatung, Lohnverrechnung, Jahresabschluss and Unternehmensgründung. |
-| Which carried-over imprint details are correct? | UID, former professional-body address and URL, and other unverified imprint details in `docs/client-facts.md`. |
-| Who are the target audiences? | Confirm private persons and small companies mentioned in the hero and metadata. |
+| World4You DNS timing | Confirm when DNS can point to GitHub Pages. Keep GitHub Pages as the production host until DNS and HTTPS are ready. |
+| Unternehmensberatung | Confirm the scope before expanding its copy or Service schema. |
+| Holiday closure | Confirm whether 24 December–6 January inclusive is the exact Christmas closure. Austrian statutory public holidays are already excluded. |
+| Text approval | Obtain approval for the revised German and Croatian content. |
+| Top client questions | Confirm whether the home FAQ covers the questions clients most often ask. |
+| Income-tax returns | Confirm how the client handles Einkommensteuererklärungen, which Bilanzbuchhalter may not prepare. |
+| Portrait | Provide an approved portrait and bilingual alt text. |
 
 ## Technical launch items
 
 | Item | Check |
 | --- | --- |
-| Domain switch | Set `SITE_BASE_URL` in one place; verify canonical URLs, sitemap URLs, and JSON-LD follow it; update the privacy-text address; add redirects from the GitHub Pages address if possible. |
-| LAUNCH BLOCKER: remaining Impressum details | Confirm the UID, Unternehmensberatung trade authority, and Kammer/Fachgruppe lines before launch. The confirmed Bilanzbuchhaltung details are rendered in both Impressum pages. |
+| Domain and DNS | At World4You, configure GitHub Pages' required DNS records for `www.mino.co.at`; add the matching `CNAME` file; enable and verify HTTPS; redirect the apex `mino.co.at` to `www.mino.co.at`. Keep `SITE_BASE_URL` on GitHub Pages until all four checks pass. |
+| URL migration | After switching `SITE_BASE_URL`, update the privacy-text address and verify canonical URLs, sitemap, JSON-LD and hreflang all follow it. Add redirects from old `ristohajdukovic.github.io/minoconsult/` URLs where hosting permits; document any routes that cannot redirect. |
 | Search profiles | Set up Google Business Profile and Bing. |
-| Hero image | Replace hero placeholder image; update `src/config/heroImage.js`, bilingual alt text and all WebP/JPEG renditions. |
-| Reviews | Create/claim Google Business Profile, then fill `src/config/reviews.js` with approved static data and enable it. Never add Review or aggregateRating schema for the firm's own reviews. |
-| Language alternates | Check reciprocal `hreflang` on all routes. |
+| Reviews | Publish only approved review data. Never add Review or aggregateRating schema for the firm's own reviews. |
+| Language alternates | Check reciprocal hreflang on all routes. |
 | Indexing | Remove any launch-blocking `noindex` directive, if present. |

@@ -49,6 +49,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/lohnverrechnung-wien/" />
   </url>
   <url>
+    <loc>https://ristohajdukovic.github.io/minoconsult/arbeitnehmerveranlagung-wien/</loc>
+    <xhtml:link rel="alternate" hreflang="de-AT" href="https://ristohajdukovic.github.io/minoconsult/arbeitnehmerveranlagung-wien/" />
+    <xhtml:link rel="alternate" hreflang="hr" href="https://ristohajdukovic.github.io/minoconsult/hr/godisnji-obracun-poreza-zaposleni-bec/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/arbeitnehmerveranlagung-wien/" />
+  </url>
+  <url>
+    <loc>https://ristohajdukovic.github.io/minoconsult/hr/godisnji-obracun-poreza-zaposleni-bec/</loc>
+    <xhtml:link rel="alternate" hreflang="de-AT" href="https://ristohajdukovic.github.io/minoconsult/arbeitnehmerveranlagung-wien/" />
+    <xhtml:link rel="alternate" hreflang="hr" href="https://ristohajdukovic.github.io/minoconsult/hr/godisnji-obracun-poreza-zaposleni-bec/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ristohajdukovic.github.io/minoconsult/arbeitnehmerveranlagung-wien/" />
+  </url>
+  <url>
     <loc>https://ristohajdukovic.github.io/minoconsult/jahresabschluss-wien/</loc>
     <xhtml:link rel="alternate" hreflang="de-AT" href="https://ristohajdukovic.github.io/minoconsult/jahresabschluss-wien/" />
     <xhtml:link rel="alternate" hreflang="hr" href="https://ristohajdukovic.github.io/minoconsult/hr/godisnji-obracun-bec/" />

@@ -25,7 +25,7 @@
     "test:prerender": "node scripts/test-prerender.mjs",
     "test:dev": "node scripts/test-development.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "predeploy": "npm run build",
+    "predeploy": "node scripts/check-deploy-branch.mjs && npm run build",
     "deploy": "gh-pages -d dist"
   },
   "dependencies": {

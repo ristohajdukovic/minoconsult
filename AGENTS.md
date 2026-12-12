@@ -10,7 +10,8 @@ Bilingual (German/Croatian) marketing site for MINO Consulting KG, a bookkeeping
 
 - Install: `npm install`
 - Dev server: `npm run dev` (http://127.0.0.1:5173)
-- Build: `npm run build`. `postbuild` then runs automatically: `prerender-pages`, `copy-seo-routes`, `validate-dist`, `validate-internal-links`, `test-content-quality` and `check-performance-budgets`. A failing validator fails the build.
+- Build: `npm run build`. `postbuild` then runs automatically: `prerender-pages`, `copy-seo-routes`, `generate-machine-readable-content`, `validate-dist`, `validate-internal-links`, `test-content-quality`, `test-machine-readable-content` and `check-performance-budgets`. A failing validator fails the build.
+- Project-path preview: `npm run build:project-preview`. This runs the full build and postbuild chain with `/minoconsult/` assets and non-indexable preview metadata.
 - Accessibility: `npm run test:a11y`
 - Content quality: `npm run test:content` (also part of `postbuild`)
 - Prerender, JSON-LD and hydration checks: `npm run test:prerender`

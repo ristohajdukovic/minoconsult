@@ -1,6 +1,15 @@
-import { BUSINESS_DOMAIN, CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
+import { absoluteUrl, BUSINESS_DOMAIN, CONSULTATION_LANGUAGE_PHRASES, CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_CITY, OFFICE_PHONE, OFFICE_POSTAL_CODE, SITE_BASE_URL, SITE_HOSTING_PROVIDER, SITE_NAME } from '../../config/site.js';
 import { formatRegisteredSince, verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 import { PROFESSION } from '../../config/profession.js';
+
+const consultationDuration = verifiedBusinessFacts.initialConsultationDurationMinutes;
+const consultationFormatLabels = { phone: 'telefonisch', inPerson: 'persönlich im Büro' };
+const consultationFormats = verifiedBusinessFacts.consultationFormats.map((format) => consultationFormatLabels[format]).filter(Boolean).join(' oder ');
+const employeeTaxConsultationDetails = [
+  verifiedBusinessFacts.freeInitialConsultation ? `Das Erstgespräch ist kostenlos und dauert ${consultationDuration.minimum} bis ${consultationDuration.maximum} Minuten.` : null,
+  consultationFormats ? `Das Gespräch findet ${consultationFormats} in ${OFFICE_POSTAL_CODE} ${OFFICE_CITY} statt.` : null,
+  verifiedBusinessFacts.consultationLanguages?.length ? `Wir beraten auf ${CONSULTATION_LANGUAGE_PHRASES.de}.` : null,
+].filter(Boolean).join(' ');
 
 export const seoPages = [
   {
@@ -8,7 +17,7 @@ export const seoPages = [
     "title": "Buchhaltung Wien | MINO Consulting KG",
     "metaDescription": "Buchhaltung Wien: Wir buchen Belege, gleichen Bankbewegungen ab und bereiten die UVA vor. Tomislav Siketic, Geschäftsführer. Deutsch und Kroatisch (BKS).",
     "h1": "Buchhaltung in Wien",
-    "intro": "Wir führen Ihre laufende Buchhaltung und bereiten die Umsatzsteuervoranmeldung (UVA) vor. Über €100.000 Jahresumsatz reichen wir sie monatlich, bis €100.000 vierteljährlich ein.",
+    "intro": "Wir führen Ihre laufende Buchhaltung und bereiten die Umsatzsteuervoranmeldungen (UVA) monatlich oder vierteljährlich vor, abhängig von den gesetzlichen Vorgaben und Ihrer betrieblichen Situation.",
     "whoForTitle": "Wobei wir helfen",
     "whoFor": [
       "Sie möchten Belege laufend verbuchen lassen.",
@@ -21,7 +30,7 @@ export const seoPages = [
       "Eingangsrechnungen verbuchen",
       "Ausgangsrechnungen verbuchen",
       "Bankbewegungen abgleichen",
-      "UVA abhängig vom Jahresumsatz monatlich oder vierteljährlich vorbereiten"
+      "UVA nach den gesetzlichen Vorgaben monatlich oder vierteljährlich vorbereiten"
     ],
     "clientProvides": [
       "Ein- und Ausgangsrechnungen",
@@ -29,7 +38,7 @@ export const seoPages = [
       "Verträge"
     ],
     "limitations": [
-      "Mit Ihrer Vollmacht melden wir die UVA beim Finanzamt an und erhalten die Korrespondenz des Finanzamts.",
+      "Mit Ihrer Vollmacht übermitteln wir die UVA an das Finanzamt und erhalten die Korrespondenz dazu.",
       "Sie können Unterlagen persönlich im Büro oder per E-Mail übermitteln."
     ],
     "processTitle": "So läuft die Buchhaltung ab",
@@ -54,7 +63,7 @@ export const seoPages = [
       },
       {
         "question": "Wie oft reichen Sie die UVA ein?",
-        "answer": "Über €100.000 Jahresumsatz monatlich, bis €100.000 vierteljährlich. Mit Ihrer Vollmacht melden wir die UVA beim Finanzamt an."
+        "answer": "Maßgeblich sind Vorjahresumsatz und gesetzliche Ausnahmen. Die UVA wird monatlich oder vierteljährlich eingereicht; in bestimmten Fällen ist auch ein monatlicher Zeitraum möglich. Mit Ihrer Vollmacht übermitteln wir sie ans Finanzamt."
       },
       {
         "question": "Wie oft buchen Sie Belege?",
@@ -298,6 +307,76 @@ export const seoPages = [
     ],
     "ctaTitle": "Unternehmensgründung besprechen",
     "ctaBody": "Beschreiben Sie Ihr Vorhaben und halten Sie vorhandene Unterlagen bereit."
+  },
+  {
+    "serviceId": "employee-tax",
+    "title": `Arbeitnehmerveranlagung ${OFFICE_CITY} | MINO Consulting KG`,
+    "metaDescription": `Arbeitnehmerveranlagung Wien: Beratung und Vorbereitung des Formulars L1. Kostenloses Erstgespräch in ${OFFICE_POSTAL_CODE} ${OFFICE_CITY} auf Deutsch oder Kroatisch (BKS).`,
+    "h1": `Arbeitnehmer\u00adveranlagung in ${OFFICE_CITY}`,
+    "intro": "Bei der Arbeitnehmerveranlagung (Formular L1) berechnet das Finanzamt die Lohnsteuer für das vergangene Jahr neu. Das Ergebnis kann eine Gutschrift oder eine Nachzahlung sein. Wir beraten Sie, bereiten Formular L1 vor und übermitteln es mit Ihrer Vollmacht als Bote.",
+    "whoForTitle": "Für wen",
+    "whoFor": [
+      "Sie beziehen Arbeitslohn oder eine Pension, für die Lohnsteuer einbehalten wird.",
+      "Im Kalenderjahr haben sich Ihr Arbeitsverhältnis oder Ihre Bezüge verändert.",
+      "Werbungskosten oder andere Ausgaben möchten Sie geltend machen.",
+      "Vor der Abgabe möchten Sie klären, ob Formular L1 zu Ihrer Situation passt."
+    ],
+    "includedTitle": "Wobei wir Sie unterstützen",
+    "included": [
+      "Angaben und Lohnzettel zum betroffenen Jahr besprechen",
+      "Belege zu Werbungskosten, Sonderausgaben und außergewöhnlichen Belastungen ordnen",
+      "Formular L1 für die Arbeitnehmerveranlagung vorbereiten",
+      "Mit Ihrer Vollmacht Formular L1 als Bote ans Finanzamt übermitteln"
+    ],
+    "clientProvides": [
+      "Belege zu Werbungskosten, Sonderausgaben und außergewöhnlichen Belastungen",
+      "Angaben zu Arbeitsverhältnissen und Pension im betroffenen Jahr",
+      "Mitteilungen des Finanzamts oder frühere Bescheide, falls vorhanden"
+    ],
+    "limitations": [
+      "Mit Ihrer Vollmacht übermitteln wir Formular L1 als Bote; eine Vertretung vor den Abgabenbehörden des Bundes ist nicht umfasst.",
+      "Einkommensteuererklärungen erstellen wir nicht. Formular E1 betrifft andere Steuerfälle, etwa Einkünfte aus selbständiger Tätigkeit.",
+      "Eine Gutschrift ist nicht garantiert. Die Neuberechnung kann auch zu einer Nachzahlung führen."
+    ],
+    "processTitle": "So läuft das Formular L1 ab",
+    "process": [
+      {
+        "title": "Angaben sichten",
+        "body": "Wir besprechen Ihre Angaben zu Beschäftigung, Pension und dem betroffenen Jahr."
+      },
+      {
+        "title": "Belege ordnen",
+        "body": "Wir sichten die Belege zu Werbungskosten, Sonderausgaben und außergewöhnlichen Belastungen."
+      },
+      {
+        "title": "Formular L1 vorbereiten",
+        "body": "Mit Ihrer Vollmacht übermitteln wir Formular L1 als Bote ans Finanzamt; wir vertreten Sie dabei nicht."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Was ist eine Arbeitnehmerveranlagung?",
+        "answer": "Mit dem Formular L1 berechnet das Finanzamt die Lohnsteuer für das vergangene Jahr neu. Dabei kann eine Gutschrift oder eine Nachzahlung entstehen."
+      },
+      {
+        "question": "Welche Unterlagen soll ich vorbereiten?",
+        "answer": "Bereiten Sie Belege zu Werbungskosten, Sonderausgaben und außergewöhnlichen Belastungen vor. Den Lohnzettel übermittelt der Arbeitgeber oder die pensionsauszahlende Stelle. Belege werden nicht beigelegt und sind sieben Jahre aufzubewahren."
+      },
+      {
+        "question": "Kann das Erstgespräch auf Kroatisch stattfinden?",
+        "answer": "Ja. Wir beraten auf " + CONSULTATION_LANGUAGE_PHRASES.de + "."
+      },
+      {
+        "question": "Was kostet das Erstgespräch?",
+        "answer": verifiedBusinessFacts.freeInitialConsultation ? `Das Erstgespräch ist kostenlos und dauert ${consultationDuration.minimum} bis ${consultationDuration.maximum} Minuten.` : "TODO_CLIENT"
+      },
+      {
+        "question": "Was ist der Unterschied zwischen Formular L1 und E1?",
+        "answer": "Die Arbeitnehmerveranlagung mit Formular L1 betrifft lohnsteuerpflichtige Einkünfte. Formular E1 betrifft andere Einkommensteuerfälle, etwa Einkünfte aus selbständiger Tätigkeit. Einkommensteuererklärungen erstellen wir nicht."
+      }
+    ],
+    "ctaTitle": "Formular L1 besprechen",
+    "ctaBody": `Halten Sie Ihre Unterlagen bereit. ${employeeTaxConsultationDetails}`
   }
 ];
 
@@ -339,10 +418,8 @@ export const legalPages = [
         ]
       },
       {
-        "title": "TODO_CLIENT – Umsatzsteuer-Identifikationsnummer",
-        "items": [
-          "UID-Nr.: ATU10543606"
-        ]
+        "title": verifiedBusinessFacts.uidNumber ? "Umsatzsteuer-Identifikationsnummer" : "TODO_CLIENT – Umsatzsteuer-Identifikationsnummer",
+        "items": verifiedBusinessFacts.uidNumber ? ["UID-Nr.: " + verifiedBusinessFacts.uidNumber] : ["TODO_CLIENT"]
       },
       {
         "title": PROFESSION.imprint.de.legalRepresentativesLabel,
@@ -426,7 +503,7 @@ export const legalPages = [
       {
         "title": "4. Hosting",
         "paragraphs": [
-          "GitHub Pages stellt die Dateien unter ristohajdukovic.github.io/minoconsult/ bereit. Der Hosting-Anbieter kann Verbindungs- und Zugriffsdaten verarbeiten.",
+          `Die Dateien werden über ${SITE_HOSTING_PROVIDER} unter ${absoluteUrl(SITE_BASE_URL, '/')} bereitgestellt. Der Hosting-Anbieter kann Verbindungs- und Zugriffsdaten verarbeiten.`,
           "TODO_CLIENT"
         ]
       },

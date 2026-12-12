@@ -5,8 +5,6 @@
 const emptyLocalizedValue = () => Object.freeze({ de: null, hr: null });
 
 export const customerContent = Object.freeze({
-  // The domain is confirmed, but keep null while .env.production remains on GitHub Pages.
-  productionDomain: null,
   media: Object.freeze({
     adviserPortrait: Object.freeze({
       path: null,
@@ -24,10 +22,6 @@ export const customerContent = Object.freeze({
   professionalRegistration: Object.freeze({
     url: null,
     label: emptyLocalizedValue(),
-  }),
-  newMandates: Object.freeze({
-    status: null,
-    publicCopy: emptyLocalizedValue(),
   }),
   // Null preserves the current local email-preparation mechanism and makes no
   // external request. A later provider decision still requires implementation.

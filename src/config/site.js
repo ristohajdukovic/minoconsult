@@ -1,4 +1,7 @@
+import { absoluteRouteUrl, absoluteUrl, getSiteBasePath } from './siteUrl.js';
 import { customerContent } from './customerContent.js';
+
+export { absoluteRouteUrl, absoluteUrl, getDeploymentBasePath, getSiteBasePath, getViteBasePath, robotsDirective } from './siteUrl.js';
 
 export const SITE_NAME = 'MINO Consulting KG';
 export const BUSINESS_DOMAIN = 'www.mino.co.at';
@@ -14,6 +17,8 @@ export const OFFICE_ADDRESS = 'Geblergasse 95/8, 1170 Wien';
 export const OFFICE_STREET = 'Geblergasse 95/8';
 export const OFFICE_POSTAL_CODE = '1170';
 export const OFFICE_CITY = 'Wien';
+// District is verified from the official Statistics Austria directory; see docs/client-facts.md.
+export const OFFICE_DISTRICT = 'Hernals';
 export const OFFICE_COUNTRY = 'AT';
 export const SUPPORTED_LANGUAGES = Object.freeze(['de', 'hr']);
 export const LEGAL_VERSION_DATE = Object.freeze({ year: 2026, month: 11 });
@@ -26,9 +31,9 @@ export function formatLegalVersion(language) {
   const month = monthNames[language]?.[LEGAL_VERSION_DATE.month] ?? monthNames.de[LEGAL_VERSION_DATE.month];
   return `${month} ${LEGAL_VERSION_DATE.year}`;
 }
-// Meeting hours confirmed by the client (docs/client-facts.md, 2 Dec 2026).
-// Days are schema.org DayOfWeek names, so each entry maps directly to an
-// openingHoursSpecification; formatMeetingHours localizes the day names.
+// Consultation availability confirmed by the client (docs/client-facts.md, 2 Dec 2026).
+// These are not general walk-in business hours. Entries map to
+// ContactPoint.hoursAvailable; formatMeetingHours localizes the day names.
 export const MEETING_HOURS = Object.freeze([
   Object.freeze({
     days: Object.freeze(['Monday', 'Tuesday', 'Wednesday', 'Thursday']),
@@ -92,35 +97,33 @@ export const MAP_EMBED_URL = 'https://www.google.com/maps?q=Geblergasse%2095%2F8
 export const ADVISER_PORTRAIT_PATH = customerContent.media.adviserPortrait.path;
 export const SOCIAL_IMAGE_PATH = customerContent.media.socialImage.path;
 
-export function resolveSiteUrl(env = {}, { production = Boolean(env.PROD) } = {}) {
+export function resolveSiteUrl(env = {}, { production = Boolean(env?.PROD) } = {}) {
   const configuredUrl = env.VITE_SITE_URL?.trim();
-  const approvedCustomerDomain = customerContent.productionDomain?.trim();
-  if (approvedCustomerDomain) {
-    const customerUrl = new URL(approvedCustomerDomain);
-    if (customerUrl.protocol !== 'https:' || customerUrl.pathname !== '/' || customerUrl.search || customerUrl.hash) {
-      throw new Error('customerContent.productionDomain must be an HTTPS origin without a path, query or fragment.');
-    }
-  }
-  const resolvedUrl = approvedCustomerDomain || configuredUrl;
-
-  if (!resolvedUrl && production) {
+  if (!configuredUrl && production) {
     throw new Error(
       'Missing VITE_SITE_URL. Set it to the public production origin before building (for example https://example.com).',
     );
   }
 
-  return (resolvedUrl || DEVELOPMENT_SITE_URL).replace(/\/+$/, '');
+  const resolvedUrl = configuredUrl || DEVELOPMENT_SITE_URL;
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(resolvedUrl);
+  } catch {
+    throw new Error('VITE_SITE_URL must be an absolute URL.');
+  }
+  if (!['http:', 'https:'].includes(parsedUrl.protocol) || (production && parsedUrl.protocol !== 'https:')) {
+    throw new Error('VITE_SITE_URL must use HTTPS in production.');
+  }
+  if (parsedUrl.search || parsedUrl.hash) throw new Error('VITE_SITE_URL cannot contain a query or fragment.');
+
+  const basePath = getSiteBasePath(parsedUrl.href);
+  return `${parsedUrl.origin}${basePath}`;
 }
 
-export function absoluteUrl(siteUrl, path) {
-  return `${siteUrl}${path === '/' ? '/' : path}`;
-}
-
-export function absoluteRouteUrl(siteUrl, path) {
-  const routePath = path === '/' ? '/' : `${path.replace(/\/+$/, '')}/`;
-  return `${siteUrl}${routePath}`;
-}
-
-export const SITE_BASE_URL = resolveSiteUrl(import.meta.env);
-// Set SITE_BASE_URL to this URL only after World4You DNS and HTTPS are ready.
-export const PRODUCTION_SITE_BASE_URL = 'https://www.mino.co.at/';
+const siteEnvironment = import.meta.env ?? globalThis.process?.env ?? {};
+export const SITE_BASE_URL = resolveSiteUrl(siteEnvironment);
+export const SITE_BASE_PATH = getSiteBasePath(SITE_BASE_URL);
+export const SITE_HOSTING_PROVIDER = siteEnvironment.VITE_HOSTING_PROVIDER?.trim() || 'GitHub Pages';
+// Set VITE_SITE_URL in .env.production to this URL after the production host, DNS and HTTPS are ready.
+export const PRODUCTION_SITE_BASE_URL = `https://${BUSINESS_DOMAIN}/`;

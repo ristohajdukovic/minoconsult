@@ -11,10 +11,12 @@ export const verifiedBusinessFacts = Object.freeze({
   companyName: 'MINO Consulting KG',
   legalForm: 'Kommanditgesellschaft',
   commercialRegisterNumber: 'FN 157894y',
+  // The client supplied a UID, but the official EU VIES check returned INVALID
+  // on 2026-12-12. Keep it unpublished until the client resolves the conflict.
+  uidNumber: null,
   commercialRegisterCourt: 'Handelsgericht Wien',
   registeredOffice: OFFICE_CITY,
   officeAddress: OFFICE_ADDRESS,
-  websiteLanguages: SUPPORTED_LANGUAGES,
   professionalTitle: 'Geschäftsführer',
   principalName: 'Tomislav Siketic',
   registeredBusinessActivity: 'Unternehmensberatung',
@@ -24,6 +26,7 @@ export const verifiedBusinessFacts = Object.freeze({
     taxDeclarationsIncludeFinanzamtContact: null,
   }),
   acceptsNewClients: true,
+  acceptsClientsChangingOffice: true,
   freeInitialConsultation: true,
   initialConsultationDurationMinutes: Object.freeze({ minimum: 30, maximum: 60 }),
   // Language codes; display text comes from CONSULTATION_LANGUAGE_LABELS in site.js.

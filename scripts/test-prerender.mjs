@@ -9,16 +9,20 @@ import {
   absoluteRouteUrl,
   absoluteUrl,
   CONTACT_EMAIL,
+  getDeploymentBasePath,
+  getSiteBasePath,
   formatMeetingHours,
   MAP_EMBED_URL,
   OFFICE_ADDRESS,
   OFFICE_CITY,
+  OFFICE_DISTRICT,
   OFFICE_PHONE,
   OFFICE_POSTAL_CODE,
   OFFICE_STREET,
   MOBILE_PHONE,
   MEETING_HOURS,
   resolveSiteUrl,
+  robotsDirective,
 } from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
 import { schemaServices } from '../src/config/services.js';
@@ -31,10 +35,9 @@ const failures = [];
 const checks = [];
 const distDir = resolve('dist');
 const projectRoot = process.platform === 'win32' ? realpathSync.native(process.cwd()) : process.cwd();
-const env = loadEnv('production', process.cwd(), '');
+const env = { ...loadEnv('production', process.cwd(), ''), ...process.env };
 const SITE_BASE_URL = resolveSiteUrl(env, { production: true });
-const usesProjectPages = SITE_BASE_URL.includes('ristohajdukovic.github.io/minoconsult');
-const deploymentBase = usesProjectPages ? '/minoconsult' : '';
+let deploymentBase = getSiteBasePath(SITE_BASE_URL);
 const HYDRATION_WARNING = /hydration|did not match|server html|server-rendered|server rendered|mismatch/i;
 
 function check(condition, message) {
@@ -166,13 +169,23 @@ async function createDevelopmentHydrationFixture() {
   const fixtureDirectory = await mkdtemp(join(tmpdir(), 'mino-hydration-dev-'));
   try {
     const base = deploymentBase ? `${deploymentBase}/` : '/';
-    await build({
-      root: projectRoot,
-      mode: 'development',
-      base,
-      logLevel: 'error',
-      build: { outDir: fixtureDirectory, emptyOutDir: true, minify: false },
-    });
+    // The fixture uses a development React bundle to expose hydration warnings,
+    // but its HTML comes from the active deployment build. Keep content that
+    // includes the canonical host identical on both sides of hydration.
+    const previousSiteUrl = process.env.VITE_SITE_URL;
+    process.env.VITE_SITE_URL = SITE_BASE_URL;
+    try {
+      await build({
+        root: projectRoot,
+        mode: 'development',
+        base,
+        logLevel: 'error',
+        build: { outDir: fixtureDirectory, emptyOutDir: true, minify: false },
+      });
+    } finally {
+      if (previousSiteUrl === undefined) delete process.env.VITE_SITE_URL;
+      else process.env.VITE_SITE_URL = previousSiteUrl;
+    }
 
     const devIndex = await readFile(resolve(fixtureDirectory, 'index.html'), 'utf8');
     const scriptTag = devIndex.match(/<script\s+type="module"[^>]*><\/script>/i)?.[0];
@@ -237,6 +250,9 @@ for (const page of allPages) {
   check(!html.includes('TODO_CLIENT'), `${page.path} contains no TODO_CLIENT output`);
   check(!html.includes(MAP_EMBED_URL), `${page.path} contains no consent-gated Google Maps embed URL`);
   check(!/<iframe\b[^>]*src=["'][^"']*google\.[^"']*\/maps/i.test(html), `${page.path} has no Google Maps iframe before consent`);
+  if (page.kind === 'home') {
+    check(html.includes(OFFICE_DISTRICT) && html.includes(OFFICE_POSTAL_CODE), `${page.path} shows the configured office district and postal code`);
+  }
   if (page.path === '/impressum' || page.path === '/hr/impressum') {
     check(html.includes('Tomislav Siketic') && html.includes('Rulas GmbH') && html.includes('Laura Bolehradski'), `${page.path} displays the confirmed legal representatives and professional manager`);
     check(html.includes('BiBuG 2014') && html.includes('Bilanzbuchhaltungsbehörde'), `${page.path} displays confirmed Bilanzbuchhaltung details`);
@@ -247,6 +263,7 @@ for (const page of allPages) {
   const description = html.match(/<meta\s+name="description"\s+content="([^"]+)"\s*\/>/i)?.[1];
   check(title === page.title, `${page.path} title still matches the route content source`);
   check(description === page.metaDescription, `${page.path} description still matches the route content source`);
+  check(description?.length >= 120 && description.length <= 160, `${page.path} meta description is 120–160 characters`);
   check((html.match(/<link\s+rel="canonical"/gi) ?? []).length === 1 && html.includes(`href="${canonical}"`), `${page.path} canonical matches SITE_BASE_URL and the route`);
   check(openGraphUrl === canonical, `${page.path} og:url matches its trailing-slash canonical`);
   check(html.includes(`hreflang="de-AT" href="${absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.de)}"`), `${page.path} has the German alternate`);
@@ -279,9 +296,23 @@ for (const page of allPages) {
         check(!JSON.stringify(graph).includes(PROFESSION.professionalManager), `${page.path} JSON-LD does not include the professional manager`);
         check(organization?.telephone === OFFICE_PHONE && organization?.email === CONTACT_EMAIL, `${page.path} organization contact matches config`);
         check(organization?.address?.streetAddress === OFFICE_STREET && organization?.address?.postalCode === OFFICE_POSTAL_CODE && organization?.address?.addressLocality === OFFICE_CITY, `${page.path} organization address matches config`);
-        check(JSON.stringify(organization?.availableLanguage) === JSON.stringify(['de', 'hr']), `${page.path} availableLanguage is [de, hr]`);
-        check(JSON.stringify(organization?.openingHoursSpecification?.map(({ dayOfWeek, opens, closes }) => ({ dayOfWeek, opens, closes }))) === JSON.stringify(openHoursExpected), `${page.path} opening hours derive from MEETING_HOURS`);
-        check(organization?.areaServed?.name === OFFICE_CITY, `${page.path} service area matches config`);
+        check(organization?.availableLanguage === undefined && organization?.openingHoursSpecification === undefined, `${page.path} Organization does not claim contact languages or walk-in hours`);
+        check(organization?.logo === absoluteUrl(SITE_BASE_URL, '/images/mino-logo-optimized.svg'), `${page.path} organization logo uses the deployed brand asset`);
+        check(organization?.contactPoint?.['@id'] === `${SITE_BASE_URL}/#consultation-contact`, `${page.path} organization points to the stable consultation contact`);
+        check(organization?.hasCredential?.['@type'] === 'EducationalOccupationalCredential'
+          && organization?.hasCredential?.name === PROFESSION.organizationCredentialName[page.language]
+          && organization?.hasCredential?.credentialCategory === PROFESSION.organizationCredentialCategory[page.language]
+          && organization?.hasCredential?.recognizedBy?.name === PROFESSION.credentialRecognizedBy,
+        `${page.path} Organization records the confirmed company authorization`);
+        const consultationContact = nodesOfType('ContactPoint')[0];
+        check(nodesOfType('ContactPoint').length === 1
+          && consultationContact?.['@id'] === `${SITE_BASE_URL}/#consultation-contact`
+          && consultationContact?.email === CONTACT_EMAIL
+          && JSON.stringify(consultationContact?.telephone) === JSON.stringify([OFFICE_PHONE, MOBILE_PHONE]),
+        `${page.path} ContactPoint uses configured contact details`);
+        check(JSON.stringify(consultationContact?.availableLanguage) === JSON.stringify(verifiedBusinessFacts.consultationLanguages), `${page.path} ContactPoint languages match confirmed consultation languages`);
+        check(JSON.stringify(consultationContact?.hoursAvailable?.map(({ dayOfWeek, opens, closes }) => ({ dayOfWeek, opens, closes }))) === JSON.stringify(openHoursExpected), `${page.path} ContactPoint hours derive from MEETING_HOURS`);
+        check(!Object.hasOwn(organization ?? {}, 'areaServed'), `${page.path} does not claim an unconfirmed service area`);
         check(website?.['@id'] === `${SITE_BASE_URL}/#website` && website?.publisher?.['@id'] === organization?.['@id'], `${page.path} WebSite points to the organization`);
         check(currentPage?.inLanguage === lang && currentPage?.isPartOf?.['@id'] === website?.['@id'] && currentPage?.about?.['@id'] === organization?.['@id'], `${page.path} WebPage is linked to site and organization`);
         check(currentPage?.description === page.metaDescription, `${page.path} WebPage description matches its route metadata`);
@@ -294,6 +325,7 @@ for (const page of allPages) {
           && person?.name === verifiedBusinessFacts.principalName
           && person?.jobTitle === verifiedBusinessFacts.professionalTitle,
         `${page.path} Person uses the configured name and job title`);
+        check(JSON.stringify(person?.knowsLanguage) === JSON.stringify(verifiedBusinessFacts.consultationLanguages), `${page.path} Person knows the configured consultation languages`);
         check(person?.worksFor?.['@id'] === organization?.['@id'] && organization?.employee?.['@id'] === person?.['@id'], `${page.path} organization and adviser are linked`);
 
         const faqItems = faqItemsFor(page);
@@ -310,6 +342,12 @@ for (const page of allPages) {
         const serviceNode = nodesOfType('Service')[0];
         if (serviceNode) {
           check(serviceNode.name === schemaServices[page.path].name && serviceNode.serviceType === schemaServices[page.path].name, `${page.path} Service uses its configured short name`);
+          check(serviceNode.url === canonical
+            && serviceNode.mainEntityOfPage?.['@id'] === currentPage?.['@id']
+            && serviceNode.provider?.['@id'] === organization?.['@id']
+            && !Object.hasOwn(serviceNode, 'areaServed')
+            && serviceNode.description === page.intro,
+          `${page.path} Service links to its canonical WebPage, configured provider and visible scope without claiming an unconfirmed service area`);
         }
         check((page.kind === 'service' ? nodesOfType('BreadcrumbList').length === 1 : nodesOfType('BreadcrumbList').length === 0), `${page.path} BreadcrumbList is limited to service pages`);
         if (page.kind === 'service') {
@@ -344,8 +382,19 @@ for (const pair of routePairs) {
   }
 }
 const robots = await readFile(resolve(distDir, 'robots.txt'), 'utf8');
-check(/User-agent:\s*\*\s*\nAllow:\s*\//i.test(robots), 'robots.txt does not block crawlers');
-check(robots.includes(`Sitemap: ${absoluteUrl(SITE_BASE_URL, '/sitemap.xml')}`), 'robots.txt points to the generated sitemap');
+const rootHtml = await readFile(routeFile('/'), 'utf8');
+const staticRobotsDirective = rootHtml.match(/<meta\s+name="robots"\s+content="([^"]+)"/i)?.[1];
+const isPreviewBuild = staticRobotsDirective === robotsDirective(true);
+deploymentBase = getDeploymentBasePath(SITE_BASE_URL, { projectPreview: isPreviewBuild });
+const expectedRobotsDirective = robotsDirective(isPreviewBuild);
+check(staticRobotsDirective === expectedRobotsDirective, 'root HTML has a recognized production or project-preview robots policy');
+if (isPreviewBuild) {
+  check(/User-agent:\s*\*\s*\nDisallow:\s*\//i.test(robots), 'project-preview robots.txt blocks crawling');
+  check(!/^Sitemap:/mi.test(robots), 'project-preview robots.txt does not advertise a sitemap');
+} else {
+  check(/User-agent:\s*\*\s*\nAllow:\s*\//i.test(robots), 'production robots.txt allows crawling');
+  check(robots.includes(`Sitemap: ${absoluteUrl(SITE_BASE_URL, '/sitemap.xml')}`), 'production robots.txt points to the generated sitemap');
+}
 
 const previewServer = createStaticServer(distDir, { use404Fallback: true });
 await new Promise((resolveListen) => previewServer.listen(0, '127.0.0.1', resolveListen));
@@ -376,6 +425,7 @@ try {
     check(await staticPage.locator('.site-footer').count() === 1, `${page.path} prerenders the footer`);
     check(await staticPage.locator('.site-header .language-switcher a').count() === 2 && await staticPage.locator('.delayed-sticky-header .language-switcher a').count() === 2, `${page.path} prerenders both language links in each header`);
     check(await staticPage.locator('html').getAttribute('lang') === (page.language === 'de' ? 'de-AT' : 'hr'), `${page.path} static document language is correct`);
+    check(await staticPage.locator('meta[name="robots"]').getAttribute('content') === expectedRobotsDirective, `${page.path} static HTML keeps the deployment robots policy before hydration`);
 
     const expectedHeading = page.h1 ?? page.hero?.title;
     const actualHeading = normalizeText(await staticPage.locator('main h1').textContent());
@@ -520,6 +570,10 @@ try {
     const response = await pageView.goto(`${baseUrl}${deploymentBase}${routeRequestPath(route.path)}`, { waitUntil: 'networkidle' });
     check(Boolean(response?.ok()), `${route.path} hydrates after a successful route response`);
     check(await pageView.locator('main h1').count() === 1, `${route.path} retains the prerendered H1 after hydration`);
+    const expectedCanonical = absoluteRouteUrl(SITE_BASE_URL, route.path);
+    check(await pageView.locator('meta[name="robots"]').getAttribute('content') === expectedRobotsDirective, `${route.path} hydrated metadata keeps the deployment robots policy`);
+    check(await pageView.locator('link[rel="canonical"]').getAttribute('href') === expectedCanonical, `${route.path} hydrated canonical matches static deployment metadata`);
+    check(await pageView.locator('meta[property="og:url"]').getAttribute('content') === expectedCanonical, `${route.path} hydrated Open Graph URL matches its canonical`);
     check(await pageView.locator('iframe').count() === 0, `${route.path} leaves the consent-gated map unloaded`);
     const currentLanguage = route.language === 'de' ? 'de' : 'hr';
     const oppositeLanguage = route.language === 'de' ? 'hr' : 'de';
@@ -551,6 +605,8 @@ try {
     const counterpart = getPageByPath(counterpartPath);
     check(await pageView.locator('html').getAttribute('lang') === (counterpart.language === 'de' ? 'de-AT' : 'hr'), `${route.path} language switch navigates to the paired route`);
     check(normalizeText(await pageView.locator('main h1').textContent()) === normalizeText(counterpart.h1 ?? counterpart.hero?.title), `${route.path} language switch displays the counterpart content`);
+    check(await pageView.locator('meta[name="robots"]').getAttribute('content') === expectedRobotsDirective, `${counterpartPath} language switch keeps the deployment robots policy`);
+    check(await pageView.locator('link[rel="canonical"]').getAttribute('href') === absoluteRouteUrl(SITE_BASE_URL, counterpartPath), `${counterpartPath} language switch updates canonical to the paired route`);
     const switchedLanguageStates = await pageView.locator(`.language-switcher a[lang="${oppositeLanguage}"]`).evaluateAll((links) => links.map((link) => link.getAttribute('aria-current')));
     check(switchedLanguageStates.length === 2 && switchedLanguageStates.every((state) => state === 'page'), `${route.path} language switch updates both active language links`);
 
@@ -560,6 +616,8 @@ try {
       check(Boolean(noSlashResponse?.ok()), `${nonTrailingPath} still serves its folder index`);
       check(normalizeText(await pageView.locator('main h1').textContent()) === normalizeText(route.h1 ?? route.hero?.title), `${nonTrailingPath} normalizes to the same route content`);
       check(await pageView.locator('html').getAttribute('lang') === (route.language === 'de' ? 'de-AT' : 'hr'), `${nonTrailingPath} keeps its route language`);
+      check(await pageView.locator('meta[name="robots"]').getAttribute('content') === expectedRobotsDirective, `${nonTrailingPath} keeps the deployment robots policy`);
+      check(await pageView.locator('link[rel="canonical"]').getAttribute('href') === absoluteRouteUrl(SITE_BASE_URL, route.path), `${nonTrailingPath} canonical stays slash-normalized`);
       const normalizedLanguageStates = await pageView.locator(`.language-switcher a[lang="${currentLanguage}"]`).evaluateAll((links) => links.map((link) => link.getAttribute('aria-current')));
       check(normalizedLanguageStates.length === 2 && normalizedLanguageStates.every((state) => state === 'page'), `${nonTrailingPath} keeps the correct active language in both headers`);
     }

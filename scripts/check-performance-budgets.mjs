@@ -1,15 +1,23 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { loadEnv } from 'vite';
 import budgets from './performance-budgets.config.mjs';
-import { ADVISER_PORTRAIT_PATH } from '../src/config/site.js';
+import { ADVISER_PORTRAIT_PATH, getDeploymentBasePath, resolveSiteUrl } from '../src/config/site.js';
 import { HERO_IMAGE, heroImagePath } from '../src/config/heroImage.js';
 
 const distDir = resolve('dist');
 const failures = [];
+const env = { ...loadEnv('production', process.cwd(), ''), ...process.env };
+const siteBasePath = getDeploymentBasePath(resolveSiteUrl(env, { production: true }), {
+  projectPreview: process.env.MINO_PROJECT_PREVIEW_BUILD === '1',
+});
 
 function outputPathToDist(path) {
-  return resolve(distDir, path.replace(/^\/minoconsult\//, '').replace(/^\//, ''));
+  const pathWithoutBase = siteBasePath && path.startsWith(`${siteBasePath}/`)
+    ? path.slice(siteBasePath.length)
+    : path;
+  return resolve(distDir, pathWithoutBase.replace(/^\//, ''));
 }
 
 async function collectFiles(directory) {
@@ -31,7 +39,9 @@ const files = await collectFiles(distDir);
 const fileSizes = new Map(await Promise.all(files.map(async (file) => [file, (await stat(file)).size])));
 let largestHtmlGzip = { bytes: 0, path: '' };
 const rootHtml = await readFile(resolve(distDir, 'index.html'), 'utf8');
-const mainScriptPath = rootHtml.match(/<script[^>]+src="((?:\/minoconsult)?\/assets\/[^"]+\.js)"/i)?.[1];
+const mainScriptPath = rootHtml.match(/<script[^>]+src="([^"]+\.js)"/i)?.[1];
+const expectedAssetPrefix = siteBasePath + '/assets/';
+if (mainScriptPath && !mainScriptPath.startsWith(expectedAssetPrefix)) failures.push('Initial JavaScript must use the configured asset base ' + expectedAssetPrefix);
 if (!mainScriptPath) failures.push('Unable to identify the initial JavaScript entry.');
 else withinBudget(fileSizes.get(outputPathToDist(mainScriptPath)) ?? Infinity, budgets.mainJavaScriptBytes, 'Initial JavaScript');
 

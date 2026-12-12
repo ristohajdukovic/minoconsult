@@ -1,4 +1,4 @@
-import { BUSINESS_DOMAIN, CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_NAME } from '../../config/site.js';
+import { absoluteUrl, BUSINESS_DOMAIN, CONTACT_EMAIL, formatLegalVersion, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE, SITE_BASE_URL, SITE_HOSTING_PROVIDER, SITE_NAME } from '../../config/site.js';
 import { formatRegisteredSince, verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 import { PROFESSION } from '../../config/profession.js';
 
@@ -40,10 +40,8 @@ export const legalPages = [
         ]
       },
       {
-        "title": "TODO_CLIENT – PDV identifikacijski broj",
-        "items": [
-          "UID: ATU10543606"
-        ]
+        "title": verifiedBusinessFacts.uidNumber ? "PDV identifikacijski broj" : "TODO_CLIENT – PDV identifikacijski broj",
+        "items": verifiedBusinessFacts.uidNumber ? ["UID: " + verifiedBusinessFacts.uidNumber] : ["TODO_CLIENT"]
       },
       {
         "title": PROFESSION.imprint.hr.legalRepresentativesLabel,
@@ -127,7 +125,7 @@ export const legalPages = [
       {
         "title": "4. Hosting",
         "paragraphs": [
-          "GitHub Pages objavljuje datoteke na adresi ristohajdukovic.github.io/minoconsult/. Pružatelj hostinga može obrađivati podatke o vezi i pristupu.",
+          `Datoteke se objavljuju putem usluge ${SITE_HOSTING_PROVIDER} na adresi ${absoluteUrl(SITE_BASE_URL, '/')}. Pružatelj hostinga može obrađivati podatke o vezi i pristupu.`,
           "TODO_CLIENT"
         ]
       },

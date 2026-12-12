@@ -1,11 +1,13 @@
 import { access, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
-import { preview } from 'vite';
+import { loadEnv, preview } from 'vite';
 import { servicePagesByLanguage } from '../src/config/routes.js';
+import { getSiteBasePath, resolveSiteUrl } from '../src/config/site.js';
 
 const outputDir = resolve(process.argv[2] ?? 'artifacts/spacing/current');
-const deploymentBase = '/minoconsult';
+const siteEnv = { ...loadEnv('production', process.cwd(), ''), ...process.env };
+const deploymentBase = getSiteBasePath(resolveSiteUrl(siteEnv, { production: true }));
 
 async function findBrowser() {
   for (const candidate of [

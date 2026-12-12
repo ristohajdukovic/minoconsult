@@ -1,10 +1,22 @@
+import { CONSULTATION_LANGUAGE_PHRASES, OFFICE_CITY, OFFICE_POSTAL_CODE } from '../../config/site.js';
+import { verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
+
+const consultationDuration = verifiedBusinessFacts.initialConsultationDurationMinutes;
+const consultationFormatLabels = { phone: 'telefonom', inPerson: 'osobno u uredu' };
+const consultationFormats = verifiedBusinessFacts.consultationFormats.map((format) => consultationFormatLabels[format]).filter(Boolean).join(' ili ');
+const employeeTaxConsultationDetails = [
+  verifiedBusinessFacts.freeInitialConsultation ? `Prvi razgovor je besplatan i traje od ${consultationDuration.minimum} do ${consultationDuration.maximum} minuta.` : null,
+  consultationFormats ? `Razgovaramo ${consultationFormats} u ${OFFICE_POSTAL_CODE} Wien.` : null,
+  verifiedBusinessFacts.consultationLanguages?.length ? `Savjetujemo na ${CONSULTATION_LANGUAGE_PHRASES.hr}.` : null,
+].filter(Boolean).join(' ');
+
 export const seoPages = [
   {
     "serviceId": "bookkeeping",
     "title": "Knjigovodstvo u Beču | MINO Consulting KG",
     "metaDescription": "Knjigovodstvo u Beču: knjižimo račune, usklađujemo izvatke i pripremamo UVA-u. Tomislav Siketic, direktor (Geschäftsführer). Njemački i hrvatski (BKS).",
     "h1": "Knjigovodstvo u Beču",
-    "intro": "Vodimo Vaše tekuće knjigovodstvo i pripremamo prijavu UVA-e (austrijsku prijavu PDV-a). Iznad €100.000 godišnjeg prometa prijava je mjesečna, a do €100.000 tromjesečna.",
+    "intro": "Vodimo Vaše tekuće knjigovodstvo i pripremamo UVA-u (austrijsku prijavu PDV-a) mjesečno ili tromjesečno, prema zakonskim propisima i Vašoj poslovnoj situaciji.",
     "whoForTitle": "Kome pomažemo",
     "whoFor": [
       "Želite redovito knjižiti dokumente.",
@@ -17,7 +29,7 @@ export const seoPages = [
       "Ulazne račune knjižimo",
       "Izlazne račune knjižimo",
       "Usklađivanje bankovnih transakcija",
-      "Mjesečna ili tromjesečna priprema prijave UVA-e"
+      "Priprema UVA-e prema zakonskim propisima"
     ],
     "clientProvides": [
       "Ulazne i izlazne račune",
@@ -25,7 +37,7 @@ export const seoPages = [
       "Ugovore"
     ],
     "limitations": [
-      "Uz Vašu punomoć prijavljujemo UVA Finanzamtu i primamo njegovu korespondenciju.",
+      "Uz Vašu punomoć šaljemo prijavu UVA-e Finanzamtu i primamo korespondenciju o toj prijavi.",
       "Dokumente možete dostaviti osobno u uredu ili e-poštom."
     ],
     "processTitle": "Kako vodimo knjigovodstvo",
@@ -50,7 +62,7 @@ export const seoPages = [
       },
       {
         "question": "Koliko često podnosite UVA-u?",
-        "answer": "Iznad €100.000 godišnjeg prometa mjesečno, a do €100.000 tromjesečno. Uz Vašu punomoć prijavljujemo UVA Finanzamtu."
+        "answer": "O razdoblju odlučuju promet u prethodnoj kalendarskoj godini i zakonske iznimke. UVA se predaje mjesečno ili tromjesečno; u određenim slučajevima možete odabrati mjesečno razdoblje. Uz Vašu punomoć šaljemo je Finanzamtu."
       },
       {
         "question": "Koliko često knjižite dokumente?",
@@ -294,5 +306,75 @@ export const seoPages = [
     ],
     "ctaTitle": "Razgovarajmo o osnivanju tvrtke",
     "ctaBody": "Opišite svoj plan i pripremite postojeće dokumente."
+  },
+  {
+    "serviceId": "employee-tax",
+    "title": "Godišnji obračun poreza za zaposlene u Beču | MINO Consulting KG",
+    "metaDescription": `Arbeitnehmerveranlagung u Beču: savjetovanje i priprema obrasca L1. Besplatan prvi razgovor u ${OFFICE_POSTAL_CODE} ${OFFICE_CITY} na njemačkom ili hrvatskom (BKS).`,
+    "h1": "Godišnji obračun poreza za zaposlene u Beču",
+    "intro": "U Austriji se godišnji obračun poreza na dohodak za zaposlene zove Arbeitnehmerveranlagung i provodi se obrascem L1. Finanzamt (austrijska porezna uprava) ponovno obračunava porez na plaću za proteklu godinu; rezultat može biti povrat ili doplata. Savjetujemo Vas, pripremamo obrazac L1 i uz Vašu punomoć šaljemo ga Finanzamtu.",
+    "whoForTitle": "Kome je usluga namijenjena",
+    "whoFor": [
+      "Zaposleni ste ili primate mirovinu na koju se obračunava porez na plaću.",
+      "Tijekom godine promijenili ste poslodavca ili su Vam se primanja mijenjala.",
+      "Želite prijaviti troškove povezane s poslom ili druge izdatke.",
+      "Za pripremu prijave želite provjeriti odgovara li obrazac L1 Vašoj situaciji."
+    ],
+    "includedTitle": "Kako Vam pomažemo",
+    "included": [
+      "Pregledati podatke o zaposlenju, mirovini i Lohnzettelu (godišnjem obračunu plaće)",
+      "Razvrstati potvrde za troškove povezane s poslom i druge izdatke",
+      "Pripremiti obrazac L1 za Arbeitnehmerveranlagung",
+      "Uz Vašu punomoć poslati prijavu Finanzamtu"
+    ],
+    "clientProvides": [
+      "Potvrde za troškove povezane s poslom i druge izdatke",
+      "Podatke o zaposlenju i mirovini u godini na koju se prijava odnosi",
+      "Dopise Finanzamta ili ranija rješenja, ako ih imate"
+    ],
+    "limitations": [
+      "Prijavu šaljemo uz Vašu punomoć, bez zastupanja pred saveznim poreznim tijelima.",
+      "Ne izrađujemo Einkommensteuererklärungen (obrazac E1) za samostalnu djelatnost ni druge porezne slučajeve.",
+      "Povrat poreza nije zajamčen. Ponovni obračun može završiti i doplatom."
+    ],
+    "processTitle": "Kako izgleda postupak",
+    "process": [
+      {
+        "title": "Pregled podataka",
+        "body": "Razgovaramo o Vašem zaposlenju, mirovini i godini na koju se prijava odnosi."
+      },
+      {
+        "title": "Razvrstavanje potvrda",
+        "body": "Pregledavamo potvrde za troškove povezane s poslom i druge izdatke."
+      },
+      {
+        "title": "Priprema obrasca L1",
+        "body": "Uz Vašu punomoć šaljemo prijavu Finanzamtu; pritom Vas ne zastupamo."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Što je Arbeitnehmerveranlagung?",
+        "answer": "U postupku Arbeitnehmerveranlagung, odnosno godišnjem obračunu poreza za zaposlene, Finanzamt ponovno obračunava porez na plaću za proteklu godinu. Može nastati povrat ili doplata."
+      },
+      {
+        "question": "Koje dokumente trebam pripremiti?",
+        "answer": "Pripremite potvrde za troškove povezane s poslom i druge izdatke. Poslodavac ili ustanova koja isplaćuje mirovinu šalje Lohnzettel Finanzamtu. Potvrde se ne prilažu uz prijavu; čuvajte ih sedam godina."
+      },
+      {
+        "question": "Može li prvi razgovor biti na hrvatskom?",
+        "answer": "Da. Savjetujemo na " + CONSULTATION_LANGUAGE_PHRASES.hr + "."
+      },
+      {
+        "question": "Koliko košta prvi razgovor?",
+        "answer": verifiedBusinessFacts.freeInitialConsultation ? `Prvi razgovor je besplatan i traje od ${consultationDuration.minimum} do ${consultationDuration.maximum} minuta.` : "TODO_CLIENT"
+      },
+      {
+        "question": "Koja je razlika između obrazaca L1 i E1?",
+        "answer": "Arbeitnehmerveranlagung se provodi obrascem L1 za primanja na koja se plaća porez na plaću. Obrazac E1 odnosi se na druge porezne slučajeve, primjerice na prihode od samostalne djelatnosti. E1 ne pripremamo."
+      }
+    ],
+    "ctaTitle": "Razgovarajmo o godišnjem obračunu poreza",
+    "ctaBody": `Pripremite dokumente. ${employeeTaxConsultationDetails}`
   }
 ];

@@ -1,11 +1,11 @@
-import { CONSULTATION_LANGUAGE_LABELS, CONTACT_EMAIL, formatMeetingHours, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE } from '../../config/site.js';
+import { CONSULTATION_LANGUAGE_LABELS, CONTACT_EMAIL, formatMeetingHours, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_CITY, OFFICE_DISTRICT, OFFICE_PHONE, OFFICE_POSTAL_CODE } from '../../config/site.js';
 import { formatClosureNote } from '../../config/austrianClosures.js';
 import { verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 
 const home = {
   language: 'de',
   pageTitle: 'Bilanzbuchhaltung Wien | MINO Consulting KG',
-  metaDescription: 'Bilanzbuchhaltung in Wien für Selbständige und Unternehmen aller Branchen sowie Arbeitnehmerveranlagung für Privatpersonen. Deutsch und Kroatisch (BKS).',
+  metaDescription: 'Bilanzbuchhaltung in 1170 Wien für Selbständige und Unternehmen. Arbeitnehmerveranlagung für Privatpersonen. Deutsch und Kroatisch (BKS).',
   meta: {
     languageLabel: 'Sprache',
     menuLabel: 'Navigation umschalten',
@@ -44,7 +44,7 @@ const home = {
   services: [
     {
       id: 'bookkeeping-payroll', title: 'Buchhaltung', subtitle: 'Belege, Bankbewegungen und UVA',
-      body: 'Wir führen Ihre laufende Buchhaltung und bereiten die monatliche oder vierteljährliche Umsatzsteuervoranmeldung (UVA) vor.',
+      body: 'Wir führen Ihre laufende Buchhaltung und bereiten die Umsatzsteuervoranmeldung (UVA) nach den gesetzlichen Vorgaben vor.',
     },
     {
       id: 'business-consulting', title: 'Unternehmensberatung', subtitle: 'Rechtsform, Rechnungen und Buchhaltung',
@@ -53,6 +53,10 @@ const home = {
     {
       id: 'payroll', title: 'Lohnverrechnung', subtitle: 'Stammdaten und Monatsänderungen',
       body: 'Wir melden Beschäftigte bei der ÖGK an und ab und erstellen monatlich Lohn- und Gehaltsabrechnungen.',
+    },
+    {
+      id: 'employee-tax', title: 'Arbeitnehmerveranlagung', subtitle: 'Formular L1 für Arbeitnehmer',
+      body: 'Wir beraten Sie zur Arbeitnehmerveranlagung und bereiten das Formular L1 vor.',
     },
     {
       id: 'annual-accounts', title: 'Jahresabschluss', subtitle: 'Belege und Konten',
@@ -80,15 +84,15 @@ const home = {
       { question: 'Wie lange dauert das Erstgespräch?', answer: 'Das kostenlose Erstgespräch dauert 30 bis 60 Minuten.' },
       { question: 'In welchen Sprachen berät Tomislav Siketic?', answer: 'Die Gespräche finden auf ' + CONSULTATION_LANGUAGE_LABELS.de + ' statt.' },
       { question: 'Wann finden Gespräche statt?', answer: 'Gesprächstermine finden statt: ' + formatMeetingHours('de') + '.' },
-      { question: 'Nehmen Sie neue Klientinnen und Klienten an?', answer: 'Ja.' },
-      { question: 'Kann ich von meiner bisherigen Kanzlei wechseln?', answer: 'Ja. Wir übernehmen Klientinnen und Klienten, die ihre Kanzlei wechseln.' },
+      { question: 'Nehmen Sie neue Klientinnen und Klienten an?', answer: verifiedBusinessFacts.acceptsNewClients ? 'Ja.' : 'TODO_CLIENT' },
+      { question: 'Kann ich von meiner bisherigen Kanzlei wechseln?', answer: verifiedBusinessFacts.acceptsClientsChangingOffice ? 'Ja. Wir übernehmen Klientinnen und Klienten, die ihre Kanzlei wechseln.' : 'TODO_CLIENT' },
       { question: 'Wie übermittle ich meine Unterlagen?', answer: 'Persönlich im Büro oder per E-Mail.' },
       { question: 'Wann erhalte ich eine Antwort?', answer: 'Wir lesen E-Mails täglich und antworten so rasch wie möglich.' },
     ],
   },
   contact: {
     title: 'Besprechen wir Ihr Anliegen',
-    body: 'Nennen Sie Thema und Terminwunsch.',
+    body: `Unser Büro liegt im Wiener Gemeindebezirk ${OFFICE_DISTRICT} (${OFFICE_POSTAL_CODE} ${OFFICE_CITY}). Nennen Sie Thema und Terminwunsch.`,
     hoursLabel: 'Sprechzeiten', languagesLabel: 'Sprachen', officePhoneLabel: 'Festnetz', whatsappLabel: 'WhatsApp',
     cards: [
       { icon: 'mail', label: 'E-Mail', value: CONTACT_EMAIL },

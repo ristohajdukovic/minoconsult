@@ -20,6 +20,7 @@ import {
   SOCIAL_IMAGE_PATH,
   SITE_NAME,
   SITE_BASE_URL,
+  robotsDirective,
 } from './config/site.js';
 import {
   getApprovedAdviserBiography,
@@ -66,6 +67,7 @@ const languages = [
   { code: 'hr', label: 'HR' },
 ];
 
+const ROBOTS_DIRECTIVE = robotsDirective(__MINO_PROJECT_PREVIEW__);
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function getRouteHref(path) {
@@ -768,7 +770,7 @@ function Services({ t, language }) {
           <h2>{t.servicesIntro.title}</h2>
         </div>
 
-        <div className="service-list">
+        <div className={`service-list ${t.services.length % 3 === 2 ? 'service-list--center-pair' : ''}`}>
           {t.services.map((service) => {
             const headingId = `service-${service.id}-heading`;
             return (
@@ -1261,7 +1263,7 @@ export default function App({ initialPath, copyrightYear }) {
     document.documentElement.lang = page.language === 'de' ? 'de-AT' : 'hr';
     document.title = page.title ?? page.pageTitle;
     setMetaContent('meta[name="description"]', page.metaDescription);
-    setMetaContent('meta[name="robots"]', 'index, follow');
+    setMetaContent('meta[name="robots"]', ROBOTS_DIRECTIVE);
     setMetaContent('meta[property="og:title"]', page.title ?? page.pageTitle);
     setMetaContent('meta[property="og:description"]', page.metaDescription);
     setMetaContent('meta[property="og:type"]', 'website');

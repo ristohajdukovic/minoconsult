@@ -10,7 +10,8 @@ const { HERO_IMAGE, heroImageBuildNotice, heroImagePath, heroImageSrcSet } = awa
 const distDir = resolve('dist');
 const indexFile = resolve(distDir, 'index.html');
 const copyrightYear = new Date().getFullYear();
-const baseOverride = process.argv.find((argument) => argument.startsWith('--base='))?.slice('--base='.length);
+const baseOverride = process.argv.find((argument) => argument.startsWith('--base='))?.slice('--base='.length)
+  ?? (process.env.MINO_PROJECT_PREVIEW_BUILD === '1' ? '/minoconsult/' : undefined);
 const vite = await createServer({
   root: process.cwd(),
   mode: 'production',

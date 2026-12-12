@@ -1,11 +1,11 @@
-import { CONSULTATION_LANGUAGE_LABELS, CONSULTATION_LANGUAGE_PHRASES, CONTACT_EMAIL, formatMeetingHours, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_PHONE } from '../../config/site.js';
+import { CONSULTATION_LANGUAGE_LABELS, CONSULTATION_LANGUAGE_PHRASES, CONTACT_EMAIL, formatMeetingHours, MOBILE_PHONE, OFFICE_ADDRESS, OFFICE_CITY, OFFICE_DISTRICT, OFFICE_PHONE, OFFICE_POSTAL_CODE } from '../../config/site.js';
 import { formatClosureNote } from '../../config/austrianClosures.js';
 import { verifiedBusinessFacts } from '../../config/verifiedBusinessFacts.js';
 
 const home = {
   language: 'hr',
   pageTitle: 'Računovodstvo u Beču | MINO Consulting KG',
-  metaDescription: 'Knjigovodstvo u Beču za samozaposlene i poduzeća svih djelatnosti te Arbeitnehmerveranlagung za privatne osobe. Njemački i hrvatski (BKS).',
+  metaDescription: 'Knjigovodstvo u bečkom okrugu Hernals (1170 Wien) za samozaposlene i poduzeća. Arbeitnehmerveranlagung za privatne osobe. Njemački i hrvatski (BKS).',
   meta: {
     languageLabel: 'Jezik', menuLabel: 'Otvori navigaciju',
     appointmentAria: 'Zatražite prvi razgovor s MINO Consulting KG',
@@ -43,7 +43,7 @@ const home = {
   services: [
     {
       id: 'bookkeeping-payroll', title: 'Knjigovodstvo', subtitle: 'Dokumenti, bankovne transakcije i UVA',
-      body: 'Vodimo Vaše tekuće knjigovodstvo i pripremamo mjesečnu ili tromjesečnu prijavu UVA-e (austrijsku prijavu PDV-a).',
+      body: 'Vodimo Vaše tekuće knjigovodstvo i pripremamo UVA-u (austrijsku prijavu PDV-a) prema zakonskim pravilima.',
     },
     {
       id: 'business-consulting', title: 'Poslovno savjetovanje', subtitle: 'Pravni oblik, računi i knjigovodstvo',
@@ -52,6 +52,10 @@ const home = {
     {
       id: 'payroll', title: 'Obračun plaća', subtitle: 'Matični podaci i mjesečne promjene',
       body: 'Prijavljujemo i odjavljujemo zaposlenike kod ÖGK-a te svaki mjesec izrađujemo obračune plaća.',
+    },
+    {
+      id: 'employee-tax', title: 'Godišnji obračun poreza za zaposlene', subtitle: 'Obrazac L1 za zaposlene',
+      body: 'Savjetujemo Vas o postupku Arbeitnehmerveranlagung i pripremamo obrazac L1.',
     },
     {
       id: 'annual-accounts', title: 'Godišnji financijski izvještaji (Jahresabschluss)', subtitle: 'Dokumentacija i konta',
@@ -79,15 +83,15 @@ const home = {
       { question: 'Koliko traje prvi razgovor?', answer: 'Besplatni prvi razgovor traje od 30 do 60 minuta.' },
       { question: 'Na kojim jezicima razgovara Tomislav Siketic?', answer: 'Razgovori su na ' + CONSULTATION_LANGUAGE_PHRASES.hr + '.'},
       { question: 'Kada se održavaju razgovori?', answer: 'Termini za razgovor: ' + formatMeetingHours('hr') + '.' },
-      { question: 'Primate li nove klijente?', answer: 'Da.' },
-      { question: 'Mogu li prijeći iz dosadašnjeg računovodstvenog ureda?', answer: 'Da. Preuzimamo klijente koji mijenjaju računovodstveni ured.' },
+      { question: 'Primate li nove klijente?', answer: verifiedBusinessFacts.acceptsNewClients ? 'Da.' : 'TODO_CLIENT' },
+      { question: 'Mogu li prijeći iz dosadašnjeg računovodstvenog ureda?', answer: verifiedBusinessFacts.acceptsClientsChangingOffice ? 'Da. Preuzimamo klijente koji mijenjaju računovodstveni ured.' : 'TODO_CLIENT' },
       { question: 'Kako mogu dostaviti dokumente?', answer: 'Osobno u uredu ili e-poštom.' },
       { question: 'Kada ću dobiti odgovor?', answer: 'E-poštu čitamo svaki dan i odgovaramo što prije.' },
     ],
   },
   contact: {
     title: 'Razgovarajmo o Vašem upitu',
-    body: 'Navedite temu i termin.',
+    body: `Naš se ured nalazi u bečkom okrugu ${OFFICE_DISTRICT} (${OFFICE_POSTAL_CODE} ${OFFICE_CITY}). Navedite temu i željeni termin.`,
     hoursLabel: 'Vrijeme za sastanke', languagesLabel: 'Jezici', officePhoneLabel: 'Fiksni telefon', whatsappLabel: 'WhatsApp',
     cards: [
       { icon: 'mail', label: 'E-pošta', value: CONTACT_EMAIL },

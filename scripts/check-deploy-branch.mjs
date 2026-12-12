@@ -36,4 +36,16 @@ if (branch !== 'main') fail(`current branch is ${branch || '(detached HEAD)'}, e
 if (status) fail('working tree is not clean');
 if (head !== originMain) fail('HEAD does not equal origin/main');
 
+let productionConfig;
+try {
+  productionConfig = git(['show', 'HEAD:.env.production']);
+} catch {
+  fail('.env.production is missing from HEAD');
+}
+const configuredProvider = productionConfig.match(/^VITE_HOSTING_PROVIDER=(.*)$/m)?.[1]?.trim() || 'GitHub Pages';
+const deploymentProvider = process.env.VITE_HOSTING_PROVIDER?.trim() || configuredProvider;
+if (deploymentProvider !== 'GitHub Pages') {
+  fail(`configured production host is ${deploymentProvider}; npm run deploy only publishes to GitHub Pages`);
+}
+
 console.log('Deploy check passed: clean main matches origin/main.');

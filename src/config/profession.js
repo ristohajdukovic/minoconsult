@@ -28,6 +28,15 @@ export const PROFESSION = Object.freeze({
     de: 'Bilanzbuchhaltung und Buchhaltung in Wien.',
     hr: 'Bilancijsko računovodstvo i knjigovodstvo u Beču.',
   }),
+  organizationCredentialName: Object.freeze({
+    de: 'Berufsberechtigung als anerkannte Gesellschaft für Bilanzbuchhaltung nach BiBuG 2014',
+    hr: 'Strukovna ovlast priznate tvrtke za bilancijsko računovodstvo prema BiBuG-u 2014.',
+  }),
+  organizationCredentialCategory: Object.freeze({
+    de: 'Berufsberechtigung',
+    hr: 'Strukovna ovlast',
+  }),
+  credentialRecognizedBy: 'Geschäftsstelle Bilanzbuchhaltungsbehörde, Wirtschaftskammer Österreich',
 });
 
 const withdrawnProfessionTerms = Object.freeze([

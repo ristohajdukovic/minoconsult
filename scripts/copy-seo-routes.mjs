@@ -6,7 +6,10 @@ import {
   absoluteRouteUrl,
   absoluteUrl,
   CONTACT_EMAIL,
+  getDeploymentBasePath,
+  getSiteBasePath,
   MEETING_HOURS,
+  MOBILE_PHONE,
   OFFICE_ADDRESS,
   OFFICE_CITY,
   OFFICE_COUNTRY,
@@ -14,6 +17,7 @@ import {
   OFFICE_POSTAL_CODE,
   OFFICE_STREET,
   resolveSiteUrl,
+  robotsDirective,
   SOCIAL_IMAGE_PATH,
   SITE_NAME,
 } from '../src/config/site.js';
@@ -22,11 +26,12 @@ import { createServiceSchemaNode, schemaServices } from '../src/config/services.
 import { PROFESSION } from '../src/config/profession.js';
 
 const distDir = resolve('dist');
-const env = loadEnv('production', process.cwd(), '');
+const env = { ...loadEnv('production', process.cwd(), ''), ...process.env };
 const SITE_BASE_URL = resolveSiteUrl(env, { production: true });
-const isPreviewBuild = process.argv.includes('--preview');
-const usesProjectPages = SITE_BASE_URL.includes('ristohajdukovic.github.io/minoconsult');
-const outputBasePath = isPreviewBuild || usesProjectPages ? '/minoconsult' : '';
+const isPreviewBuild = process.env.MINO_PROJECT_PREVIEW_BUILD === '1' || process.argv.includes('--preview');
+const siteBasePath = getSiteBasePath(SITE_BASE_URL);
+const hostingProvider = env.VITE_HOSTING_PROVIDER?.trim() || 'GitHub Pages';
+const outputBasePath = getDeploymentBasePath(SITE_BASE_URL, { projectPreview: isPreviewBuild });
 const organizationId = `${SITE_BASE_URL}/#organization`;
 const websiteId = `${SITE_BASE_URL}/#website`;
 const personId = `${SITE_BASE_URL}/#person-tomislav-siketic`;
@@ -115,7 +120,8 @@ function structuredDataForPage(page) {
   const serviceNode = createServiceSchemaNode(page, schemaServices, {
     serviceId,
     providerId: organizationId,
-    areaServedName: OFFICE_CITY,
+    canonicalUrl: canonical,
+    webpageId: currentWebPageId,
   });
   const hasConfirmedService = Boolean(serviceNode);
   const faqId = `${canonical}#faq`;
@@ -127,6 +133,7 @@ function structuredDataForPage(page) {
     url: absoluteUrl(SITE_BASE_URL, '/'),
     telephone: OFFICE_PHONE,
     email: CONTACT_EMAIL,
+    logo: absoluteUrl(SITE_BASE_URL, '/images/mino-logo-optimized.svg'),
     address: {
       '@type': 'PostalAddress',
       streetAddress: OFFICE_STREET,
@@ -134,11 +141,25 @@ function structuredDataForPage(page) {
       addressLocality: OFFICE_CITY,
       addressCountry: OFFICE_COUNTRY,
     },
-    openingHoursSpecification: openingHoursSpecification(),
-    availableLanguage: [...verifiedBusinessFacts.consultationLanguages],
-    areaServed: { '@type': 'City', name: OFFICE_CITY },
+    contactPoint: { '@id': `${SITE_BASE_URL}/#consultation-contact` },
     ...(PROFESSION.bibuVerified ? { description: PROFESSION.organizationDescription[page.language] } : {}),
+    ...(PROFESSION.bibuVerified ? {
+      hasCredential: {
+        '@type': 'EducationalOccupationalCredential',
+        name: PROFESSION.organizationCredentialName[page.language],
+        credentialCategory: PROFESSION.organizationCredentialCategory[page.language],
+        recognizedBy: { '@type': 'Organization', name: PROFESSION.credentialRecognizedBy },
+      },
+    } : {}),
     ...(verifiedBusinessFacts.professionalTitle ? { employee: { '@id': personId } } : {}),
+  };
+  const consultationContact = {
+    '@type': 'ContactPoint',
+    '@id': `${SITE_BASE_URL}/#consultation-contact`,
+    telephone: [OFFICE_PHONE, MOBILE_PHONE],
+    email: CONTACT_EMAIL,
+    availableLanguage: [...verifiedBusinessFacts.consultationLanguages],
+    hoursAvailable: openingHoursSpecification(),
   };
   const website = {
     '@type': 'WebSite',
@@ -153,6 +174,7 @@ function structuredDataForPage(page) {
     '@id': personId,
     name: verifiedBusinessFacts.principalName,
     jobTitle: verifiedBusinessFacts.professionalTitle,
+    knowsLanguage: [...verifiedBusinessFacts.consultationLanguages],
     worksFor: { '@id': organizationId },
   } : null;
 
@@ -166,7 +188,7 @@ function structuredDataForPage(page) {
   if (faqItems.length >= 2) currentPageNode.hasPart = { '@id': faqId };
   if (page.kind === 'service') currentPageNode.breadcrumb = { '@id': breadcrumbId };
 
-  const graph = [organization, website, ...(person ? [person] : []), ...pageNodes];
+  const graph = [organization, consultationContact, website, ...(person ? [person] : []), ...pageNodes];
 
   if (serviceNode) graph.push(serviceNode);
 
@@ -224,7 +246,7 @@ function applyPageMetadata(baseHtml, page, copyrightYear) {
 
   html = html.replace(/<div id="root"(?: data-copyright-year="\d+")?>/i, `<div id="root" data-copyright-year="${copyrightYear}">`);
   html = upsertMeta(html, 'name', 'description', page.metaDescription);
-  html = upsertMeta(html, 'name', 'robots', isPreviewBuild ? 'noindex, nofollow' : 'index, follow');
+  html = upsertMeta(html, 'name', 'robots', robotsDirective(isPreviewBuild));
   html = upsertMeta(html, 'property', 'og:title', page.title ?? page.pageTitle);
   html = upsertMeta(html, 'property', 'og:description', page.metaDescription);
   html = upsertMeta(html, 'property', 'og:type', 'website');
@@ -306,7 +328,7 @@ await writeFile(
     : `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl(SITE_BASE_URL, '/sitemap.xml')}\n`,
 );
 
-if (isPreviewBuild || usesProjectPages) {
+if (isPreviewBuild || siteBasePath || hostingProvider !== 'GitHub Pages') {
   await rm(resolve(distDir, 'CNAME'), { force: true });
 } else {
   await writeFile(resolve(distDir, 'CNAME'), `${new URL(SITE_BASE_URL).hostname}\n`);

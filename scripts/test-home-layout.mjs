@@ -122,10 +122,15 @@ try {
       })), `${language}/${width}: service icons share size, stroke and decorative semantics`);
       check(JSON.stringify((await cards.locator('a').allTextContents()).map((value) => value.replace(/\u00ad/g, ''))) === JSON.stringify(expected.map((service) => service[language].shortName)), `${language}/${width}: card names and order match registry`);
       check(JSON.stringify(await cards.locator('a').evaluateAll((links) => links.map((link) => new URL(link.href).pathname))) === JSON.stringify(expected.map((service) => `/minoconsult${service[language].route}/`)), `${language}/${width}: every card links to its published route`);
-      if (width >= 1024 && expected.length === 5) check(await cards.evaluateAll((nodes) => {
-        const rows = new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().top)));
-        return rows.size === 2 && [...rows].map((top) => nodes.filter((node) => Math.round(node.getBoundingClientRect().top) === top).length).sort().join(',') === '2,3';
-      }), `${language}/${width}: five service boxes form a centered 3+2 layout`);
+      if (width >= 1024) {
+        const rowCounts = await cards.evaluateAll((nodes) => {
+          const rows = [...new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().top)))].sort((a, b) => a - b);
+          return rows.map((top) => nodes.filter((node) => Math.round(node.getBoundingClientRect().top) === top).length);
+        });
+        const expectedRowCounts = Array.from({ length: Math.ceil(expected.length / 3) }, (_, row) => Math.min(3, expected.length - row * 3));
+        check(JSON.stringify(rowCounts) === JSON.stringify(expectedRowCounts), `${language}/${width}: desktop service cards follow the three-column registry layout`);
+        if (expected.length % 3 === 2) check(await cards.nth(expected.length - 2).evaluate((card) => getComputedStyle(card).gridColumnStart === '2'), `${language}/${width}: a final pair of service cards is centered`);
+      }
       if (capture) {
         await page.screenshot({ path: resolve(out, `hero-${language}-${width}.png`) });
         await page.screenshot({ path: resolve(out, `home-${language}-${width}.png`), fullPage: true });

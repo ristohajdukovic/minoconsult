@@ -10,10 +10,15 @@ import {
   CONSULTATION_LANGUAGE_PHRASES,
   CONTACT_EMAIL,
   formatMeetingHours,
+  absoluteRouteUrl,
+  getSiteBasePath,
   MEETING_HOURS,
   MOBILE_PHONE,
   OFFICE_ADDRESS,
   OFFICE_PHONE,
+  PRODUCTION_SITE_BASE_URL,
+  resolveSiteUrl,
+  robotsDirective,
 } from '../src/config/site.js';
 import {
   customerContent,
@@ -114,6 +119,20 @@ for (const language of ['de', 'hr']) {
   check(MEETING_HOURS.length > 0
     && home.faq.items.some((item) => item.answer === `${expectedHoursAnswerPrefix}${formatMeetingHours(language)}.`),
   `${language} FAQ hours text matches formatMeetingHours from MEETING_HOURS`);
+  const newClientsQuestion = home.faq.items.find((item) => language === 'de'
+    ? item.question === 'Nehmen Sie neue Klientinnen und Klienten an?'
+    : item.question === 'Primate li nove klijente?');
+  const officeSwitchQuestion = home.faq.items.find((item) => language === 'de'
+    ? item.question === 'Kann ich von meiner bisherigen Kanzlei wechseln?'
+    : item.question === 'Mogu li prijeći iz dosadašnjeg računovodstvenog ureda?');
+  check(verifiedBusinessFacts.acceptsNewClients
+    ? newClientsQuestion?.answer === (language === 'de' ? 'Ja.' : 'Da.')
+    : !newClientsQuestion, `${language} new-client FAQ follows the confirmed acceptance status`);
+  check(verifiedBusinessFacts.acceptsClientsChangingOffice
+    ? officeSwitchQuestion?.answer === (language === 'de'
+      ? 'Ja. Wir übernehmen Klientinnen und Klienten, die ihre Kanzlei wechseln.'
+      : 'Da. Preuzimamo klijente koji mijenjaju računovodstveni ured.')
+    : !officeSwitchQuestion, `${language} office-switch FAQ follows the confirmed transfer status`);
   check(Boolean(CONSULTATION_LANGUAGE_LABELS[language]), `${language} consultation languages have a localized display label`);
   check(Boolean(CONSULTATION_LANGUAGE_PHRASES[language]), `${language} consultation languages have a localized sentence form`);
   check(!ADVISER_PORTRAIT_PATH || Boolean(getApprovedImage('adviserPortrait', language)?.alt), `${language} approved adviser photography requires localized alt text`);
@@ -183,7 +202,7 @@ const unpublishedServiceNodes = [unpublishedSchemaServiceFixture[0].de.route, un
   .map((path) => createServiceSchemaNode(
     { kind: 'service', path, intro: 'Fixture page' },
     unpublishedSchemaFixture,
-    { serviceId: `${path}#service`, providerId: '#fixture-organization', areaServedName: 'Wien' },
+    { serviceId: `${path}#service`, providerId: '#fixture-organization' },
   ))
   .filter(Boolean);
 check(Object.keys(unpublishedSchemaFixture).length === 0
@@ -208,6 +227,7 @@ function htmlFilesUnder(directory) {
 const builtHtml = htmlFilesUnder(resolve('dist'));
 check(builtHtml.length > 0, 'Generated route HTML exists before checking for unconfirmed client content');
 check(builtHtml.every((path) => !/\bTODO_CLIENT\b/.test(readFileSync(path, 'utf8'))), 'TODO_CLIENT never reaches generated route HTML');
+check(builtHtml.every((path) => !/\bATU10543606\b/.test(readFileSync(path, 'utf8'))), 'UID with a conflicting official check never reaches generated route HTML');
 
 for (const [label, path] of [
   ['hero image', HERO_IMAGE.src],
@@ -220,18 +240,17 @@ for (const [label, path] of [
 
 const customerControlledText = stringsIn(customerContent).join('\n');
 check(!/\b(?:TODO|TBD|Lorem ipsum|PLACEHOLDER)\b/i.test(customerControlledText), 'Customer-controlled configuration contains no unresolved public tokens');
-let productionDomainIsSafe = customerContent.productionDomain === null;
-if (customerContent.productionDomain) {
-  try {
-    const productionUrl = new URL(customerContent.productionDomain);
-    productionDomainIsSafe = productionUrl.protocol === 'https:' && productionUrl.pathname === '/' && !productionUrl.search && !productionUrl.hash;
-  } catch {
-    productionDomainIsSafe = false;
-  }
-}
-check(productionDomainIsSafe, 'Approved production domain is either null or an HTTPS origin without extra URL parts');
+check(!Object.hasOwn(customerContent, 'productionDomain'), 'The active site URL has one source of truth in VITE_SITE_URL, not customer content');
+check(PRODUCTION_SITE_BASE_URL === 'https://www.mino.co.at/', 'The reserved production origin remains configured without activating it');
+check(getSiteBasePath('https://ristohajdukovic.github.io/minoconsult') === '/minoconsult', 'GitHub Pages canonical base preserves its project path');
+check(getSiteBasePath(PRODUCTION_SITE_BASE_URL) === '', 'The reserved production origin uses the site root');
+check(absoluteRouteUrl('https://ristohajdukovic.github.io/minoconsult', '/hr/knjigovodstvo-bec') === 'https://ristohajdukovic.github.io/minoconsult/hr/knjigovodstvo-bec/', 'Route URL generation retains a project base and trailing slash');
+check(absoluteRouteUrl(PRODUCTION_SITE_BASE_URL, '/hr/knjigovodstvo-bec') === 'https://www.mino.co.at/hr/knjigovodstvo-bec/', 'Route URL generation switches cleanly to the reserved root domain');
+check(resolveSiteUrl({ VITE_SITE_URL: 'https://preview.example.test/project/' }, { production: true }) === 'https://preview.example.test/project', 'Configured site URL accepts an origin with a base path and normalizes its trailing slash');
+check(robotsDirective(false) === 'index, follow' && robotsDirective(true) === 'noindex, nofollow', 'Production and project-preview indexing policies are distinct and deterministic');
 check(customerContent.professionalRegistration.url === null || /^https:\/\//i.test(customerContent.professionalRegistration.url), 'Professional registration URL is either null or HTTPS');
-check(customerContent.newMandates.status === null || typeof customerContent.newMandates.status === 'boolean', 'New-mandates status is null or an explicit boolean');
+check(!Object.hasOwn(customerContent, 'newMandates'), 'Client acceptance status is held in one verified-business-facts record');
+check(!Object.hasOwn(verifiedBusinessFacts, 'websiteLanguages'), 'Supported and consultation languages are not duplicated in verified business facts');
 check(customerContent.formBookingDecision === null || typeof customerContent.formBookingDecision === 'string', 'Form and booking decision is null or an explicit approved value');
 check(Boolean(getApprovedAdviserBiography('de')) === Boolean(getApprovedAdviserBiography('hr')), 'Approved adviser biography is published only with DE/HR parity');
 check(Boolean(getApprovedProfessionalRegistration('de')) === Boolean(getApprovedProfessionalRegistration('hr')), 'Professional registration link is published only with DE/HR labels');
@@ -239,12 +258,55 @@ check(JSON.stringify(verifiedBusinessFacts.consultationLanguages) === JSON.strin
 
 check(verifiedBusinessFacts.googleRating === null && verifiedBusinessFacts.googleReviewCount === null, 'No fake review rating or count is configured');
 check(verifiedBusinessFacts.acceptsNewClients === true, 'Client acceptance status matches the questionnaire');
+check(verifiedBusinessFacts.acceptsClientsChangingOffice === true, 'Clients switching from another office are accepted according to the questionnaire');
 check(verifiedBusinessFacts.freeInitialConsultation === true && verifiedBusinessFacts.initialConsultationDurationMinutes.minimum === 30 && verifiedBusinessFacts.initialConsultationDurationMinutes.maximum === 60, 'Free first-meeting offer and duration match the questionnaire');
 check(!/1997/.test(marketingText) || verifiedBusinessFacts.registeredSince?.startsWith('1997'), 'Any 1997 experience claim in marketing content is backed by the verified commercial register date');
 check(!/(Antwort (?:innerhalb|in) \d|odgovor (?:u|unutar) \d)/i.test(marketingText), 'No unverified response time appears in marketing content');
 check(!/(poreski savetnik|savetnik|preduzeće|izveštaj)/i.test(marketingPages.filter((page) => page.language === 'hr').flatMap(stringsIn).join(' ')), 'Croatian content contains no prohibited Serbian ekavian forms');
 
 const servicePages = allPages.filter((page) => page.kind === 'service');
+const employeeTaxPages = Object.fromEntries(servicePages
+  .filter((page) => page.serviceId === 'employee-tax')
+  .map((page) => [page.language, page]));
+const employeeTaxDeCopy = employeeTaxPages.de ? stringsIn(employeeTaxPages.de).join(' ') : '';
+const employeeTaxHrCopy = employeeTaxPages.hr ? stringsIn(employeeTaxPages.hr).join(' ') : '';
+check(Boolean(employeeTaxPages.de && employeeTaxPages.hr
+  && employeeTaxPages.de.path === '/arbeitnehmerveranlagung-wien'
+  && employeeTaxPages.hr.path === '/hr/godisnji-obracun-poreza-zaposleni-bec'), 'Arbeitnehmerveranlagung has the configured German and Croatian service routes');
+const employeeTaxService = services.find((service) => service.id === 'employee-tax');
+check(employeeTaxService?.published === true && employeeTaxService.scopeConfirmed === true && employeeTaxService.schemaService === true
+  && employeeTaxService.de.bookingLabel && employeeTaxService.hr.bookingLabel
+  && /za zaposlene/.test(employeeTaxService.hr.shortName) && /za zaposlene/.test(employeeTaxService.hr.footerLabel), 'Arbeitnehmerveranlagung is published, scope-confirmed, schema-enabled, correctly labelled and available as a booking topic');
+check(/Arbeitnehmerveranlagung/.test(employeeTaxDeCopy) && /Formular L1/.test(employeeTaxDeCopy)
+  && /als Bote/.test(employeeTaxDeCopy) && /Vertretung.*nicht umfasst/.test(employeeTaxDeCopy)
+  && /Einkommensteuererklärungen erstellen wir nicht.*Formular E1/.test(employeeTaxDeCopy), 'German employee-tax copy stays within the L1 messenger authorization and excludes E1 and representation');
+check(/Arbeitnehmerveranlagung/.test(employeeTaxHrCopy) && /obrascem L1/.test(employeeTaxHrCopy)
+  && /uz Vašu punomoć/.test(employeeTaxHrCopy) && /bez zastupanja/.test(employeeTaxHrCopy)
+  && /Ne izrađujemo Einkommensteuererklärungen/.test(employeeTaxHrCopy), 'Croatian employee-tax copy explains L1 and excludes E1 and tax-authority representation');
+check(/Gutschrift.*nicht garantiert/.test(employeeTaxDeCopy) && /povrat poreza nije zajamčen/i.test(employeeTaxHrCopy)
+  && /Nachzahlung/.test(employeeTaxDeCopy) && /doplata/.test(employeeTaxHrCopy), 'Both employee-tax pages describe possible refunds and repayments without promising a refund');
+const bookkeepingPages = Object.fromEntries(servicePages
+  .filter((page) => page.serviceId === 'bookkeeping')
+  .map((page) => [page.language, page]));
+const deBookkeepingCopy = bookkeepingPages.de ? stringsIn(bookkeepingPages.de).join(' ') : '';
+const hrBookkeepingCopy = bookkeepingPages.hr ? stringsIn(bookkeepingPages.hr).join(' ') : '';
+check(verifiedBusinessFacts.uidNumber === null && !/\bATU10543606\b/.test(contentSource), 'UID is withheld from runtime content and config while official verification conflicts with the client-supplied value');
+check(Boolean(bookkeepingPages.de?.intro.includes('monatlich oder vierteljährlich')
+  && /gesetzlichen Vorgaben/i.test(bookkeepingPages.de.intro)
+  && /Vorjahresumsatz/.test(deBookkeepingCopy)
+  && /gesetzliche Ausnahmen/.test(deBookkeepingCopy)
+  && /in bestimmten Fällen.*monatlicher Zeitraum möglich/.test(deBookkeepingCopy)
+  && !/(?:€\s*100\.000|(?<!Vor)Jahresumsatz)/i.test(deBookkeepingCopy)), 'German bookkeeping copy uses prior-year rules and avoids the outdated €100,000 generalization');
+check(Boolean(bookkeepingPages.hr?.intro.includes('mjesečno ili tromjesečno')
+  && /zakonskim propisima/i.test(bookkeepingPages.hr.intro)
+  && /promet u prethodnoj kalendarskoj godini/.test(hrBookkeepingCopy)
+  && /zakonske iznimke/.test(hrBookkeepingCopy)
+  && /određenim slučajevima možete odabrati mjesečno razdoblje/.test(hrBookkeepingCopy)
+  && !/€\s*100\.000|godišnjeg prometa/i.test(hrBookkeepingCopy)), 'Croatian bookkeeping copy uses prior-year rules and avoids the outdated €100,000 generalization');
+check(Boolean(bookkeepingPages.de?.limitations.some((item) => item.includes('Mit Ihrer Vollmacht')
+  && item.includes('die UVA') && item.includes('Korrespondenz dazu'))
+  && bookkeepingPages.hr?.limitations.some((item) => item.includes('Uz Vašu punomoć')
+    && item.includes('prijavu UVA-e') && item.includes('o toj prijavi'))), 'Finanzamt correspondence is limited to the authorized UVA filing in both languages');
 check(allPages.every((page) => page.kind !== 'service' || page.faq == null || page.faq.length >= 2), 'Service routes omit FAQ data when fewer than two confirmed answers remain');
 check(allPages.every((page) => page.metaDescription.length >= 120 && page.metaDescription.length <= 160), 'Every route meta description is 120 to 160 characters');
 const normalizedIntros = servicePages.map((page) => page.intro.toLocaleLowerCase(page.language).replace(/\s+/g, ' ').trim());

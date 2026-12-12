@@ -9,7 +9,7 @@ export const services = Object.freeze([
     icon: 'file',
     de: { route: '/buchhaltung-wien', shortName: 'Buchhaltung', homeCardTextKey: 'bookkeeping-payroll', navLabel: 'Buchhaltung in Wien', footerLabel: 'Buchhaltung Wien', bookingLabel: 'Buchhaltung' },
     hr: { route: '/hr/knjigovodstvo-bec', shortName: 'Knjigovodstvo', homeCardTextKey: 'bookkeeping-payroll', navLabel: 'Knjigovodstvo u Beču', footerLabel: 'Knjigovodstvo Beč', bookingLabel: 'Knjigovodstvo' },
-    relatedServiceIds: ['payroll', 'annual-accounts', 'company-formation'],
+    relatedServiceIds: ['payroll', 'employee-tax', 'annual-accounts', 'company-formation'],
     bookingOrder: 1,
     published: true,
     schemaService: true,
@@ -21,7 +21,7 @@ export const services = Object.freeze([
     de: { route: '/unternehmensberatung-wien', shortName: 'Unternehmensberatung', homeCardTextKey: 'business-consulting', navLabel: 'Unternehmensberatung in Wien', footerLabel: 'Unternehmensberatung Wien', bookingLabel: 'Unternehmensberatung' },
     hr: { route: '/hr/poslovno-savjetovanje-bec', shortName: 'Poslovno savjetovanje', homeCardTextKey: 'business-consulting', navLabel: 'Poslovno savjetovanje u Beču', footerLabel: 'Poslovno savjetovanje Beč', bookingLabel: 'Poslovno savjetovanje' },
     relatedServiceIds: ['bookkeeping', 'payroll', 'annual-accounts'],
-    bookingOrder: 3,
+    bookingOrder: 4,
     published: true,
     schemaService: false,
     scopeConfirmed: false,
@@ -31,8 +31,19 @@ export const services = Object.freeze([
     icon: 'calendar',
     de: { route: '/lohnverrechnung-wien', shortName: 'Lohnverrechnung', homeCardTextKey: 'payroll', navLabel: 'Lohnverrechnung in Wien', footerLabel: 'Lohnverrechnung Wien', bookingLabel: 'Lohnverrechnung' },
     hr: { route: '/hr/obracun-placa-bec', shortName: 'Obračun plaća', homeCardTextKey: 'payroll', navLabel: 'Obračun plaća u Beču', footerLabel: 'Obračun plaća Beč', bookingLabel: 'Obračun plaća' },
-    relatedServiceIds: ['bookkeeping', 'annual-accounts', 'company-formation'],
+    relatedServiceIds: ['bookkeeping', 'employee-tax', 'annual-accounts', 'company-formation'],
     bookingOrder: 2,
+    published: true,
+    schemaService: true,
+    scopeConfirmed: true,
+  },
+  {
+    id: 'employee-tax',
+    icon: 'receipt',
+    de: { route: '/arbeitnehmerveranlagung-wien', shortName: 'Arbeitnehmerveranlagung', homeCardTextKey: 'employee-tax', navLabel: 'Arbeitnehmerveranlagung in Wien', footerLabel: 'Arbeitnehmerveranlagung Wien', bookingLabel: 'Arbeitnehmerveranlagung' },
+    hr: { route: '/hr/godisnji-obracun-poreza-zaposleni-bec', shortName: 'Godišnji obračun poreza za zaposlene', homeCardTextKey: 'employee-tax', navLabel: 'Godišnji obračun poreza za zaposlene u Beču', footerLabel: 'Godišnji obračun poreza za zaposlene Beč', bookingLabel: 'Godišnji obračun poreza (Arbeitnehmerveranlagung)' },
+    relatedServiceIds: ['bookkeeping', 'payroll', 'annual-accounts'],
+    bookingOrder: 3,
     published: true,
     schemaService: true,
     scopeConfirmed: true,
@@ -42,8 +53,8 @@ export const services = Object.freeze([
     icon: 'check',
     de: { route: '/jahresabschluss-wien', shortName: 'Jahresabschluss', homeCardTextKey: 'annual-accounts', navLabel: 'Jahresabschluss in Wien', footerLabel: 'Jahresabschluss Wien', bookingLabel: 'Jahresabschluss' },
     hr: { route: '/hr/godisnji-obracun-bec', shortName: 'Jahresabschluss', homeCardTextKey: 'annual-accounts', navLabel: 'Godišnji financijski izvještaji u Beču', footerLabel: 'Godišnji financijski izvještaji Beč', bookingLabel: 'Godišnji financijski izvještaji (Jahresabschluss)' },
-    relatedServiceIds: ['bookkeeping', 'business-consulting', 'payroll'],
-    bookingOrder: 4,
+    relatedServiceIds: ['bookkeeping', 'business-consulting', 'payroll', 'employee-tax'],
+    bookingOrder: 5,
     published: true,
     schemaService: true,
     scopeConfirmed: true,
@@ -81,17 +92,24 @@ export function getSchemaServices(serviceList = services) {
 
 export const schemaServices = getSchemaServices();
 
-export function createServiceSchemaNode(page, serviceSchemaMap, { serviceId, providerId, areaServedName }) {
+export function createServiceSchemaNode(page, serviceSchemaMap, {
+  serviceId,
+  providerId,
+  canonicalUrl,
+  webpageId,
+}) {
   const serviceConfig = page.kind === 'service' ? serviceSchemaMap[page.path] : null;
   if (!serviceConfig) return null;
+  if (!canonicalUrl || !webpageId) throw new Error(`Missing canonical WebPage identity for Service node ${page.path}`);
 
   return {
     '@type': 'Service',
     '@id': serviceId,
+    url: canonicalUrl,
     name: serviceConfig.name,
     serviceType: serviceConfig.name,
     description: page.intro,
+    mainEntityOfPage: { '@id': webpageId },
     provider: { '@id': providerId },
-    areaServed: { '@type': 'City', name: areaServedName },
   };
 }

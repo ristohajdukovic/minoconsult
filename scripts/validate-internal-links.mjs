@@ -1,12 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { loadEnv } from 'vite';
 import { allPages, homeContentByLanguage, routePairs } from '../src/config/routes.js';
+import { getDeploymentBasePath, resolveSiteUrl } from '../src/config/site.js';
 
 const distDir = resolve('dist');
 const routePaths = new Set(allPages.map((page) => page.path));
 const inboundRoutes = new Set();
 const failures = [];
-const deploymentBase = '/minoconsult';
+const env = { ...loadEnv('production', process.cwd(), ''), ...process.env };
+const siteBaseUrl = resolveSiteUrl(env, { production: true });
+const deploymentBase = getDeploymentBasePath(siteBaseUrl, { projectPreview: process.env.MINO_PROJECT_PREVIEW_BUILD === '1' });
 
 function routeFile(path) {
   return path === '/' ? resolve(distDir, 'index.html') : resolve(distDir, path.replace(/^\//, ''), 'index.html');

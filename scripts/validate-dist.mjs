@@ -2,18 +2,41 @@ import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { loadEnv } from 'vite';
 import { allPages, homeContentByLanguage } from '../src/config/routes.js';
-import { absoluteRouteUrl, absoluteUrl, OFFICE_PHONE, resolveSiteUrl, SOCIAL_IMAGE_PATH } from '../src/config/site.js';
+import {
+  absoluteRouteUrl,
+  absoluteUrl,
+  CONTACT_EMAIL,
+  getSiteBasePath,
+  MEETING_HOURS,
+  MOBILE_PHONE,
+  OFFICE_CITY,
+  OFFICE_COUNTRY,
+  OFFICE_PHONE,
+  OFFICE_POSTAL_CODE,
+  OFFICE_STREET,
+  resolveSiteUrl,
+  robotsDirective,
+  SOCIAL_IMAGE_PATH,
+} from '../src/config/site.js';
 import { verifiedBusinessFacts } from '../src/config/verifiedBusinessFacts.js';
 import { schemaServices } from '../src/config/services.js';
-import { findForbiddenProfessionTerm } from '../src/config/profession.js';
+import { findForbiddenProfessionTerm, PROFESSION } from '../src/config/profession.js';
 
 const distDir = resolve('dist');
-const env = loadEnv('production', process.cwd(), '');
+const env = { ...loadEnv('production', process.cwd(), ''), ...process.env };
 const SITE_BASE_URL = resolveSiteUrl(env, { production: true });
-const usesProjectPages = SITE_BASE_URL.includes('ristohajdukovic.github.io/minoconsult');
+const siteBasePath = getSiteBasePath(SITE_BASE_URL);
+const usesGitHubProjectOrigin = new URL(SITE_BASE_URL).hostname === 'ristohajdukovic.github.io' && siteBasePath === '/minoconsult';
+const isPreviewBuild = process.env.MINO_PROJECT_PREVIEW_BUILD === '1';
+const hostingProvider = env.VITE_HOSTING_PROVIDER?.trim() || 'GitHub Pages';
 const failures = [];
 const titles = new Set();
 const descriptions = new Set();
+try {
+  await readFile(resolve(distDir, 'images', 'mino-logo-optimized.svg'));
+} catch {
+  failures.push('dist is missing the configured organization logo asset');
+}
 function routeFile(path) {
   return path === '/'
     ? resolve(distDir, 'index.html')
@@ -56,6 +79,7 @@ for (const page of allPages) {
   if (canonicalMatches.length !== 1 || canonicalMatches[0]?.[1] !== expectedCanonical) failures.push(`${page.path}: incorrect or duplicate canonical`);
   if (openGraphUrlMatches.length !== 1 || openGraphUrlMatches[0]?.[1] !== expectedCanonical) failures.push(`${page.path}: og:url must match the trailing-slash canonical`);
   if (descriptionMatches.length !== 1) failures.push(`${page.path}: incorrect or duplicate meta description`);
+  if (page.metaDescription.length < 120 || page.metaDescription.length > 160) failures.push(`${page.path}: meta description must be 120–160 characters`);
   if (titles.has(page.title)) failures.push(`${page.path}: title is not unique`);
   if (descriptions.has(page.metaDescription)) failures.push(`${page.path}: meta description is not unique`);
   titles.add(page.title);
@@ -75,6 +99,10 @@ for (const page of allPages) {
   for (const requiredMeta of ['og:title', 'og:description', 'og:type', 'og:url', 'og:site_name', 'og:locale']) {
     if (!new RegExp(`<meta\\s+property="${requiredMeta}"`, 'i').test(html)) failures.push(`${page.path}: missing ${requiredMeta}`);
   }
+  const expectedLocale = page.language === 'de' ? 'de_AT' : 'hr_HR';
+  const alternateLocale = page.language === 'de' ? 'hr_HR' : 'de_AT';
+  if (!html.includes(`<meta property="og:locale" content="${expectedLocale}" />`)) failures.push(`${page.path}: Open Graph locale does not match the page language`);
+  if (!html.includes(`<meta property="og:locale:alternate" content="${alternateLocale}" />`)) failures.push(`${page.path}: Open Graph alternate locale does not match the counterpart language`);
   const expectedTwitterCard = SOCIAL_IMAGE_PATH ? 'summary_large_image' : 'summary';
   if (!new RegExp(`<meta\\s+name="twitter:card"\\s+content="${expectedTwitterCard}"`, 'i').test(html)) failures.push(`${page.path}: incorrect twitter card type`);
   const expectedSocialImage = SOCIAL_IMAGE_PATH ? absoluteUrl(SITE_BASE_URL, SOCIAL_IMAGE_PATH) : null;
@@ -121,13 +149,49 @@ for (const page of allPages) {
         }
         const organization = nodesByType('AccountingService')[0];
         if (organization?.['@id'] !== `${SITE_BASE_URL}/#organization`) failures.push(`${page.path}: organization structured data has an inconsistent @id`);
-        if (JSON.stringify(organization?.availableLanguage) !== JSON.stringify(['de', 'hr'])) failures.push(`${page.path}: availableLanguage must be [de, hr]`);
+        if (organization?.name !== verifiedBusinessFacts.companyName || organization?.url !== absoluteRouteUrl(SITE_BASE_URL, '/')) failures.push(`${page.path}: organization name or canonical URL does not match configured identity`);
+        if (organization?.availableLanguage !== undefined || organization?.openingHoursSpecification !== undefined) failures.push(`${page.path}: Organization must not claim contact languages or walk-in hours`);
+        if (organization?.logo !== absoluteUrl(SITE_BASE_URL, '/images/mino-logo-optimized.svg')) failures.push(`${page.path}: organization logo does not use the deployed brand asset`);
+        if (organization?.contactPoint?.['@id'] !== `${SITE_BASE_URL}/#consultation-contact`) failures.push(`${page.path}: organization must link its consultation contact`);
+        if (PROFESSION.bibuVerified && (organization?.hasCredential?.['@type'] !== 'EducationalOccupationalCredential'
+          || organization?.hasCredential?.name !== PROFESSION.organizationCredentialName[page.language]
+          || organization?.hasCredential?.credentialCategory !== PROFESSION.organizationCredentialCategory[page.language]
+          || organization?.hasCredential?.recognizedBy?.name !== PROFESSION.credentialRecognizedBy)) {
+          failures.push(`${page.path}: Organization is missing the confirmed company authorization`);
+        }
         if (organization?.telephone !== OFFICE_PHONE) failures.push(`${page.path}: organization telephone is incorrect`);
+        if (organization?.email !== CONTACT_EMAIL) failures.push(`${page.path}: organization email is incorrect`);
+        if (organization?.address?.streetAddress !== OFFICE_STREET
+          || organization?.address?.postalCode !== OFFICE_POSTAL_CODE
+          || organization?.address?.addressLocality !== OFFICE_CITY
+          || organization?.address?.addressCountry !== OFFICE_COUNTRY) {
+          failures.push(`${page.path}: organization address does not match the configured Austrian office address`);
+        }
+        if (Object.hasOwn(organization ?? {}, 'areaServed')) failures.push(`${page.path}: Organization includes an unconfirmed service area`);
+        const expectedHours = MEETING_HOURS.map((entry) => ({
+          dayOfWeek: entry.days.map((day) => `https://schema.org/${day}`),
+          opens: entry.opens,
+          closes: entry.closes,
+        }));
+        const contactPoint = nodesByType('ContactPoint')[0];
+        if (nodesByType('ContactPoint').length !== 1
+          || contactPoint?.['@id'] !== `${SITE_BASE_URL}/#consultation-contact`
+          || JSON.stringify(contactPoint?.availableLanguage) !== JSON.stringify(verifiedBusinessFacts.consultationLanguages)
+          || JSON.stringify(contactPoint?.telephone) !== JSON.stringify([OFFICE_PHONE, MOBILE_PHONE])
+          || contactPoint?.email !== CONTACT_EMAIL
+          || JSON.stringify(contactPoint?.hoursAvailable?.map(({ dayOfWeek, opens, closes }) => ({ dayOfWeek, opens, closes }))) !== JSON.stringify(expectedHours)) {
+          failures.push(`${page.path}: ContactPoint details do not match configured consultation facts`);
+        }
         const website = nodesByType('WebSite')[0];
         if (website?.['@id'] !== `${SITE_BASE_URL}/#website`) failures.push(`${page.path}: website structured data has an inconsistent @id`);
         const currentPage = nodesByType('WebPage').find((node) => node['@id'] === `${expectedCanonical}#webpage`);
         if (currentPage?.inLanguage !== expectedHtmlLanguage) failures.push(`${page.path}: current WebPage has incorrect inLanguage`);
         if (currentPage?.url !== expectedCanonical) failures.push(`${page.path}: current WebPage URL does not match its trailing-slash canonical`);
+        const person = nodesByType('Person')[0];
+        if (person && (JSON.stringify(person.knowsLanguage) !== JSON.stringify(verifiedBusinessFacts.consultationLanguages)
+          || person.worksFor?.['@id'] !== organization?.['@id'])) {
+          failures.push(`${page.path}: Person language knowledge or organization relationship is incorrect`);
+        }
         if (page.kind === 'service') {
           const breadcrumb = nodesByType('BreadcrumbList')[0];
           const expectedHome = absoluteRouteUrl(SITE_BASE_URL, page.language === 'hr' ? '/hr/' : '/');
@@ -157,6 +221,13 @@ for (const page of allPages) {
         if (serviceNode && (serviceNode.name !== schemaServices[page.path].name || serviceNode.serviceType !== schemaServices[page.path].name)) {
           failures.push(`${page.path}: Service name does not match its configured short name`);
         }
+        if (serviceNode && (serviceNode.url !== expectedCanonical
+          || serviceNode.mainEntityOfPage?.['@id'] !== `${expectedCanonical}#webpage`
+          || serviceNode.provider?.['@id'] !== organization?.['@id']
+          || Object.hasOwn(serviceNode, 'areaServed')
+          || serviceNode.description !== page.intro)) {
+          failures.push(`${page.path}: Service does not link to its canonical WebPage, provider and visible scope without an unconfirmed service area`);
+        }
         if (page.kind === 'service' && nodesByType('BreadcrumbList').length !== 1) failures.push(`${page.path}: service route is missing its BreadcrumbList`);
         if (page.kind !== 'service' && nodesByType('BreadcrumbList').length !== 0) failures.push(`${page.path}: non-service route has a BreadcrumbList`);
         const principal = nodesByType('Person')[0];
@@ -174,16 +245,18 @@ for (const page of allPages) {
   for (const requiredMeta of ['twitter:title', 'twitter:description']) {
     if (!new RegExp(`<meta\\s+name="${requiredMeta}"`, 'i').test(html)) failures.push(`${page.path}: missing ${requiredMeta}`);
   }
-  if (!/<meta\s+name="robots"\s+content="index, follow"/i.test(html)) failures.push(`${page.path}: missing production robots directive`);
+  if (!new RegExp(`<meta\\s+name="robots"\\s+content="${robotsDirective(isPreviewBuild).replaceAll(', ', ',\\s*')}"`, 'i').test(html)) {
+    failures.push(`${page.path}: robots directive does not match the ${isPreviewBuild ? 'preview' : 'production'} build policy`);
+  }
   const noscriptHtml = html.match(/<noscript>([\s\S]*?)<\/noscript>/i)?.[1] ?? '';
   if (!noscriptHtml.trim() || /<main\b|<h1\b/i.test(noscriptHtml)) failures.push(`${page.path}: noscript must only contain the short interaction note`);
   if ((html.match(/<main\b[\s\S]*?<h1\b/gi) ?? []).length !== 1) failures.push(`${page.path}: prerendered page is missing its single main H1`);
   if (!html.includes('mailto:') || !html.includes('tel:')) failures.push(`${page.path}: prerendered page is missing core contact links`);
 
-  if (!usesProjectPages && /ristohajdukovic\.github\.io/i.test(html)) failures.push(`${page.path}: preview URL leaked into HTML`);
+  if (!usesGitHubProjectOrigin && /ristohajdukovic\.github\.io/i.test(html)) failures.push(`${page.path}: previous GitHub Pages origin leaked into HTML`);
   if (/\[TODO\]|\bTODO\b/i.test(html)) failures.push(`${page.path}: TODO text leaked into HTML`);
   if (/<iframe\b[^>]*(?:google\.com\/maps|google\.at\/maps)/i.test(html)) failures.push(`${page.path}: Google Maps iframe exists in initial HTML`);
-  if (!usesProjectPages && /\/minoconsult\//i.test(html)) failures.push(`${page.path}: project preview base leaked into production HTML`);
+  if (!isPreviewBuild && !siteBasePath && /\/minoconsult\//i.test(html)) failures.push(`${page.path}: project preview base leaked into root production HTML`);
   if (page.language === 'hr' && canonicalMatches[0]?.[1] === absoluteRouteUrl(SITE_BASE_URL, page.alternatePaths.de)) {
     failures.push(`${page.path}: Croatian page canonicalizes to German`);
   }
@@ -197,10 +270,16 @@ if (sitemapLocs.length !== allPages.length || sitemapUrls.size !== expectedUrls.
   failures.push('sitemap.xml URLs do not match generated routes');
 }
 if (!/xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/.test(sitemap)) failures.push('sitemap.xml is missing the XHTML namespace');
-if (!usesProjectPages && /ristohajdukovic\.github\.io/i.test(sitemap)) failures.push('preview URL leaked into sitemap.xml');
+if (!usesGitHubProjectOrigin && /ristohajdukovic\.github\.io/i.test(sitemap)) failures.push('previous GitHub Pages origin leaked into sitemap.xml');
 
 const robots = await readFile(resolve(distDir, 'robots.txt'), 'utf8');
-if (!robots.includes(`Sitemap: ${absoluteUrl(SITE_BASE_URL, '/sitemap.xml')}`)) failures.push('robots.txt references the wrong sitemap');
+if (isPreviewBuild) {
+  if (!/User-agent:\s*\*\s*\nDisallow:\s*\//i.test(robots)) failures.push('preview robots.txt must disallow crawling');
+  if (/^Sitemap:/mi.test(robots)) failures.push('preview robots.txt must not advertise its sitemap');
+} else {
+  if (!/User-agent:\s*\*\s*\nAllow:\s*\//i.test(robots)) failures.push('production robots.txt must allow crawling');
+  if (!robots.includes(`Sitemap: ${absoluteUrl(SITE_BASE_URL, '/sitemap.xml')}`)) failures.push('robots.txt references the wrong sitemap');
+}
 
 try {
   const notFoundHtml = await readFile(resolve(distDir, '404.html'), 'utf8');
@@ -226,7 +305,7 @@ for (const language of ['de', 'hr']) {
   if (language === 'hr' && content?.cta?.book !== 'Zatražite prvi razgovor') failures.push('Croatian CTA does not use request terminology');
 }
 
-if (usesProjectPages) {
+if (isPreviewBuild || siteBasePath || hostingProvider !== 'GitHub Pages') {
   for (const cnamePath of [resolve('public', 'CNAME'), resolve(distDir, 'CNAME')]) {
     try {
       await readFile(cnamePath, 'utf8');
@@ -249,7 +328,7 @@ const prohibitedPatterns = [
   ['Google Fonts stylesheet domain', /fonts\.googleapis\.com/i],
   ['Google Fonts asset domain', /fonts\.gstatic\.com/i],
   ['Unsplash production image domain', /images\.unsplash\.com/i],
-  ...(!usesProjectPages ? [['GitHub Pages preview domain', /ristohajdukovic\.github\.io/i]] : []),
+  ...(!usesGitHubProjectOrigin ? [['previous GitHub Pages origin', /ristohajdukovic\.github\.io/i]] : []),
 ];
 for (const file of await collectTextFiles(distDir)) {
   const contents = await readFile(file, 'utf8');

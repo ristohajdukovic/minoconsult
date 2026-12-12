@@ -21,7 +21,9 @@ function withPublishedHomeServices(home, language) {
       ? 'Unternehmens\u00adgründung'
       : language === 'de' && service.id === 'business-consulting'
         ? 'Unternehmens\u00adberatung'
-        : service[language].shortName;
+        : language === 'de' && service.id === 'employee-tax'
+          ? 'Arbeitnehmer\u00adveranlagung'
+          : service[language].shortName;
     return [{ ...card, title, icon: service.icon, path: service[language].route }];
   });
   const bookingServices = publishedServices

@@ -45,7 +45,7 @@ const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
 const browser = await chromium.launch({ executablePath: await findBrowser(), headless: true });
 const routeCases = ['de', 'hr'].flatMap((language) => [
   allPages.find((page) => page.kind === 'home' && page.language === language),
-  allPages.find((page) => page.kind === 'service' && page.language === language),
+  ...servicePagesByLanguage[language],
   allPages.find((page) => page.kind === 'legal' && page.language === language),
 ]);
 const unpublishedPaths = services.filter((service) => !service.published)
